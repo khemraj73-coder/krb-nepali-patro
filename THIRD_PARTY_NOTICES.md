@@ -2,7 +2,7 @@
 
 ## Calendar data
 
-The BS 2083 month-length row is sourced from [NepDate](https://github.com/sanamhub/NepDate/tree/01fab18d3ee7cfb62149816420a970d63327fc3b/data/calendar/bs-calendar.json), pinned at commit `01fab18d3ee7cfb62149816420a970d63327fc3b`. The source file identifies RajuPrasai/NepDate commit `cb05cb65c7d3cb570c76992a8e83ed1e73213346` and declares MIT. The original upstream MIT notice is reproduced verbatim in [src/krb_nepali_patro/data/NOTICE](src/krb_nepali_patro/data/NOTICE). Retain it in any redistribution that includes the calendar row.
+The BS 2083 month-length row is sourced from [NepDate](https://github.com/sanamhub/NepDate/tree/01fab18d3ee7cfb62149816420a970d63327fc3b/data/calendar/bs-calendar.json), pinned at commit `01fab18d3ee7cfb62149816420a970d63327fc3b`. The JSON metadata identifies RajuPrasai/NepDate commit `cb05cb65c7d3cb570c76992a8e83ed1e73213346`; the upstream data NOTICE separately names extraction commit `c6fff4f2f60ac01e31c086568320649627422ba1`. Both revisions carry MIT notices. The 2083 month-length row matches the original CalendarOffsets.cs at the extraction commit. The original upstream MIT notice is reproduced verbatim in [src/krb_nepali_patro/data/NOTICE](src/krb_nepali_patro/data/NOTICE). Retain it in any redistribution that includes the calendar row.
 
 ## Project code
 
