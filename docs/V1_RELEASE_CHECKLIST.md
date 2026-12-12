@@ -19,7 +19,7 @@
 - [ ] Root MIT licence is included.
 - [ ] Upstream NepDate MIT data notice is included unchanged.
 - [ ] Upstream source commit and data lineage remain documented.
-- [ ] Optional dependency inventory is archived for any distribution that installs extras.
+- [ ] Exact licence files for any optional dependency included in a distribution are preserved.
 - [ ] No unlicensed holiday, tithi, festival, image, font or scraped website data is added.
 - [ ] README and UI do not imply official government status or endorsement.
 - [ ] Historical CC0 notice caveat is retained in DATA_LICENSE and docs/DATA_RIGHTS.md.
