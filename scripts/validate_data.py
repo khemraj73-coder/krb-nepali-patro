@@ -29,6 +29,8 @@ if not row["source"].startswith("NepDate open-source calendar data:"):
     raise SystemExit("Calendar source must identify the approved MIT upstream.")
 if "01fab18d3ee7cfb62149816420a970d63327fc3b" not in row["source"]:
     raise SystemExit("Calendar data must pin the reviewed upstream revision.")
+if "c6fff4f2f60ac01e31c086568320649627422ba1" not in row["source"]:
+    raise SystemExit("Calendar data must preserve the original extraction commit.")
 if date.fromisoformat(row["ad_start"]) != date(2026, 4, 14):
     raise SystemExit("Unexpected BS 2083 Gregorian start date.")
 notice = (data_root / "NOTICE").read_text(encoding="utf-8")
