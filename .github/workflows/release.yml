@@ -1,13 +1,36 @@
-name: Release
+name: Build release artifacts
 on:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
-    runs-on: windows-latest
+    name: Build on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -e ".[dev]" pyinstaller
-      - run: pyinstaller --noconfirm --onefile --name KRB_Nepali_Patro --paths src build_entry.py
+      - name: Install build dependencies
+        run: python -m pip install -e ".[desktop,packaging]"
+      - name: Build frozen application
+        run: python -m PyInstaller --clean --noconfirm KRB_Nepali_Patro.spec
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\KRB_Nepali_Patro.iss
+      - name: Upload executable and installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: KRB-Nepali-Patro-${{ matrix.os }}
+          path: |
+            dist/*
+          if-no-files-found: error
+          retention-days: 30
