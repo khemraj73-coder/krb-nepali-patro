@@ -40,16 +40,21 @@ class YearRecord:
     notes: str
 
     def __post_init__(self):
-        if self.year < 1:
+        if type(self.year) is not int or self.year < 1:
             raise ValueError("BS year must be a positive integer.")
-        if len(self.month_lengths) != 12:
+        if not isinstance(self.month_lengths, (tuple, list)) or len(self.month_lengths) != 12:
             raise ValueError("A BS year must contain exactly 12 month lengths.")
         if any(type(length) is not int or not 29 <= length <= 32 for length in self.month_lengths):
             raise ValueError("Each BS month must contain 29 to 32 days.")
-        if not self.source.strip() or not self.notes.strip():
-            raise ValueError("Every year record requires source provenance and notes.")
-        if not isinstance(self.ad_start, date):
-            raise TypeError("ad_start must be a datetime.date value.")
+        object.__setattr__(self, "month_lengths", tuple(self.month_lengths))
+        if not isinstance(self.source, str) or not self.source.strip():
+            raise ValueError("Every year record requires source provenance.")
+        if not isinstance(self.notes, str) or not self.notes.strip():
+            raise ValueError("Every year record requires notes.")
+        if not isinstance(self.verified, bool):
+            raise TypeError("verified must be a boolean.")
+        if isinstance(self.ad_start, datetime) or not isinstance(self.ad_start, date):
+            raise TypeError("ad_start must be a datetime.date value, not datetime.datetime.")
 
     @property
     def days(self):
@@ -67,7 +72,10 @@ class CalendarData:
         if len(years) != len(set(years)):
             raise ValueError("Calendar data contains duplicate BS years.")
         self.records = {r.year: r for r in all_records if r.verified}
-        self._starts = sorted((r.ad_start, r) for r in self.records.values())
+        self._starts = sorted(
+            ((r.ad_start, r) for r in self.records.values()),
+            key=lambda item: item[0],
+        )
         for (previous_start, previous), (current_start, current) in zip(self._starts, self._starts[1:]):
             if current_start <= previous.ad_end:
                 raise ValueError("Verified calendar year ranges overlap.")
