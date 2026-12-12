@@ -61,6 +61,9 @@ def main():
     sub.add_parser("desktop", help="Launch the optional desktop calendar.")
     sub.add_parser("widget", help="Launch the compact optional calendar widget.")
     sub.add_parser("tray", help="Launch the optional system tray controller.")
+    startup = sub.add_parser("startup", help="Manage optional Windows startup shortcut.")
+    startup.add_argument("action", choices=["enable", "disable"])
+    startup.add_argument("--target", help="Path to the installed/frozen desktop executable.")
     web = sub.add_parser("web", help="Serve the offline-capable PWA locally.")
     web.add_argument("--host", default="127.0.0.1")
     web.add_argument("--port", type=int, default=8765)
@@ -77,6 +80,22 @@ def main():
         if args.command == "tray":
             from .ui.tray import launch_tray
             launch_tray()
+            return 0
+        if args.command == "startup":
+            import sys
+            from pathlib import Path
+            startup_path = Path.home() / "AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup/KRB Nepali Patro.lnk"
+            if args.action == "enable":
+                if not args.target:
+                    parser.error("startup enable requires --target pointing to the packaged executable")
+                from .ui.widget import enable_windows_startup
+                print(enable_windows_startup(args.target))
+            else:
+                if startup_path.exists():
+                    startup_path.unlink()
+                    print("Windows startup shortcut removed.")
+                else:
+                    print("No KRB NEPALI-PATRO startup shortcut exists.")
             return 0
         if args.command == "web":
             directory = str(files("krb_nepali_patro").joinpath("web"))
