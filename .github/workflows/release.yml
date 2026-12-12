@@ -10,4 +10,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -e ".[dev]" pyinstaller
-      - run: pyinstaller --noconfirm --onefile --name KRB_Nepali_Patro -m krb_nepali_patro
+      - run: pyinstaller --noconfirm --onefile --name KRB_Nepali_Patro --paths src build_entry.py
