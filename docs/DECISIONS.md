@@ -33,5 +33,8 @@ Use RFC 5545 TZID Asia/Kathmandu. Fold content lines by UTF-8 octets. Do not enc
 ## 2026-12-12 — Packaging and licenses
 Build PyInstaller artifacts on each target OS because PyInstaller is not a cross-compiler. Inno Setup is Windows-only. Keep build workflow manually dispatched. Optional LGPL/GPL-related tooling requires human license review before binary publication. Linux PyInstaller smoke build is part of CI; Windows/macOS builds remain release-workflow checks.
 
+## 2026-12-12 — Data rights and licence boundary
+Withdraw the earlier blanket CC0 statement for bundled calendar/holiday data. The repository's MIT licence is scoped to original project software code; government-derived data and third-party materials are not covered by that grant. Keep data rights unresolved until a qualified reviewer assesses the applicable rights and jurisdictions. Package legal/provenance notices with release artifacts.
+
 ## 2026-12-12 — Release gate
 Do not tag/publish v1.0 until clean-machine tests, legal review, official source audit, accessibility walkthrough and maintainer approval are complete.
