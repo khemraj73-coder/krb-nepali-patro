@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,24 +8,31 @@ version = "0.1.0"
 description = "A local-first Bikram Sambat calendar and date conversion library"
 readme = "README.md"
 requires-python = ">=3.12"
-license = {text = "MIT"}
+license = "MIT"
 authors = [{name = "Khemraj Bhattarai", email = "Khemraj73@gmail.com"}]
 maintainers = [{name = "Khemraj Bhattarai", email = "Khemraj73@gmail.com"}]
 dependencies = []
+
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8", "pip-licenses>=5"]
+
 [project.scripts]
 krb-patro = "krb_nepali_patro.__main__:main"
+
 [tool.setuptools]
 package-dir = {"" = "src"}
 include-package-data = true
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
 [tool.setuptools.package-data]
 krb_nepali_patro = ["data/*.json", "data/holidays/*.json", "locales/*.json", "themes/*.json", "assets/**/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"
