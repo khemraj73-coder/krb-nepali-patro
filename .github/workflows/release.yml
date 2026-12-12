@@ -25,7 +25,7 @@ jobs:
       - name: Build frozen application
         run: python -m PyInstaller --clean --noconfirm KRB_Nepali_Patro.spec
       - name: Generate dependency license inventory
-        run: pip-licenses --format=json --with-license-file --with-notice-file --no-license-path --output-file=dist/third-party-licenses.json
+        run: pip-licenses --ignore-packages krb-nepali-patro --format=json --with-license-file --with-notice-file --no-license-path --output-file=dist/third-party-licenses.json
       - name: Prepare legal and provenance notices
         run: python scripts/prepare_release_notices.py
       - name: Include portable launcher
