@@ -2,7 +2,7 @@
 
 ## Current baseline
 - Web app uses semantic headings, forms, labels, buttons and live status regions.
-- Calendar day buttons expose a full accessible date label and holiday context.
+- Calendar day buttons expose the BS date and corresponding Gregorian date.
 - Keyboard focus has a visible high-contrast outline.
 - Responsive layout supports narrow mobile screens and larger displays.
 - Desktop calendar cells use visible button text and keyboard arrow navigation.
