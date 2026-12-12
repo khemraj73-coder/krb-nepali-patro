@@ -20,6 +20,15 @@ Welcome! KRB NEPALI-PATRO is a local-first, privacy-respecting Nepali calendar.
    ```
 5. Update English and Nepali user documentation where appropriate.
 
+## Rights and provenance are mandatory
+- Submit only work you created or have documented permission to contribute.
+- Identify third-party code, text, translations, images, fonts, datasets and generated assets; include the exact source and licence/permission.
+- Do not copy material from another calendar app, commercial site, or unattributed source.
+- For calendar/holiday data, cite the primary source, publisher, publication date, stable URL, access date, exact relevant page/section, transcription/derivation method and independent cross-checks.
+- Do not mark government-derived or third-party data as MIT/CC0 merely because the project code uses MIT.
+- Do not introduce an asset unless its licence permits the intended redistribution and the required notice is supplied.
+- Maintainers may request provenance evidence or decline contributions with unclear rights.
+
 ## Adding a Bikram Sambat year
 - Use a primary Government of Nepal or Nepal Panchanga Nirnayak Development Committee source.
 - Record the exact source title, publisher, publication date, stable URL, access date, and derivation notes.
