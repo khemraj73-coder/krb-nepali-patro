@@ -20,7 +20,7 @@ class Festival:
 
 
 class FestivalCalendar:
-    VALID_STATUSES = {"confirmed", "tentative"}
+    VALID_STATUSES = frozenset({"confirmed", "tentative"})
 
     def __init__(self, festivals, source, verified, notes):
         if not isinstance(source, str) or not source.strip():
