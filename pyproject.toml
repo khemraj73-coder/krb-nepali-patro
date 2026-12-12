@@ -34,7 +34,7 @@ include-package-data = true
 where = ["src"]
 
 [tool.setuptools.package-data]
-krb_nepali_patro = ["data/*.json", "data/holidays/*.json", "locales/*.json", "themes/*.json", "assets/**/*", "web/**/*"]
+krb_nepali_patro = ["data/*.json", "data/NOTICE", "locales/*.json", "themes/*.json", "assets/**/*", "web/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
