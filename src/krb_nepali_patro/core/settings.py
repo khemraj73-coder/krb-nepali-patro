@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Khemraj Bhattarai
+"""Atomic, privacy-first local preferences."""
+from __future__ import annotations
+import json
+import os
+import tempfile
+from pathlib import Path
+
+DEFAULTS = {
+    "locale": "ne", "theme": "light", "widget": {"x": 40, "y": 40, "always_on_top": True},
+    "start_with_system": False, "notifications_enabled": True,
+    "update_checks_enabled": False, "first_run_complete": False,
+}
+
+
+class SettingsStore:
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+
+    def load(self) -> dict:
+        if not self.path.exists():
+            return json.loads(json.dumps(DEFAULTS))
+        payload = json.loads(self.path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("Settings file must contain a JSON object.")
+        merged = json.loads(json.dumps(DEFAULTS))
+        merged.update({key: value for key, value in payload.items() if key in DEFAULTS})
+        if merged["locale"] not in ("ne", "en") or merged["theme"] not in ("light", "dark"):
+            raise ValueError("Unsupported locale or theme in settings.")
+        return merged
+
+    def save(self, values: dict) -> None:
+        current = self.load()
+        for key in DEFAULTS:
+            if key in values:
+                current[key] = values[key]
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        fd, temporary = tempfile.mkstemp(prefix=".settings-", dir=self.path.parent)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                json.dump(current, stream, ensure_ascii=False, indent=2)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, self.path)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
