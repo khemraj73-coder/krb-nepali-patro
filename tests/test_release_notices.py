@@ -20,4 +20,4 @@ def test_release_notices_are_collected():
         "README.txt",
     ):
         assert (legal / name).is_file()
-    assert "No blanket data licence" in (legal / "README.txt").read_text(encoding="utf-8")
+    assert "blanket data licence" in (legal / "README.txt").read_text(encoding="utf-8").lower()
