@@ -1,27 +1,20 @@
 # Test plan
 
 ## Automated
-- Month-length count, plausible bounds, year-day totals and provenance.
-- BS→AD→BS and AD→BS→AD for every supported day.
-- Official reference pairs and unsupported-range errors.
-- Nepal-time current date and reminder calculations.
-- Holiday scopes, date ranges and pending-announcement behavior.
-- SQLite event CRUD, persistence after reopening, recurrence and reminder scheduling.
-- Atomic settings save, nested defaults and input validation.
-- ICS timezone metadata, escaping and 75-octet UTF-8 line folding.
-- CSV/HTML output structure and optional PDF/PNG import behavior.
-- PWA manifest/service worker/static file checks and byte-identical data parity.
-- JavaScript syntax checks for application and service worker.
-- PyInstaller spec, installer script and portable mode static checks.
-- Python 3.12/3.15 CI matrix, Ruff, licence/data/web/release validators.
+- Calendar 2083 month lengths, date conversion, reverse conversion and coverage errors.
+- Date arithmetic and age calculations.
+- Personal event storage, reminders, recurrence and corruption recovery.
+- iCalendar/CSV/HTML and optional PDF/PNG exports.
+- PWA structure, offline shell, data mirror parity and JavaScript syntax.
+- Data source commit, MIT notice and exclusion of holiday/festival datasets.
+- Dependency policy and source distribution notice bundle.
 
-## Manual release gates
-- Open desktop and widget on clean Windows, macOS and Linux devices.
-- Verify Nepali fonts, screen scaling, window positioning, startup shortcut, tray lifecycle and OS notifications.
-- Install PWA over HTTPS on supported browsers; verify offline after a cold restart and inspect install prompt/icon behavior.
-- Validate PDF and PNG on systems with Nepali fonts and screen readers.
-- Test Windows installer install/upgrade/uninstall and portable mode on a clean VM.
-- Run keyboard-only and NVDA/VoiceOver/Orca screen-reader walkthroughs.
-- Verify dependency license texts and obtain qualified legal review.
+## Manual
+- Desktop rendering and Nepali font support.
+- PWA installation, first offline load and cold offline restart.
+- Local event persistence and reminder behavior.
+- Keyboard-only and screen-reader review.
+- PDF/PNG output on a machine with optional export dependencies.
 
-CI is not a substitute for these manual gates.
+## Data scope
+Only the pinned MIT-attributed BS 2083 row is bundled. The app must not show holiday, tithi or festival dates. Unsupported years must raise coverage errors rather than extrapolate.
