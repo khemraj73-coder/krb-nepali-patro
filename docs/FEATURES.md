@@ -14,35 +14,37 @@
 - Nepali-first calendar grid, BS/AD dates, day navigation.
 - Themes, localization, optional CustomTkinter UI.
 
-## Phase 4 — Widget, tray, events and reminders
+## Phase 4 — Complete
 - Compact always-on-top widget and persisted position.
 - Optional pystray controller and explicit Windows startup shortcut helper.
 - SQLite WAL/FULL-synchronous local event store with CRUD, BS yearly recurrence and Nepal-time due reminders.
-- Desktop/widget reminder notifications through optional Plyer; CLI reminder inspection.
-- Local data paths and portable mode.
+- Desktop/widget notifications through optional Plyer; CLI event/reminder commands.
+- Local data paths, portable mode and corruption recovery.
 
-## Phase 5 — Export, settings and accessibility
+## Phase 5 — Complete
 - ICS with Asia/Kathmandu VTIMEZONE and UTF-8 line folding.
 - CSV, HTML, optional PDF and PNG month exports.
-- Atomic local settings, first-run welcome and language/theme preferences.
+- Atomic local settings, first-run welcome and saved language/theme preferences.
 - Accessible web semantics, keyboard focus, calendar button labels and responsive layout.
 
-## Phase 6 — PWA
+## Phase 6 — Complete
 - Plain JavaScript, no framework or backend.
 - Manifest, service worker and app-shell/data precache.
-- Offline calendar, date converter, localStorage events and user-granted foreground reminders.
+- Offline calendar, date converter, localStorage events, BS yearly recurrence and user-granted foreground reminders.
 - Byte-identical canonical JSON data mirrors verified in CI.
 
 ## Phase 7 — Packaging foundations
 - PyInstaller spec, branded GUI entry point and package data collection.
 - Inno Setup installer script, portable launcher and per-user data path.
-- Manual cross-platform artifact workflow; build artifacts are not yet independently inspected on clean machines.
+- Linux PyInstaller smoke build passed in CI. Windows/macOS artifacts and clean Windows install/uninstall remain unverified.
 
 ## Phase 8 — Hardening foundations
 - Static data, PWA parity, release configuration and JavaScript syntax validators.
-- SQLite transaction/reopen tests, settings atomic-save tests, UTF-8 ICS folding tests.
-- Residual platform, legal, dependency and screen-reader risks documented.
+- SQLite integrity/corruption recovery, settings recovery, ICS folding and persistence tests.
+- 53 tests pass on Python 3.12 and 3.15; Ruff and all static validators pass.
+- Platform, legal, dependency and screen-reader risks documented.
 
 ## Phase 9 — Community and release readiness
-- Contributor guide, data verification procedure, API docs, release notes, issue templates and security/privacy docs.
-- Maintainer/legal/platform approval gates remain open; no v1.0 release is published.
+- Contributor guide, data verification procedure, API docs, release notes, good-first-issue list, screenshot guide and v1.0 checklist.
+- Script supplied to create repository issue labels; it has not yet been run.
+- Original screenshots, legal/platform approval and maintainer v1.0 approval remain open.
