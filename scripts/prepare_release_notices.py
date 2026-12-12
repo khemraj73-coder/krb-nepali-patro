@@ -34,7 +34,7 @@ def main() -> None:
         "THIRD_PARTY_NOTICES.md, NOTICE, DATA_RIGHTS.md, DATA_SOURCES.md, "
         "LEGAL_AND_COMPLIANCE.md and PRIVACY_MODEL.md. "
         "When present, third-party-licenses.json contains the build-environment package "
-        "inventory and licence/NOTICE texts found by pip-licenses. "
+        "inventory with package versions and declared licence metadata from pip-licenses. "
         "Calendar data is attributed under the MIT licence in NOTICE.\n",
         encoding="utf-8",
     )
