@@ -11,7 +11,7 @@ A previous revision of the root `DATA_LICENSE` file, publicly committed in Git h
 
 The MIT `LICENSE` at the repository root applies to original project software code authored by the project maintainer, unless a file or component carries a different notice. It does **not** grant rights in third-party material, official government publications, or data whose rights have not been established.
 
-The calendar and holiday JSON files contain a mixture of factual dates, month-length calculations, labels/translations, editorial notes, and structured compilations. Their components may have different legal status. No blanket CC0 dedication or other public licence is currently asserted for those files. Do not infer that the MIT code licence or GitHub's repository-level licence badge covers them.
+The calendar and holiday JSON files contain a mixture of factual dates, month-length calculations, labels/translations, editorial notes, and structured compilations. Their components may have different legal status. The current replacement notice makes no new blanket CC0 dedication or other public licence; the historical declaration may nevertheless apply to rights the maintainer controlled at the time, as explained above. Do not infer that the MIT code licence or GitHub's repository-level licence badge covers all components.
 
 ## Official source material
 
