@@ -12,11 +12,12 @@ class AccessibleDay:
     disabled: bool = False
 
 
-def day_accessible_label(day: int, month_name: str, year: int, gregorian: str,
-                         *, holiday: str = "", today: bool = False) -> AccessibleDay:
+def day_accessible_label(
+    day: int, month_name: str, year: int, gregorian: str, *,
+    today: bool = False, selected: bool = False,
+) -> AccessibleDay:
+    """Build a concise day label without implying bundled holiday data."""
     parts = [f"{day} {month_name} {year}", f"Gregorian {gregorian}"]
     if today:
         parts.append("Today")
-    if holiday:
-        parts.append(f"Holiday: {holiday}")
-    return AccessibleDay(", ".join(parts))
+    return AccessibleDay(", ".join(parts), selected=selected)
