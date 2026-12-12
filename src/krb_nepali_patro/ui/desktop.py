@@ -14,7 +14,6 @@ from krb_nepali_patro.core.calendar import (
     to_nepali_digits,
     today_bs,
 )
-from krb_nepali_patro.core.holidays import HolidayCalendar
 from krb_nepali_patro.core.paths import user_data_dir
 from krb_nepali_patro.core.settings import SettingsStore
 from krb_nepali_patro.core.events import EventStore
@@ -53,7 +52,6 @@ def launch() -> None:
             self.locale = self.preferences["locale"]
             self.theme_name = self.preferences["theme"]
             self.theme = load_theme(self.theme_name)
-            self.holidays = self._holiday_data(self.selected.year)
             self.title("KRB NEPALI-PATRO")
             self.geometry("1080x760")
             self.minsize(760, 620)
@@ -70,12 +68,6 @@ def launch() -> None:
             self.after(1500, self._check_reminders)
             if not self.preferences["first_run_complete"]:
                 self.after_idle(self._first_run_wizard)
-
-        def _holiday_data(self, year: int):
-            try:
-                return HolidayCalendar.bundled(year)
-            except (FileNotFoundError, CalendarRangeError, ValueError):
-                return None
 
         def _t(self, key: str) -> str:
             return load_locale(self.locale).get(key, key)
@@ -161,10 +153,6 @@ def launch() -> None:
                 self.details, text="", text_color=self.theme.muted
             )
             self.detail_ad.pack(anchor="w", padx=16, pady=2)
-            self.detail_holiday = ctk.CTkLabel(
-                self.details, text="", text_color=self.theme.holiday, wraplength=900,
-            )
-            self.detail_holiday.pack(anchor="w", padx=16, pady=(2, 12))
             self.footer = ctk.CTkLabel(
                 self, text=self._t("keyboard_help"), text_color=self.theme.muted,
                 font=ctk.CTkFont(size=11),
@@ -178,7 +166,6 @@ def launch() -> None:
             self.month_title.configure(text_color=self.theme.foreground)
             self.detail_title.configure(text_color=self.theme.foreground)
             self.detail_ad.configure(text_color=self.theme.muted)
-            self.detail_holiday.configure(text_color=self.theme.holiday)
             self.footer.configure(text=self._t("keyboard_help"), text_color=self.theme.muted)
             self.today_button.configure(text=self._t("today"))
             theme_label = self._t("dark_mode") if self.theme_name == "light" else self._t("light_mode")
@@ -195,7 +182,7 @@ def launch() -> None:
                 )
             grid = build_month_grid(
                 self.selected.year, self.selected.month, data=self.data,
-                holiday_calendar=self.holidays, today=self.today, selected=self.selected,
+                today=self.today, selected=self.selected,
             )
             for index, cell in enumerate(item for week in grid for item in week):
                 button = self.day_buttons[index]
@@ -204,9 +191,8 @@ def launch() -> None:
                         text="", state="disabled", fg_color="transparent", border_width=0,
                     )
                     continue
-                holiday_mark = " •" if cell.holidays else ""
                 button.configure(
-                    text=f"{self._digits(cell.bs_date.day)}\n{cell.ad_date.day:02d}{holiday_mark}",
+                    text=f"{self._digits(cell.bs_date.day)}\n{cell.ad_date.day:02d}",
                     state="normal",
                     fg_color=(
                         self.theme.today if cell.is_today
@@ -218,7 +204,6 @@ def launch() -> None:
                     text_color=(
                         self.theme.accent_text if cell.is_selected
                         else self.theme.saturday if cell.is_saturday
-                        else self.theme.holiday if cell.holidays
                         else self.theme.foreground
                     ),
                     border_width=2 if cell.is_selected or cell.is_today else 1,
@@ -234,15 +219,6 @@ def launch() -> None:
                      f"{month_names[self.selected.month - 1]} {self._digits(self.selected.year)}"
             )
             self.detail_ad.configure(text=f"{self._t('gregorian_date')}: {ad.isoformat()}")
-            names = ()
-            if self.holidays is not None:
-                names = tuple(
-                    item.name_ne if self.locale == "ne" else item.name_en
-                    for item in self.holidays.for_date(self.selected)
-                )
-            self.detail_holiday.configure(
-                text=(" • ".join(names) if names else self._t("no_holiday"))
-            )
 
         def _digits(self, value: int) -> str:
             return to_nepali_digits(value) if self.locale == "ne" else str(value)
@@ -272,8 +248,6 @@ def launch() -> None:
                 self.bell()
 
         def _after_navigation(self) -> None:
-            if self.holidays is None or self.holidays.year != self.selected.year:
-                self.holidays = self._holiday_data(self.selected.year)
             self._render()
 
         def _select_today(self) -> None:
