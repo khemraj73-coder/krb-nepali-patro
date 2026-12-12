@@ -39,6 +39,18 @@ class YearRecord:
     verified: bool
     notes: str
 
+    def __post_init__(self):
+        if self.year < 1:
+            raise ValueError("BS year must be a positive integer.")
+        if len(self.month_lengths) != 12:
+            raise ValueError("A BS year must contain exactly 12 month lengths.")
+        if any(type(length) is not int or not 29 <= length <= 32 for length in self.month_lengths):
+            raise ValueError("Each BS month must contain 29 to 32 days.")
+        if not self.source.strip() or not self.notes.strip():
+            raise ValueError("Every year record requires source provenance and notes.")
+        if not isinstance(self.ad_start, date):
+            raise TypeError("ad_start must be a datetime.date value.")
+
     @property
     def days(self):
         return sum(self.month_lengths)
@@ -50,8 +62,17 @@ class YearRecord:
 
 class CalendarData:
     def __init__(self, records):
-        self.records = {r.year: r for r in records if r.verified}
+        all_records = list(records)
+        years = [record.year for record in all_records]
+        if len(years) != len(set(years)):
+            raise ValueError("Calendar data contains duplicate BS years.")
+        self.records = {r.year: r for r in all_records if r.verified}
         self._starts = sorted((r.ad_start, r) for r in self.records.values())
+        for (previous_start, previous), (current_start, current) in zip(self._starts, self._starts[1:]):
+            if current_start <= previous.ad_end:
+                raise ValueError("Verified calendar year ranges overlap.")
+            if current.year == previous.year + 1 and current_start != previous.ad_end + timedelta(days=1):
+                raise ValueError("Adjacent BS years must be continuous in Gregorian dates.")
 
     @classmethod
     def bundled(cls):
@@ -84,6 +105,10 @@ class CalendarData:
         return rec.ad_start + timedelta(days=sum(rec.month_lengths[: bs.month - 1]) + bs.day - 1)
 
     def ad_to_bs(self, ad):
+        if isinstance(ad, datetime):
+            raise TypeError("ad_to_bs expects datetime.date, not datetime.datetime.")
+        if not isinstance(ad, date):
+            raise TypeError("ad_to_bs expects a datetime.date value.")
         for start, rec in self._starts:
             if start <= ad <= rec.ad_end:
                 offset = (ad - start).days
