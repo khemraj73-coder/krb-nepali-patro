@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "krb-nepali-patro"
-version = "0.1.0"
+version = "0.2.0"
 description = "A local-first Bikram Sambat calendar and date conversion library"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -16,10 +16,15 @@ dependencies = []
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8", "pip-licenses>=5"]
 desktop = ["customtkinter>=6.0.0"]
+tray = ["pystray>=0.19", "Pillow>=10"]
+export = ["reportlab>=4.2", "Pillow>=10"]
+packaging = ["pyinstaller>=6.0"]
+windows-startup = ["pywin32>=306"]
 
 [project.scripts]
 krb-patro = "krb_nepali_patro.__main__:main"
 krb-patro-desktop = "krb_nepali_patro.ui:launch"
+krb-patro-widget = "krb_nepali_patro.ui.widget:launch_widget"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -29,7 +34,7 @@ include-package-data = true
 where = ["src"]
 
 [tool.setuptools.package-data]
-krb_nepali_patro = ["data/*.json", "data/holidays/*.json", "locales/*.json", "themes/*.json", "assets/**/*"]
+krb_nepali_patro = ["data/*.json", "data/holidays/*.json", "locales/*.json", "themes/*.json", "assets/**/*", "web/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
