@@ -51,3 +51,7 @@ def test_cli_help_lists_phase_two_commands(monkeypatch, capsys):
     assert "holidays" in output
     assert "add-days" in output
     assert "age" in output
+    assert "event-add" in output
+    assert "export-pdf" in output
+    assert "widget" in output
+    assert "web" in output
