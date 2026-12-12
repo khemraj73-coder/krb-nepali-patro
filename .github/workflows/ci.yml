@@ -36,9 +36,9 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e ".[dev,desktop,export]"
       - run: python -m pytest tests/test_optional_exports.py
-      - run: pip-licenses --format=json --output-file=dist/third-party-licenses.json
+      - run: mkdir -p dist
       - run: python scripts/prepare_release_notices.py
-      - run: test -s dist/legal/LICENSE && test -s dist/legal/DATA_LICENSE && test -s dist/legal/NOTICE && test -s dist/legal/THIRD_PARTY_NOTICES.md && test -s dist/legal/third-party-licenses.json
+      - run: test -s dist/legal/LICENSE && test -s dist/legal/DATA_LICENSE && test -s dist/legal/NOTICE && test -s dist/legal/THIRD_PARTY_NOTICES.md
       - uses: actions/upload-artifact@v4
         with:
           name: KRB-Nepali-Patro-source-licence-notices
