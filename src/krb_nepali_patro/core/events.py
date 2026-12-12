@@ -31,7 +31,9 @@ class CalendarEvent:
         if self.recurrence not in ("none", "yearly_bs"):
             raise ValueError("recurrence must be none or yearly_bs.")
         try:
-            time.fromisoformat(self.time_local)
+            parsed_time = time.fromisoformat(self.time_local)
+            if parsed_time.tzinfo is not None:
+                raise ValueError("time_local must be a Nepal local wall-clock time without offset.")
         except ValueError as exc:
             raise ValueError("time_local must use HH:MM or HH:MM:SS.") from exc
         if type(self.reminder_minutes) is not int or not 0 <= self.reminder_minutes <= 10080:
