@@ -39,7 +39,7 @@ A previous revision of DATA_LICENSE included a CC0 statement for project-authore
 
 ## CI and release
 
-Latest verified run: [49025923129](https://github.com/khemraj73-coder/krb-nepali-patro/actions/runs/49025923129). Python 3.12 and 3.15 each passed 42 tests with 1 optional test skipped in the core-only matrix. Ruff, source/licence validators, data provenance, PWA parity, release checks and JavaScript syntax all passed. The extras-enabled packaging job passed the actual PDF/PNG export test and packaged the source licence notices. No frozen binaries or installers are built.
+Latest verified run: [49026200226](https://github.com/khemraj73-coder/krb-nepali-patro/actions/runs/49026200226). Python 3.12 and 3.15 each passed 42 tests with 1 optional test skipped in the core-only matrix. Ruff, source/licence validators, data provenance, PWA parity, release checks and JavaScript syntax all passed. The extras-enabled packaging job passed the actual PDF/PNG export test and packaged the source licence notices. No frozen binaries or installers are built.
 
 CI validates:
 - Python tests and Ruff.
