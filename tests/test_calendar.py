@@ -107,3 +107,27 @@ def test_ad_conversion_rejects_datetime():
 
     with pytest.raises(TypeError, match="datetime.date"):
         data.ad_to_bs(datetime(2000, 1, 1))
+
+
+def test_verified_2083_official_reference_dates():
+    data = CalendarData.bundled()
+    assert data.bs_to_ad(NepaliDate(2083, 1, 1)) == date(2026, 4, 14)
+    assert data.bs_to_ad(NepaliDate(2083, 1, 18)) == date(2026, 5, 1)
+    assert data.bs_to_ad(NepaliDate(2083, 10, 1)) == date(2027, 1, 15)
+    assert data.bs_to_ad(NepaliDate(2083, 11, 7)) == date(2027, 2, 19)
+    assert data.bs_to_ad(NepaliDate(2083, 12, 12)) == date(2027, 3, 26)
+    assert data.bs_to_ad(NepaliDate(2083, 12, 30)) == date(2027, 4, 13)
+
+
+def test_verified_2083_round_trips_every_day():
+    data = CalendarData.bundled()
+    record = data.year(2083)
+    assert record.days == 365
+    for month, length in enumerate(record.month_lengths, 1):
+        for day in range(1, length + 1):
+            bs = NepaliDate(2083, month, day)
+            ad = data.bs_to_ad(bs)
+            assert data.ad_to_bs(ad) == bs
+    assert data.ad_to_bs(date(2027, 4, 13)) == NepaliDate(2083, 12, 30)
+    with pytest.raises(CalendarRangeError):
+        data.ad_to_bs(date(2027, 4, 14))
