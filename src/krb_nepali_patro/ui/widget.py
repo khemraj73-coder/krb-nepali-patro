@@ -2,8 +2,6 @@
 # Copyright (c) 2026 Khemraj Bhattarai
 """Compact always-on-top calendar widget with persisted position."""
 from __future__ import annotations
-import sys
-from pathlib import Path
 from tkinter import TclError
 from krb_nepali_patro.core.calendar import CalendarData, CalendarRangeError, NEPAL_TZ, NepaliDate, today_bs
 from krb_nepali_patro.core.paths import user_data_dir
@@ -97,18 +95,3 @@ def launch_widget() -> None:
     Widget().mainloop()
 
 
-def enable_windows_startup(shortcut_target: str | Path) -> Path:
-    """Create a per-user startup shortcut only after explicit user request."""
-    if sys.platform != "win32":
-        raise OSError("Windows startup integration is available only on Windows.")
-    try:
-        import win32com.client
-    except ImportError as exc:
-        raise RuntimeError("Install the optional windows-startup extra.") from exc
-    startup = Path.home() / "AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup"
-    startup.mkdir(parents=True, exist_ok=True)
-    shortcut = win32com.client.Dispatch("WScript.Shell").CreateShortcut(str(startup / "KRB Nepali Patro.lnk"))
-    shortcut.TargetPath = str(Path(shortcut_target).resolve())
-    shortcut.WorkingDirectory = str(Path(shortcut_target).resolve().parent)
-    shortcut.Save()
-    return startup / "KRB Nepali Patro.lnk"
