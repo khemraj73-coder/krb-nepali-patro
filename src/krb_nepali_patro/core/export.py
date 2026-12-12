@@ -7,7 +7,7 @@ import html
 import io
 import uuid
 from datetime import datetime, time, timezone
-from .calendar import CalendarData, NEPAL_TZ
+from .calendar import CalendarData
 from .events import CalendarEvent
 from .holidays import HolidayCalendar
 
