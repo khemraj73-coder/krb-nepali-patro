@@ -36,7 +36,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e ".[dev,desktop,export]"
       - run: python -m pytest tests/test_optional_exports.py
-      - run: pip-licenses --ignore-packages krb-nepali-patro --format=json --output-file=dist/third-party-licenses.json
+      - run: pip-licenses --format=json --output-file=dist/third-party-licenses.json
       - run: python scripts/prepare_release_notices.py
       - run: test -s dist/legal/LICENSE && test -s dist/legal/DATA_LICENSE && test -s dist/legal/NOTICE && test -s dist/legal/THIRD_PARTY_NOTICES.md && test -s dist/legal/third-party-licenses.json
       - uses: actions/upload-artifact@v4
