@@ -20,6 +20,8 @@ def test_national_and_scoped_holidays():
     calendar = HolidayCalendar.bundled(2083)
     new_year = calendar.for_date(NepaliDate(2083, 1, 1))
     assert [item.id for item in new_year] == ["nepali-new-year"]
+    republic_day = calendar.for_date(NepaliDate(2083, 2, 15))
+    assert [item.id for item in republic_day] == ["republic-day"]
 
     gaijatra = calendar.for_date(NepaliDate(2083, 5, 13), scopes={"community"})
     assert [item.id for item in gaijatra] == ["gaijatra"]
