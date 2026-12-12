@@ -10,6 +10,7 @@ DEST = DIST / "legal"
 FILES = (
     "LICENSE",
     "DATA_LICENSE",
+    "src/krb_nepali_patro/data/NOTICE",
     "THIRD_PARTY_NOTICES.md",
     "docs/DATA_RIGHTS.md",
     "docs/DATA_SOURCES.md",
@@ -30,11 +31,11 @@ def main() -> None:
         shutil.copyfile(inventory, DEST / inventory.name)
     (DEST / "README.txt").write_text(
         "KRB NEPALI-PATRO release notices. Read LICENSE, DATA_LICENSE, "
-        "THIRD_PARTY_NOTICES.md, DATA_RIGHTS.md, DATA_SOURCES.md, "
+        "THIRD_PARTY_NOTICES.md, NOTICE, DATA_RIGHTS.md, DATA_SOURCES.md, "
         "LEGAL_AND_COMPLIANCE.md and PRIVACY_MODEL.md. "
         "When present, third-party-licenses.json contains the build-environment package "
         "inventory and licence/NOTICE texts found by pip-licenses. "
-        "The data-rights notice does not grant a blanket data licence.\n",
+        "Calendar data is attributed under the MIT licence in NOTICE.\n",
         encoding="utf-8",
     )
     print(f"Prepared release notices in {DEST}")
