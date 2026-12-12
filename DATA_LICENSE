@@ -1,17 +1,20 @@
 # Calendar data licence
 
-The calendar data row in `src/krb_nepali_patro/data/bs_calendar.json` is used under the MIT License as published by the upstream NepDate project. The original upstream notice and attribution are reproduced in [data/NOTICE](src/krb_nepali_patro/data/NOTICE).
+The bundled BS 2083 calendar row is used under the MIT License published by the upstream NepDate project. The original upstream data notice is reproduced verbatim in src/krb_nepali_patro/data/NOTICE.
 
-Upstream: https://github.com/sanamhub/NepDate/tree/01fab18d3ee7cfb62149816420a970d63327fc3b/data/calendar/bs-calendar.json  
-Upstream data source metadata: https://github.com/RajuPrasai/NepDate/tree/cb05cb65c7d3cb570c76992a8e83ed1e73213346  
-Licence: MIT
+- Dataset file: https://github.com/sanamhub/NepDate/blob/01fab18d3ee7cfb62149816420a970d63327fc3b/data/calendar/bs-calendar.json
+- Upstream JSON metadata source commit: https://github.com/RajuPrasai/NepDate/tree/cb05cb65c7d3cb570c76992a8e83ed1e73213346
+- Extraction commit named in the upstream data NOTICE: https://github.com/RajuPrasai/NepDate/tree/c6fff4f2f60ac01e31c086568320649627422ba1
+- Licence: MIT
 
-The project's original software code is covered by the root [LICENSE](LICENSE). The upstream calendar data is separately attributed; the project does not claim authorship of that upstream row.
+The upstream JSON metadata and upstream NOTICE record two distinct source revisions. Both have MIT notices. The 2083 month-length row was cross-checked against the original CalendarOffsets.cs file at the extraction commit and matches exactly. Both references are retained to preserve the upstream provenance accurately.
 
-No government holiday, tithi or festival dataset is bundled. No government PDF, official page text, third-party calendar artwork, or commercial patro data is included.
+The project's original software code is separately covered by the root LICENSE. The upstream calendar row is not represented as original work by this project.
+
+No government holiday, tithi or festival dataset is bundled. No government PDF, official page text, third-party calendar artwork or commercial patro data is included.
 
 ## Historical repository notice
 
-An earlier revision of this file contained a CC0 statement for project-authored factual calendar data. That statement remains visible in public Git history. This current file does not claim to erase or revoke any valid historical dedication. The old data has been removed from the current tree and the current bundled calendar row is attributed to the MIT-licensed upstream source above. The historical notice's exact effect on the old content is not represented as legally adjudicated.
+An earlier revision of this file contained a CC0 statement for project-authored factual calendar data. That statement remains visible in public Git history. This current file does not claim to erase or revoke any valid historical dedication. The old data has been removed from the current tree and the current bundled calendar row is attributed to the MIT-licensed upstream source above. The historical notice's exact effect on old content is not represented as legally adjudicated.
 
 This is a provenance and licence notice, not a legal opinion.
