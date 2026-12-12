@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source": "No festival dates loaded in Phase 1.",
+  "source": "Nepal Panchanga Nirnayak Development Committee, 2083 Panchanga publication page: https://www.npns.gov.np/pages/panchanga-of-the-year-2083-5/",
   "verified": false,
-  "notes": "Phase 2 will add sourced festival records; tithi-based events remain tentative until official confirmation.",
+  "notes": "No separate tithi-based festival dates are loaded yet. Dates appearing in the official MoHA holiday notice are stored in the annual holiday file. Other tithi-dependent observances must remain tentative until confirmed by an official annual notice or an inspectable approved Panchanga. Never infer dates from another calendar app or website.",
   "festivals": []
 }
