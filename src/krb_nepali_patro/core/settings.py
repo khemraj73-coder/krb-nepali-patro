@@ -22,7 +22,16 @@ class SettingsStore:
     def load(self) -> dict:
         if not self.path.exists():
             return json.loads(json.dumps(DEFAULTS))
-        payload = json.loads(self.path.read_text(encoding="utf-8"))
+        try:
+            payload = json.loads(self.path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            backup = self.path.with_suffix(self.path.suffix + ".corrupt")
+            index = 1
+            while backup.exists():
+                backup = self.path.with_suffix(self.path.suffix + f".corrupt.{index}")
+                index += 1
+            os.replace(self.path, backup)
+            return json.loads(json.dumps(DEFAULTS))
         if not isinstance(payload, dict):
             raise ValueError("Settings file must contain a JSON object.")
         merged = json.loads(json.dumps(DEFAULTS))
