@@ -3,6 +3,7 @@
 """Validate bundled calendar records without third-party dependencies."""
 import json
 from datetime import date, timedelta
+from itertools import pairwise
 from pathlib import Path
 
 path = Path(__file__).parents[1] / "src/krb_nepali_patro/data/bs_calendar.json"
@@ -46,7 +47,7 @@ for row in payload["years"]:
     ranges.append((start, end, year))
 
 ranges.sort()
-for previous, current in zip(ranges, ranges[1:]):
+for previous, current in pairwise(ranges):
     if current[0] <= previous[1]:
         raise SystemExit(f"BS {previous[2]} and {current[2]} overlap in Gregorian dates.")
     if current[2] == previous[2] + 1 and current[0] != previous[1] + timedelta(days=1):
