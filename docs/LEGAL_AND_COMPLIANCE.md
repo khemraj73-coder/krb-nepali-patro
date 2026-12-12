@@ -47,7 +47,8 @@ This is a project-maintainer compliance record, not legal advice, a legal opinio
 ## 6. Release-blocking review checklist
 
 - [ ] Qualified copyright review of government-derived date and holiday data for intended distribution jurisdictions.
-- [ ] Written legal assessment of the historical CC0 dedication in Git history, including scope, authority and irrevocability.\n- [ ] Written decision on any future data licensing; do not apply CC0 unless the rights-holder has authority over all included rights.
+- [ ] Written legal assessment of the historical CC0 dedication in Git history, including scope, authority and irrevocability.
+- [ ] Written decision on any future data licensing; do not apply CC0 unless the rights-holder has authority over all included rights.
 - [ ] Exact per-platform dependency, transitive dependency, PyInstaller bootloader, and installer licence review.
 - [ ] Confirm third-party notices and any required source/relinking/offer obligations are included with each binary.
 - [ ] Product-name/trademark clearance for intended markets and channels.
