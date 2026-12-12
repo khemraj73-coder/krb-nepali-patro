@@ -3,7 +3,10 @@
 from krb_nepali_patro.core.calendar import CalendarData, NepaliDate
 from krb_nepali_patro.core.holidays import HolidayCalendar
 from krb_nepali_patro.i18n import (
-    available_locales, load_locale, translate, validate_locale_parity,
+    available_locales,
+    load_locale,
+    translate,
+    validate_locale_parity,
 )
 from krb_nepali_patro.themes import available_themes, load_theme
 from krb_nepali_patro.ui.model import build_month_grid, move_day, move_month
