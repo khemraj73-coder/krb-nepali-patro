@@ -9,7 +9,7 @@ This is a project-maintainer compliance record, not legal advice, a legal opinio
 
 - The root MIT `LICENSE` is intended to cover original project software code authored by the maintainer. File-specific third-party notices and data-rights exclusions take precedence.
 - Government-sourced calendar and holiday data are **not** currently declared CC0, MIT, or otherwise cleared for blanket redistribution. See [DATA_RIGHTS.md](DATA_RIGHTS.md).
-- Nepal's Copyright Act, 2059 (2002), section 40 addresses Government of Nepal copyright in government-prepared works. Whether and how it applies to individual facts, a reconstructed date table, a transcription, or a structured dataset requires qualified review.
+- Nepal's Copyright Act, 2059 (2002), sections 3(2), 4 and 40 are relevant together: section 3(2) addresses translations, arrangements, collections and machine-readable data/databases; section 4 excludes general data and specified categories; section 40 addresses Government of Nepal copyright in government-prepared works and authorization. The boundary between bare facts, official expression, translations and a structured compilation requires qualified review.
 - Government source PDFs are linked for provenance but are not bundled. No endorsement by the Government of Nepal, MoHA, Embassy of Nepal, or NPNS is implied.
 - Contributions must have documented provenance and compatible rights. Do not import data, text, branding, images, fonts, or UI from existing patro products/sites.
 
