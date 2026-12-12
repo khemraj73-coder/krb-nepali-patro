@@ -19,6 +19,7 @@ release_workflow = (root / ".github/workflows/release.yml").read_text(encoding="
 assert "workflow_dispatch:" in release_workflow
 assert "os: [windows-latest, macos-latest, ubuntu-latest]" in release_workflow
 assert "Prepare legal and provenance notices" in release_workflow
+assert '- name: Install build dependencies\n        run: |\n          python -m pip install -e ".[desktop,tray,export,packaging]"\n          python -m pip install "pip-licenses>=5.5.1,<6"' in release_workflow
 assert "pip-licenses --ignore-packages krb-nepali-patro --format=json --with-license-file --with-notice-file" in release_workflow
 assert r"\${{" not in release_workflow
 assert (root / "portable.bat").is_file()
