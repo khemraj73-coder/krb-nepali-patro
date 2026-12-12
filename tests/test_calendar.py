@@ -15,15 +15,16 @@ from krb_nepali_patro.core.calendar import (
 
 
 def fixture_data():
+    # Synthetic values only; deliberately not a real BS-year data row.
     return CalendarData(
         [
             YearRecord(
-                2083,
-                (31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30),
-                date(2026, 4, 14),
+                2000,
+                (30, 30, 31, 30, 30, 31, 30, 30, 31, 30, 31, 31),
+                date(2000, 1, 1),
                 "synthetic test fixture",
                 True,
-                "Test-only record.",
+                "Test-only record; not a historical calendar.",
             )
         ]
     )
@@ -32,17 +33,17 @@ def fixture_data():
 def test_round_trip_every_day():
     data = fixture_data()
     for month in range(1, 13):
-        for day in range(1, data.year(2083).month_lengths[month - 1] + 1):
-            bs = NepaliDate(2083, month, day)
+        for day in range(1, data.year(2000).month_lengths[month - 1] + 1):
+            bs = NepaliDate(2000, month, day)
             assert data.ad_to_bs(data.bs_to_ad(bs)) == bs
 
 
 def test_invalid_month_and_day():
     data = fixture_data()
     with pytest.raises(ValueError):
-        data.bs_to_ad(NepaliDate(2083, 13, 1))
+        data.bs_to_ad(NepaliDate(2000, 13, 1))
     with pytest.raises(ValueError):
-        data.bs_to_ad(NepaliDate(2083, 1, 32))
+        data.bs_to_ad(NepaliDate(2000, 1, 31))
 
 
 def test_range_errors():
@@ -50,7 +51,7 @@ def test_range_errors():
     with pytest.raises(CalendarRangeError):
         data.year(2082)
     with pytest.raises(CalendarRangeError):
-        data.ad_to_bs(date(2028, 1, 1))
+        data.ad_to_bs(date(2002, 1, 1))
 
 
 def test_digits():
@@ -60,5 +61,5 @@ def test_digits():
 
 def test_weekday_continuity():
     data = fixture_data()
-    last = data.bs_to_ad(NepaliDate(2083, 12, 30))
+    last = data.bs_to_ad(NepaliDate(2000, 12, 31))
     assert (last + timedelta(days=1)).weekday() == (last.weekday() + 1) % 7
