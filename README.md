@@ -2,84 +2,68 @@
 
 **Created and maintained by Khemraj Bhattarai.**
 
-A local-first Bikram Sambat calendar for Nepal: Python library, desktop calendar, compact widget, personal reminders, exports and an offline-capable Progressive Web App.
+A free, local-first Bikram Sambat calendar with a Python CLI/library, optional desktop calendar and an offline-capable PWA.
 
-## Highlights
-- Data-driven BS↔AD conversion; only verified years are enabled.
-- Official holiday data with national, regional, community and restricted scopes.
-- Nepali-first and English localization.
-- Desktop calendar, compact always-on-top widget, optional tray and Windows startup shortcut.
-- Local SQLite events, BS yearly recurrence and Nepal-time reminders.
-- CSV and RFC 5545 iCalendar export; optional PDF and PNG export.
-- Installable/offline PWA with browser-local events and foreground notifications.
-- No accounts, analytics, telemetry or remote event sync.
+## What it does
+- Convert dates between Bikram Sambat and Gregorian calendars for the bundled supported year.
+- Browse a Nepali month in Nepali or English.
+- Create personal events and local reminders.
+- Export personal events as CSV and iCalendar.
+- Run as an offline-capable installable web app.
+- Keep personal data on the user's device.
 
-## Verified calendar coverage
-BS 2083 only: 14 April 2026 through 13 April 2027. Month lengths are reconstructed from the Government of Nepal's official Gazette Saturday-date table and cross-checked against the official Embassy of Nepal, Pretoria notice. See [data sources](docs/DATA_SOURCES.md). Unsupported years intentionally raise a coverage error.
+## Data and licence — kept simple
+- Original project code: MIT, see LICENSE.
+- Bundled BS 2083 calendar row: MIT-licensed upstream NepDate data, with the original notice included at src/krb_nepali_patro/data/NOTICE.
+- Exact upstream revision and provenance: docs/DATA_SOURCES.md.
+- No government holiday transcriptions, tithi/festival tables, commercial calendar data, scraped website content, third-party fonts or third-party artwork are bundled.
+- The app does not display public holidays or religious festival dates. Personal events are entered by the user and stored locally.
 
-Official holidays are sourced from the Ministry of Home Affairs Gazette. Undated Eid and regional holidays remain undated until official details are available. Do not treat this app as a substitute for government notices.
+The calendar data is informational, not an official Government of Nepal calendar or endorsement. Only BS 2083 is bundled; other years are deliberately unsupported rather than guessed.
 
 ## Install
 
-Python 3.12+:
+Python 3.12 or newer:
 
-```bash
-python -m pip install -e .
-python -m krb_nepali_patro --help
-```
+    python -m pip install -e .
+    python -m krb_nepali_patro --help
 
-Desktop and notifications:
+Optional desktop UI and notifications:
 
-```bash
-python -m pip install -e ".[desktop]"
-python -m krb_nepali_patro desktop
-```
+    python -m pip install -e ".[desktop]"
+    python -m krb_nepali_patro desktop
 
-Optional tray:
+Run the offline-capable PWA locally:
 
-```bash
-python -m pip install -e ".[desktop,tray]"
-python -m krb_nepali_patro tray
-```
+    python -m krb_nepali_patro web
+    # Open http://127.0.0.1:8765
 
-Local PWA server:
+Optional PDF/PNG export:
 
-```bash
-python -m krb_nepali_patro web
-# Open http://127.0.0.1:8765
-```
+    python -m pip install -e ".[export]"
+    krb-patro export-pdf 2083 1 --output baisakh.pdf
+    krb-patro export-image 2083 1 --output baisakh.png
 
-## Personal events and exports
+The core has zero runtime dependencies. Desktop and export dependencies are optional. The project deliberately distributes source/PWA rather than frozen installers to avoid unnecessary build-time licence and installer obligations.
 
-```bash
-krb-patro event-add --title "Family day" --bs 2083-02-10 --time 09:00 --recurrence yearly_bs --reminder 30
-krb-patro events
-krb-patro reminders
-krb-patro export ics --output family-events.ics
-krb-patro export csv --output family-events.csv
-krb-patro export-month 2083 1 --output baisakh.html
-```
+## Personal events
 
-Optional PDF/PNG:
+    krb-patro event-add --title "Family day" --bs 2083-02-10 --time 09:00 --recurrence yearly_bs --reminder 30
+    krb-patro events
+    krb-patro reminders
+    krb-patro export ics --output family-events.ics
+    krb-patro export csv --output family-events.csv
 
-```bash
-python -m pip install -e ".[export]"
-krb-patro export-pdf 2083 1 --output baisakh.pdf
-krb-patro export-image 2083 1 --output baisakh.png
-```
+## Project notes
+- Data sources and licence: docs/DATA_SOURCES.md
+- Data rights: docs/DATA_RIGHTS.md
+- Third-party notices: THIRD_PARTY_NOTICES.md
+- Privacy model: docs/PRIVACY_MODEL.md
+- API reference: docs/API.md
+- Progress: docs/PROGRESS.md
 
-The core package has no runtime dependencies. Optional dependencies are installed only for the features you choose. See [API docs](docs/API.md), [privacy model](docs/PRIVACY_MODEL.md), [accessibility notes](docs/ACCESSIBILITY.md), [good first issues](docs/GOOD_FIRST_ISSUES.md), [v1.0 release checklist](docs/V1_RELEASE_CHECKLIST.md), [release notes](docs/RELEASE_NOTES_0.2.0.md) and [project progress](docs/PROGRESS.md).
+## Historical notice
 
-## Build
-```powershell
-./scripts/build_windows.ps1
-```
-The GitHub Actions “Build release artifacts” workflow creates per-OS PyInstaller artifacts and a Windows installer. It is manually dispatched; it does not publish a public release automatically. PyInstaller is not a cross-compiler, so each OS is built on its own runner. Linux PyInstaller smoke build is already part of CI.
-
-## Licence and release status
-
-Original project software code: MIT; see [LICENSE](LICENSE). The current data-rights notice grants no new blanket data licence. An earlier CC0 statement remains in public Git history and may continue to apply to rights the maintainer controlled; its scope and legal effect require qualified review. See [data rights](docs/DATA_RIGHTS.md), [DATA_LICENSE](DATA_LICENSE), [third-party notices](THIRD_PARTY_NOTICES.md) and [legal/compliance notes](docs/LEGAL_AND_COMPLIANCE.md).
-
-Version 0.2.0 is a development/release-candidate milestone, not a signed or legally approved v1.0 release. No government endorsement is implied.
+An earlier version of DATA_LICENSE contained a CC0 statement. That old commit remains in public Git history; the current file does not claim to erase it. The old bundled data files have been removed from the current source tree. The current calendar row is separately attributed to the upstream MIT-licensed dataset. See docs/DATA_RIGHTS.md for the precise scope of this note.
 
 Contact: Khemraj Bhattarai · Khemraj73@gmail.com
