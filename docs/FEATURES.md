@@ -1,50 +1,30 @@
-# Feature inventory
+# Current feature inventory
 
-## Phase 1 — Core
-- Data-driven BS↔AD conversion and verified coverage errors.
-- Nepal local date and CLI.
-- Verified 2083 data and full round-trip validation.
+## Calendar
+- BS 2083 ↔ Gregorian conversion using the MIT-attributed upstream calendar row.
+- Nepali and English month names and date formatting.
+- Strict coverage errors for unsupported years; no extrapolation.
 
-## Phase 2 — Holidays and date tools
-- Official holiday records and scoped holiday queries.
-- Pending announcements separated from dated holidays.
-- Bilingual formatting, digit conversion, date arithmetic and BS age.
+## Personal productivity
+- Local SQLite personal events, CRUD and BS yearly recurrence.
+- Nepal-time reminder calculations and optional desktop notifications.
+- CSV, iCalendar, HTML, optional PDF and PNG exports.
+- Local settings, themes and language preferences.
 
-## Phase 3 — Desktop foundation
-- Nepali-first calendar grid, BS/AD dates, day navigation.
-- Themes, localization, optional CustomTkinter UI.
+## Desktop and web
+- Optional CustomTkinter desktop calendar and compact widget.
+- Plain JavaScript installable PWA with offline app-shell caching.
+- Browser-local events and foreground reminders after explicit notification permission.
 
-## Phase 4 — Complete
-- Compact always-on-top widget and persisted position.
-- Optional pystray controller and explicit Windows startup shortcut helper.
-- SQLite WAL/FULL-synchronous local event store with CRUD, BS yearly recurrence and Nepal-time due reminders.
-- Desktop/widget notifications through optional Plyer; CLI event/reminder commands.
-- Local data paths, portable mode and corruption recovery.
+## Deliberately excluded
+- No public holiday, tithi or festival dataset.
+- No government document transcription or commercial calendar data.
+- No scraped content, third-party artwork or bundled third-party fonts.
+- No tray/Windows COM startup integration or frozen installer build chain.
+- No accounts, telemetry, advertising or remote event sync.
 
-## Phase 5 — Complete
-- ICS with Asia/Kathmandu VTIMEZONE and UTF-8 line folding.
-- CSV, HTML, optional PDF and PNG month exports.
-- Atomic local settings, first-run welcome and saved language/theme preferences.
-- Accessible web semantics, keyboard focus, calendar button labels and responsive layout.
-
-## Phase 6 — Complete
-- Plain JavaScript, no framework or backend.
-- Manifest, service worker and app-shell/data precache.
-- Offline calendar, date converter, localStorage events, BS yearly recurrence and user-granted foreground reminders.
-- Byte-identical canonical JSON data mirrors verified in CI.
-
-## Phase 7 — Packaging foundations
-- PyInstaller spec, branded GUI entry point and package data collection.
-- Inno Setup installer script, portable launcher and per-user data path.
-- Linux PyInstaller smoke build passed in CI. Windows/macOS artifacts and clean Windows install/uninstall remain unverified.
-
-## Phase 8 — Hardening foundations
-- Static data, PWA parity, release configuration and JavaScript syntax validators.
-- SQLite integrity/corruption recovery, settings recovery, ICS folding and persistence tests.
-- 53 tests pass on Python 3.12 and 3.15; Ruff and all static validators pass.
-- Platform, legal, dependency and screen-reader risks documented.
-
-## Phase 9 — Community and release readiness
-- Contributor guide, data verification procedure, API docs, release notes, good-first-issue list, screenshot guide and v1.0 checklist.
-- Script supplied to create repository issue labels; it has not yet been run.
-- Original screenshots, legal/platform approval and maintainer v1.0 approval remain open.
+## Licence model
+- Original project code: MIT.
+- Bundled calendar row: upstream MIT with original notice in src/krb_nepali_patro/data/NOTICE.
+- Core runtime dependencies: none.
+- Optional dependencies: desktop (MIT/BSD family) and export (BSD/MIT family); see THIRD_PARTY_NOTICES.md and the CI-generated inventory.
