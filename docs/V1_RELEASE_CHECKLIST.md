@@ -1,12 +1,12 @@
 # Source/PWA release checklist
 
 ## Automated
-- [ ] CI green on Python 3.12 and 3.15.
-- [ ] Calendar data validator confirms the pinned upstream MIT row and exact NOTICE.
-- [ ] No holiday/festival dataset exists in the current source tree or PWA.
-- [ ] PWA data mirror and service-worker precache pass.
-- [ ] Ruff, JavaScript syntax and full test suite pass.
-- [ ] Optional export tests pass with their extras installed.
+- [x] CI green on Python 3.12 and 3.15 (run [49029082005](https://github.com/khemraj73-coder/krb-nepali-patro/actions/runs/49029082005)).
+- [x] Calendar data validator confirms the pinned upstream MIT row and exact NOTICE.
+- [x] No holiday/festival dataset exists in the current source tree or PWA.
+- [x] PWA data mirror and service-worker precache pass.
+- [x] Ruff, JavaScript syntax and full test suite pass.
+- [x] Optional export tests pass with their extras installed.
 
 ## Manual product checks
 - [ ] PWA installs and cold-starts offline after first successful load.
