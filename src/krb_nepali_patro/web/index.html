@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f766e"><meta name="description" content="स्थानीय रूपमा चल्ने नेपाली विक्रम संवत् पात्रो">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css"><title>KRB NEPALI-PATRO</title>
+</head>
+<body>
+<header><div><p class="eyebrow">KRB NEPALI-PATRO</p><h1>नेपाली पात्रो</h1><p id="today-label" aria-live="polite"></p></div><div class="actions"><button id="language" type="button" aria-label="Switch language">नेपाली / EN</button><button id="install" type="button" hidden>Install</button></div></header>
+<main>
+<section class="toolbar" aria-label="Calendar navigation"><button id="prev" aria-label="अघिल्लो महिना">‹</button><h2 id="month-title" aria-live="polite"></h2><button id="next" aria-label="अर्को महिना">›</button><button id="today" class="secondary">आज</button></section>
+<section class="calendar" aria-label="मासिक पात्रो"><div id="weekdays" class="weekdays"></div><div id="days" class="days" role="grid"></div></section>
+<section class="details" aria-live="polite"><h2 id="selected-title">मिति छान्नुहोस्</h2><p id="selected-ad"></p><ul id="holiday-list"></ul></section>
+<section class="tools"><h2>मिति रूपान्तरण</h2><form id="converter"><label>वि.सं. मिति <input id="bs-input" placeholder="2083-01-01" required pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"></label><button>ईस्वी मिति हेर्नुहोस्</button></form><p id="conversion-result" role="status"></p></section>
+<section class="tools"><h2>व्यक्तिगत सम्झना</h2><form id="event-form"><label>शीर्षक <input id="event-title" required maxlength="120"></label><label>वि.सं. मिति <input id="event-date" required placeholder="2083-01-01" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"></label><label>समय <input id="event-time" type="time" value="09:00"></label><label>सम्झना (मिनेट अगाडि) <input id="event-reminder" type="number" min="0" max="10080" value="0"></label><button>सम्झना थप्नुहोस्</button></form><ul id="events-list"></ul></section>
+</main><footer>सरकारी बिदाका लागि नेपाल सरकारको आधिकारिक सूचना नै अन्तिम आधार हो। व्यक्तिगत डेटा यही उपकरणमा सुरक्षित हुन्छ।</footer>
+<script src="app.js" defer></script>
+</body></html>
