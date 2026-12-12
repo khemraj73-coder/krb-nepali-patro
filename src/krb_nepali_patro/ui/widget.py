@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 from tkinter import TclError
-from krb_nepali_patro.core.calendar import CalendarData, CalendarRangeError, NepaliDate, today_bs
+from krb_nepali_patro.core.calendar import CalendarData, CalendarRangeError, NEPAL_TZ, NepaliDate, today_bs
 from krb_nepali_patro.core.paths import user_data_dir
 from krb_nepali_patro.core.settings import SettingsStore
 from krb_nepali_patro.core.events import EventStore
@@ -78,7 +78,7 @@ def launch_widget() -> None:
         def check_reminders(self):
             try:
                 from plyer import notification
-                for event, event_at in events.due(datetime.now()):
+                for event, event_at in events.due(datetime.now(NEPAL_TZ)):
                     key = (event.id, event_at.isoformat())
                     if key not in self.notified:
                         notification.notify(
