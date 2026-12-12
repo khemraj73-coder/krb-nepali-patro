@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from dataclasses import asdict, dataclass
 from datetime import datetime, time, timedelta
@@ -47,7 +48,17 @@ class EventStore:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.data = data or CalendarData.bundled()
+        try:
+            self._initialize()
+        except sqlite3.DatabaseError:
+            self._preserve_corrupt_database()
+            self._initialize()
+
+    def _initialize(self) -> None:
         with self._connect() as db:
+            check = db.execute("PRAGMA quick_check").fetchone()[0]
+            if check != "ok":
+                raise sqlite3.DatabaseError(f"SQLite integrity check failed: {check}")
             db.execute("PRAGMA journal_mode=WAL")
             db.execute("PRAGMA synchronous=FULL")
             db.execute("""CREATE TABLE IF NOT EXISTS events (
@@ -58,6 +69,19 @@ class EventStore:
                 recurrence TEXT NOT NULL, reminder_minutes INTEGER NOT NULL,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )""")
+
+    def _preserve_corrupt_database(self) -> None:
+        if self.path.exists():
+            backup = self.path.with_suffix(self.path.suffix + ".corrupt")
+            index = 1
+            while backup.exists():
+                backup = self.path.with_suffix(self.path.suffix + f".corrupt.{index}")
+                index += 1
+            os.replace(self.path, backup)
+        for suffix in ("-wal", "-shm"):
+            sidecar = Path(str(self.path) + suffix)
+            if sidecar.exists():
+                sidecar.unlink()
 
     def _connect(self):
         db = sqlite3.connect(self.path, timeout=15)
