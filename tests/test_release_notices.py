@@ -12,6 +12,7 @@ def test_release_notices_are_collected():
     for name in (
         "LICENSE",
         "DATA_LICENSE",
+        "NOTICE",
         "THIRD_PARTY_NOTICES.md",
         "DATA_RIGHTS.md",
         "DATA_SOURCES.md",
@@ -20,4 +21,7 @@ def test_release_notices_are_collected():
         "README.txt",
     ):
         assert (legal / name).is_file()
-    assert "blanket data licence" in (legal / "README.txt").read_text(encoding="utf-8").lower()
+    assert "calendar data is attributed under the mit licence" in (
+        legal / "README.txt"
+    ).read_text(encoding="utf-8").lower()
+    assert "MIT License" in (legal / "NOTICE").read_text(encoding="utf-8")
