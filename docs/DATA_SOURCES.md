@@ -29,6 +29,14 @@ Checked 2026-12-12.
 
 **Derivation and cross-check:** Gazette first-Saturday dates are Baisakh 5, Jestha 2, Ashadh 6, Shrawan 2, Bhadra 6, Ashwin 3, Kartik 7, Mangsir 5, Poush 4, Magh 2, Falgun 1 and Chaitra 6. Converting these Saturday offsets into each month's first weekday, then comparing adjacent first weekdays, yields the first eleven lengths uniquely within the valid 29–32-day range: 31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30. Their sum is 335. The Embassy of Nepal, Pretoria's official notice defines the complete BS 2083 period as 14 April 2026 through 13 April 2027, 365 days inclusive; therefore Chaitra has 30 days. The resulting sequence totals 365 days and matches the Embassy's independent anchors (1 Magh, 7 Falgun and 12 Chaitra). The official Ministry gazette and official Embassy notice are the source evidence; no existing patro app/site data was copied.
 
+## Official 2083 holiday evidence
+
+The annual holiday dataset in `src/krb_nepali_patro/data/holidays/2083.json` uses the Ministry of Home Affairs' Nepal Gazette Khanda 75, Sankhya 67, Part 5 (2082/11/18) as its primary source. The Gazette's pages 2–4 list nationwide holidays, date ranges, community and regional observances, female-employee and educational-institution restrictions, and Islamic holidays whose dates are announced separately.
+
+The Embassy of Nepal, Pretoria's official 2083 holiday notice (published 03 March 2026) independently confirms selected dates and weekday anchors, including Nepali New Year, Buddha Jayanti, Republic Day, Dashain, Tihar, Christmas and Maghe Sankranti. Nepal Clearing House Ltd.'s gazetted-holiday summary is retained only as a secondary cross-check, not as the source of the data. Full URLs and checked dates are stored with the annual holiday JSON.
+
+The Gazette's special-community Dura event is not entered because its printed name could not be confidently transcribed from the available page image. Siruwa Pawani is recorded without a date because the inspected Gazette passage names eligible districts but does not show a date. Eid ul-Fitr and Bakr Eid are recorded as awaiting official announcement. These are deliberate accuracy safeguards, not missing implementation.
+
 ## Evidence and change control
 
 - The bundled 2083 row is marked verified because its month lengths are mathematically reconstructed from the official MoHA gazette and its final month is bounded by the official Embassy year-span notice; multiple dated anchors are regression-tested.
