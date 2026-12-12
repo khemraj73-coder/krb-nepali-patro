@@ -15,6 +15,8 @@ from krb_nepali_patro.core.calendar import (
     today_bs,
 )
 from krb_nepali_patro.core.holidays import HolidayCalendar
+from krb_nepali_patro.core.paths import user_data_dir
+from krb_nepali_patro.core.settings import SettingsStore
 from krb_nepali_patro.i18n import load_locale
 from krb_nepali_patro.themes import load_theme
 from krb_nepali_patro.ui.model import build_month_grid, move_day, move_month
@@ -37,13 +39,15 @@ def launch() -> None:
         def __init__(self) -> None:
             super().__init__()
             self.data = CalendarData.bundled()
+            self.settings_store = SettingsStore(user_data_dir() / "settings.json")
+            self.preferences = self.settings_store.load()
             try:
                 self.today = today_bs(self.data)
             except CalendarRangeError:
                 self.today = NepaliDate(min(self.data.records), 1, 1)
             self.selected = self.today
-            self.locale = "ne"
-            self.theme_name = "light"
+            self.locale = self.preferences["locale"]
+            self.theme_name = self.preferences["theme"]
             self.theme = load_theme(self.theme_name)
             self.holidays = self._holiday_data(self.selected.year)
             self.title("KRB NEPALI-PATRO")
@@ -59,6 +63,8 @@ def launch() -> None:
             self.bind("<Home>", lambda _event: self._select_today())
             self._build_shell()
             self._render()
+            if not self.preferences["first_run_complete"]:
+                self.after_idle(self._first_run_wizard)
 
         def _holiday_data(self, year: int):
             try:
@@ -90,6 +96,10 @@ def launch() -> None:
                 self.header, text=self._t("today"), width=90, command=self._select_today
             )
             self.today_button.pack(side="right", padx=(8, 0))
+            self.settings_button = ctk.CTkButton(
+                self.header, text="⚙", width=42, command=self._show_settings
+            )
+            self.settings_button.pack(side="right", padx=(8, 0))
 
             self.month_bar = ctk.CTkFrame(self, fg_color="transparent")
             self.month_bar.pack(fill="x", padx=24, pady=(0, 12))
@@ -261,15 +271,72 @@ def launch() -> None:
             self.selected = self.today
             self._after_navigation()
 
+        def _persist_preferences(self) -> None:
+            self.settings_store.save({
+                "locale": self.locale, "theme": self.theme_name,
+                "first_run_complete": True,
+            })
+
         def _toggle_locale(self) -> None:
             self.locale = "en" if self.locale == "ne" else "ne"
+            self._persist_preferences()
             self._render()
 
         def _toggle_theme(self) -> None:
             self.theme_name = "dark" if self.theme_name == "light" else "light"
             self.theme = load_theme(self.theme_name)
             ctk.set_appearance_mode(self.theme.mode)
+            self._persist_preferences()
             self._render()
+
+        def _first_run_wizard(self) -> None:
+            dialog = ctk.CTkToplevel(self)
+            dialog.title("KRB NEPALI-PATRO")
+            dialog.geometry("420x220")
+            dialog.transient(self)
+            ctk.CTkLabel(
+                dialog, text="नमस्कार! KRB NEPALI-PATRO मा स्वागत छ।",
+                font=ctk.CTkFont(size=18, weight="bold"), wraplength=360,
+            ).pack(padx=24, pady=(28, 12))
+            ctk.CTkLabel(
+                dialog, text="तपाईंको पात्रो र व्यक्तिगत प्राथमिकता यही उपकरणमा सुरक्षित हुन्छ।",
+                wraplength=360,
+            ).pack(padx=24, pady=8)
+            ctk.CTkButton(
+                dialog, text="सुरु गरौँ", command=lambda: self._finish_welcome(dialog)
+            ).pack(pady=18)
+            dialog.grab_set()
+
+        def _finish_welcome(self, dialog) -> None:
+            self._persist_preferences()
+            dialog.grab_release()
+            dialog.destroy()
+
+        def _show_settings(self) -> None:
+            dialog = ctk.CTkToplevel(self)
+            dialog.title("Settings · KRB NEPALI-PATRO")
+            dialog.geometry("360x300")
+            dialog.transient(self)
+            locale_var = ctk.StringVar(value=self.locale)
+            theme_var = ctk.StringVar(value=self.theme_name)
+            topmost_var = ctk.BooleanVar(value=self.preferences["widget"]["always_on_top"])
+            ctk.CTkLabel(dialog, text="Language").pack(anchor="w", padx=24, pady=(20, 4))
+            ctk.CTkOptionMenu(dialog, variable=locale_var, values=["ne", "en"]).pack(fill="x", padx=24)
+            ctk.CTkLabel(dialog, text="Theme").pack(anchor="w", padx=24, pady=(14, 4))
+            ctk.CTkOptionMenu(dialog, variable=theme_var, values=["light", "dark"]).pack(fill="x", padx=24)
+            ctk.CTkCheckBox(dialog, text="Widget always on top", variable=topmost_var).pack(anchor="w", padx=24, pady=16)
+            def save_settings():
+                self.locale = locale_var.get()
+                self.theme_name = theme_var.get()
+                self.preferences["widget"]["always_on_top"] = topmost_var.get()
+                self.settings_store.save({
+                    "locale": self.locale, "theme": self.theme_name,
+                    "widget": self.preferences["widget"], "first_run_complete": True,
+                })
+                ctk.set_appearance_mode(self.theme_name)
+                self._render()
+                dialog.destroy()
+            ctk.CTkButton(dialog, text="Save", command=save_settings).pack(pady=10)
 
     app = CalendarApp()
     app.mainloop()
