@@ -19,10 +19,10 @@ Keep calendar grid construction, navigation, locale loading and theme validation
 Nepali is the default locale; English is fully translated. Light and dark palettes are project-owned JSON tokens.
 
 ## 2026-12-12 — Local event storage
-Use SQLite WAL and synchronous FULL with parameterized statements and transaction contexts. Store BS date components and Nepal local wall-clock time; do not use host-local timezone assumptions. BS yearly recurrence stays distinct from Gregorian recurrence.
+Use SQLite WAL and synchronous FULL with parameterized statements, integrity checks, corruption preservation and connection closure. Store BS date components and Nepal local wall-clock time; do not use host-local timezone assumptions. BS yearly recurrence stays distinct from Gregorian recurrence.
 
 ## 2026-12-12 — Settings persistence
-Use a small JSON file with tempfile + fsync + atomic replace. Defaults are local-only, Nepali, light, and update checks off.
+Use a small JSON file with tempfile + fsync + atomic replace. Preserve corrupt settings for recovery. Defaults are local-only, Nepali, light, and update checks off.
 
 ## 2026-12-12 — PWA parity and offline behavior
 Keep the browser implementation plain JavaScript and mirror canonical JSON byte-for-byte. Service worker precaches the app shell and datasets; no backend or analytics. Browser notification delivery is foreground/best-effort.
@@ -31,7 +31,7 @@ Keep the browser implementation plain JavaScript and mirror canonical JSON byte-
 Use RFC 5545 TZID Asia/Kathmandu. Fold content lines by UTF-8 octets. Do not encode variable-length BS annual recurrence as Gregorian RRULE; preserve it as an X-property instead.
 
 ## 2026-12-12 — Packaging and licenses
-Build PyInstaller artifacts on each target OS because PyInstaller is not a cross-compiler. Inno Setup is Windows-only. Keep build workflow manually dispatched. Optional LGPL/GPL-related tooling requires human license review before binary publication.
+Build PyInstaller artifacts on each target OS because PyInstaller is not a cross-compiler. Inno Setup is Windows-only. Keep build workflow manually dispatched. Optional LGPL/GPL-related tooling requires human license review before binary publication. Linux PyInstaller smoke build is part of CI; Windows/macOS builds remain release-workflow checks.
 
 ## 2026-12-12 — Release gate
 Do not tag/publish v1.0 until clean-machine tests, legal review, official source audit, accessibility walkthrough and maintainer approval are complete.
