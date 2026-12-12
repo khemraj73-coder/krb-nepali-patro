@@ -76,7 +76,10 @@ The core package has no runtime dependencies. Optional dependencies are installe
 ```
 The GitHub Actions “Build release artifacts” workflow creates per-OS PyInstaller artifacts and a Windows installer. It is manually dispatched; it does not publish a public release automatically. PyInstaller is not a cross-compiler, so each OS is built on its own runner. Linux PyInstaller smoke build is already part of CI.
 
-## License and release status
-Code: MIT. Project-authored factual data: intended CC0, subject to legal review. See [third-party notices](THIRD_PARTY_NOTICES.md) and [legal/compliance notes](docs/LEGAL_AND_COMPLIANCE.md). Version 0.2.0 is a development/release-candidate milestone, not a signed or legally approved v1.0 release.
+## Licence and release status
+
+Original project software code: MIT; see [LICENSE](LICENSE). Government-sourced calendar and holiday data are not covered by a blanket CC0 or MIT grant and remain subject to the rights and reuse terms of their sources; see [data rights and attribution](docs/DATA_RIGHTS.md). Third-party software terms and pending checks are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [legal/compliance notes](docs/LEGAL_AND_COMPLIANCE.md).
+
+Version 0.2.0 is a development/release-candidate milestone, not a signed or legally approved v1.0 release. No government endorsement is implied.
 
 Contact: Khemraj Bhattarai · Khemraj73@gmail.com
