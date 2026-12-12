@@ -1,0 +1,43 @@
+# Data rights and source attribution
+
+**Status checked:** 2026-12-12  
+**Status:** rights review open; this document is a conservative project notice, not a legal opinion.
+
+## Scope
+
+The MIT `LICENSE` at the repository root applies to original project software code authored by the project maintainer, unless a file or component carries a different notice. It does **not** grant rights in third-party material, official government publications, or data whose rights have not been established.
+
+The calendar and holiday JSON files contain a mixture of factual dates, month-length calculations, labels/translations, editorial notes, and structured compilations. Their components may have different legal status. No blanket CC0 dedication or other public licence is currently asserted for those files. Do not infer that the MIT code licence or GitHub's repository-level licence badge covers them.
+
+## Official source material
+
+The BS 2083 calendar and holiday records were independently reconstructed/transcribed from sources identified in [DATA_SOURCES.md](DATA_SOURCES.md), primarily:
+
+- Ministry of Home Affairs, Government of Nepal, Nepal Gazette, Khanda 75, Sankhya 67, Part 5 (2082/11/18): https://www.moha.gov.np/upload/e66443e81e8cc9c4fa5c099a1fb1bb87/files/%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9_%E0%A4%B8%E0%A4%BE%E0%A4%B2%E0%A4%95%E0%A5%8B_%E0%A4%B8%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A4%9C%E0%A4%A8%E0%A4%BF%E0%A4%95_%E0%A4%B5%E0%A4%BF%E0%A4%A6%E0%A4%BE_%2867_11_18%29.pdf
+- Embassy of Nepal, Pretoria, official 2083 notice: https://giwmscdnone.gov.np/media/pdf_upload/Holiday%20for%202083_sj3rtjr.pdf
+- Nepal Panchanga Nirnayak Development Committee publication page: https://www.npns.gov.np/pages/panchanga-of-the-year-2083-5/
+
+The project does not claim endorsement by these institutions. The official documents themselves are not included in the repository and are not relicensed by this project.
+
+## Rights position
+
+Section 40 of Nepal's Copyright Act, 2059 (2002) states that the Government of Nepal holds copyright over works prepared by the Government of Nepal. The exact application of that provision to individual factual dates, a reconstructed calendar, transcribed holiday facts, translations, and the project's particular selection/arrangement requires qualified legal analysis. A factual datum may raise different issues from the official document's text, layout, or compilation.
+
+Until that analysis is complete:
+
+- Do not label the official Gazette, its PDF, or a reproduction of it as MIT or CC0.
+- Do not represent the bundled calendar/holiday dataset as unambiguously public domain.
+- Preserve source names, dates, URLs, checked dates, derivation notes, and corrections.
+- Use only the minimum factual information needed; do not reproduce source pages, tables, artwork, or substantial expressive text.
+- Obtain permission or a written legal assessment before public binary distribution if the planned dataset use requires it.
+- If a source publisher supplies reuse terms, record the exact terms and scope before relying on them.
+
+Official Act text: https://www.nepalcopyright.gov.np/downloadfile/The%20Copyright%20Act_1315912777%281%29_1573123533.pdf
+
+## Reuse and contributions
+
+A downstream user may inspect the cited primary sources and independently verify facts. This project does not promise that every data field is independently reusable in every jurisdiction. Contributions must identify the origin and licence/permission for submitted material. Do not submit copied material from another calendar app, commercial website, or unattributed source.
+
+## Review record
+
+Before changing this status, record: reviewer name and qualification, date, jurisdictions considered, exact files/fields reviewed, source permissions or statutory analysis, conclusion, limitations, and any required notices. A maintainer checklist is in [LEGAL_AND_COMPLIANCE.md](LEGAL_AND_COMPLIANCE.md).
