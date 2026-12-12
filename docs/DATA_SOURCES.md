@@ -37,7 +37,7 @@ The Embassy of Nepal, Pretoria's official 2083 holiday notice (published 03 Marc
 
 The Gazette's special-community Dura event is not entered because its printed name could not be confidently transcribed from the available page image. Siruwa Pawani is recorded without a date because the inspected Gazette passage names eligible districts but does not show a date. Eid ul-Fitr and Bakr Eid are recorded as awaiting official announcement. These are deliberate accuracy safeguards, not missing implementation.
 
-## Evidence and change control
+## Rights and reuse notice\n\nThis document records provenance; it does not grant a licence to the official source publications or establish that the bundled dataset is free of copyright/database restrictions. The project does not claim endorsement by any cited government body. See [DATA_RIGHTS.md](DATA_RIGHTS.md) and the root [DATA_LICENSE](../DATA_LICENSE) notice for the current rights status.\n\n## Evidence and change control
 
 - The bundled 2083 row is marked verified because its month lengths are mathematically reconstructed from the official MoHA gazette and its final month is bounded by the official Embassy year-span notice; multiple dated anchors are regression-tested.
 - The NPNS official Panchanga remains the preferred reference for tithi, festival muhurta and religious observances. Do not infer tithi or festival observance dates from month-length data.
