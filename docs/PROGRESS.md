@@ -46,6 +46,6 @@ CI validates:
 - PWA data parity and service-worker precache.
 - Source-first dependency and release configuration.
 - JavaScript syntax.
-- Optional PDF/PNG exports and generated dependency notices in the extras-enabled job.
+- Optional PDF/PNG exports and source licence-notice packaging in the extras-enabled job.
 
 The project no longer builds or distributes frozen platform installers from CI.
