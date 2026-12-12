@@ -9,7 +9,6 @@ import uuid
 from datetime import UTC, datetime, time
 from .calendar import CalendarData
 from .events import CalendarEvent
-from .holidays import HolidayCalendar
 
 
 def _escape_ics(value: str) -> str:
@@ -69,21 +68,14 @@ def export_csv(events: list[CalendarEvent], data: CalendarData | None = None) ->
     return stream.getvalue()
 
 
-def export_month_html(year: int, month: int, *, data=None, holidays=None) -> str:
+def export_month_html(year: int, month: int, *, data=None) -> str:
+    """Export a date-only month table; no public holiday dataset is bundled."""
     calendar = data or CalendarData.bundled()
-    holiday_calendar = holidays
-    if holiday_calendar is None:
-        try:
-            holiday_calendar = HolidayCalendar.bundled(year)
-        except (FileNotFoundError, ValueError):
-            holiday_calendar = None
     cells = []
     for bs, ad in calendar.month_dates(year, month):
-        names = holiday_calendar.for_date(bs) if holiday_calendar else []
-        label = ", ".join(item.name_ne for item in names)
-        cells.append(f"<tr><th scope='row'>{bs.day}</th><td>{ad.isoformat()}</td><td>{html.escape(label)}</td></tr>")
+        cells.append(f"<tr><th scope='row'>{bs.day}</th><td>{ad.isoformat()}</td></tr>")
     return ("<!doctype html><html lang='ne'><meta charset='utf-8'><title>KRB NEPALI-PATRO</title>"
-            "<h1>वि.सं. पात्रो</h1><table><thead><tr><th>दिन</th><th>ईस्वी</th><th>बिदा</th>"
+            "<h1>वि.सं. पात्रो</h1><table><thead><tr><th>दिन</th><th>ईस्वी मिति</th>"
             "</tr></thead><tbody>" + "".join(cells) + "</tbody></table></html>")
 
 
