@@ -1,34 +1,39 @@
 # Project progress
 
 ## Phase checklist
-- [x] Phase 1 — Core library, verified BS 2083 data, validation and CLI foundation
-- [x] Phase 2 — Official holidays, festival status handling, formatting and date tools
-- [x] Phase 3 — Desktop foundation, themes, i18n
-- [ ] Phase 4 — Widget, tray, events, reminders, tools
-- [ ] Phase 5 — Export, settings, accessibility
-- [ ] Phase 6 — Web PWA
-- [ ] Phase 7 — Packaging/release
-- [ ] Phase 8 — Hardening/compliance
-- [ ] Phase 9 — Community/v1.0
+- [x] Phase 1 — Core library and verified BS 2083 data
+- [x] Phase 2 — Official holidays, festivals status and date tools
+- [x] Phase 3 — Desktop foundation, themes and localization
+- [ ] Phase 4 — Widget, tray, events and reminders (implementation added; CI pending)
+- [ ] Phase 5 — Export, settings and accessibility (implementation added; CI pending)
+- [ ] Phase 6 — Offline PWA (implementation added; CI pending)
+- [ ] Phase 7 — PyInstaller, installer and portable packaging (build workflow added; artifact verification pending)
+- [ ] Phase 8 — Hardening and compliance (automated checks added; manual/legal review pending)
+- [ ] Phase 9 — Community and v1.0 readiness (documentation added; maintainer approval pending)
 
-## 2026-12-12 log
+## Phase 1–3
+Previously completed and CI-verified. Phase 1: run 49017172414, 15 tests on Python 3.12 and 3.15. Phase 2: run 49017959014, 37 tests on both versions. Phase 3: run 49018715066, 42 tests on both versions. Ruff, data validation and editable install passed in those runs.
 
-**Phase 1 complete:** Added a data-driven BS↔AD engine, Nepal-local date handling, CLI conversion/month/today commands, strict calendar-record validation, verified BS 2083 production data, official-source provenance, and full-day round-trip/reference-date tests. BS 2083 month lengths are reconstructed from the Ministry of Home Affairs' official Nepal Gazette Saturday-date table; the official Embassy of Nepal, Pretoria notice independently confirms the 365-day year span and date anchors.
+## Phase 4 — Implemented
+Added SQLite WAL/FULL event store with CRUD and persistence, BS yearly recurrence metadata, Nepal-time reminder calculations, local user-data/portable paths, compact always-on-top widget with position persistence, optional tray controller, explicit Windows startup shortcut helper, desktop/widget notifications via optional Plyer, and CLI event/reminder commands. Tests cover CRUD, reopening, invalid dates, recurrence and due reminders.
 
-**Phase 1 CI:** Run 49017172414 passed on Python 3.12.16 and 3.15.2. All 15 tests passed on both versions; Ruff, licence checks, data validation and editable installation passed.
+## Phase 5 — Implemented
+Added RFC 5545 iCalendar export with Asia/Kathmandu VTIMEZONE and UTF-8 folding, CSV and HTML exports, optional ReportLab PDF and Pillow PNG output, atomic JSON settings, first-run welcome, saved locale/theme and a settings dialog. Added web semantic labels/focus states and an accessibility baseline document. BS recurrence is not misrepresented as Gregorian RRULE.
 
-**Phase 2 complete:** Added the official 2083 holiday dataset with 26 records, including national, regional, community and restricted scopes; multi-day ranges; and explicitly undated Eid/Siruwa records. Added holiday lookup by date/month and a separate pending-announcement query. Added a festival registry that hides tentative dates by default and currently contains no invented tithi dates. Added bilingual BS formatting/parsing, Nepali digit support, day/month arithmetic, date differences, BS age calculation, CLI holiday/add-days/age commands, bilingual quick-start docs, and expanded annual data validation.
+## Phase 6 — Implemented
+Added a plain-JavaScript PWA with manifest, service worker, app-shell/data precache, BS month grid, converter, localStorage events, explicit browser notification permission and foreground reminder checks. Canonical calendar and holiday JSON are mirrored under web/data and validated byte-for-byte.
 
-**Phase 2 CI:** GitHub Actions run 49017959014 completed successfully on Python 3.12.16 and 3.15.2. All 37 tests passed on both versions; Ruff, licence checks, holiday/festival/calendar data validation and editable installation passed. The validator confirmed 1 verified calendar year, 26 holiday records and 0 separate tithi-festival records.
+## Phase 7 — Implemented foundations
+Added PyInstaller spec, branded GUI entry point, Inno Setup installer, portable launcher/data path and manual cross-platform GitHub Actions build workflow. The workflow has not yet been run; no executable/installer artifact has been inspected. PyInstaller is not a cross-compiler; each OS has a separate build runner.
 
-**Phase 3 complete:** Added a pure-Python, Monday-first six-week calendar view model with BS and AD day values, today/selection/Saturday/holiday markers, and date/month navigation. Added JSON-backed light/dark palettes, Nepali-first locale loading with English translations and deterministic fallback, locale key-parity validation, and a lazy-loaded CustomTkinter desktop window. The desktop includes month navigation, day details, holiday names, Nepali/English switching, theme switching, and keyboard shortcuts (arrow keys, Page Up/Down, Home). Added `krb-patro desktop`, the `krb-patro-desktop` entry point, and the optional `desktop` dependency extra. The pure calendar model and localization/theme engines are tested without requiring a graphical display or importing CustomTkinter.
+## Phase 8 — Implemented automated hardening
+Added PWA parity, manifest/service-worker structure, JavaScript syntax and static release configuration checks, plus SQLite/settings/export tests. Remaining risks: native GUI and notification testing, database corruption/fault injection beyond reopen tests, performance profiling on larger year datasets, exact optional dependency license verification and qualified legal review.
 
-**Phase 3 CI:** GitHub Actions run 49018715066 passed on Python 3.12.16 and 3.15.2. All 42 tests passed on both versions; Ruff, core dependency licence checks, data validation and editable installation passed. The validator confirmed 1 verified calendar year, 26 holiday records and 0 separate tithi-festival records.
+## Phase 9 — Documentation completed
+Added contribution/data-verification workflow, API documentation, release candidate notes, privacy/accessibility docs, and issue-label guidance. Existing issue templates cover bug, wrong date, missing holiday and translation. Original screenshots, actual issue labels, legal review, clean OS install testing and explicit maintainer v1.0 approval remain outstanding.
 
-**Manual desktop verification:** Cross-platform GUI smoke tests remain outstanding on Windows, macOS and Linux; headless CI cannot certify platform-specific fonts, screen scaling or window rendering. The desktop dependency is optional and is not installed by the core CI job.
+## Data limitations
+Only BS 2083 is verified. Other years intentionally raise coverage errors. Eid dates await official announcement; Siruwa Pawani remains undated because the inspected Gazette passage did not provide a date. Unverified tithi festivals remain omitted.
 
-**Data limitations:** Only BS 2083 is currently verified and bundled. Other BS years intentionally raise a coverage error. Eid ul-Fitr and Bakr Eid dates are awaiting official announcement; Siruwa Pawani's date was not specified in the inspected Gazette passage. A special-community Dura event is omitted until its printed name can be confidently transcribed. Tithi-based festival dates remain unlisted unless officially confirmed.
-
-**Next phase:** Phase 4 — widget, tray, events, reminders and tools. Per maintainer protocol, stop after this phase until the next session starts Phase 4.
-
-**Open decisions:** Human review remains required for “KRB NEPALI-PATRO” name clearance, CC0 suitability/database rights, and PyPI package-name availability before any public release. Widget/tray, PWA and packaged installer functionality have not yet been implemented.
+## Release gates
+Do not publish v1.0 until: (1) CI green, (2) Windows/macOS/Linux build artifacts inspected, (3) clean Windows installer/portable tests, (4) manual desktop/PWA/screen-reader tests, (5) legal review of name/data/dependencies/bootloader, (6) issue labels/screenshots and release notes reviewed, and (7) maintainer explicitly approves release.
