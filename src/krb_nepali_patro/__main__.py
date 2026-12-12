@@ -4,7 +4,7 @@
 import argparse
 from datetime import date
 
-from .core.calendar import MONTHS_EN, CalendarData, CalendarRangeError, NepaliDate, today_bs
+from .core.calendar import MONTHS_EN, CalendarData, CalendarRangeError, today_bs
 from .core.date_tools import add_days, bs_age
 from .core.formatting import parse_bs_date
 from .core.holidays import HolidayCalendar
