@@ -27,6 +27,7 @@ def launch() -> None:
     """Launch the desktop application; import the optional GUI dependency lazily."""
     try:
         import customtkinter as ctk
+        import tkinter as tk
     except ImportError as exc:
         raise RuntimeError(
             "Desktop support requires CustomTkinter. Install with: "
@@ -341,9 +342,9 @@ def launch() -> None:
             dialog.title("Settings · KRB NEPALI-PATRO")
             dialog.geometry("360x300")
             dialog.transient(self)
-            locale_var = ctk.StringVar(value=self.locale)
-            theme_var = ctk.StringVar(value=self.theme_name)
-            topmost_var = ctk.BooleanVar(value=self.preferences["widget"]["always_on_top"])
+            locale_var = tk.StringVar(value=self.locale)
+            theme_var = tk.StringVar(value=self.theme_name)
+            topmost_var = tk.BooleanVar(value=self.preferences["widget"]["always_on_top"])
             ctk.CTkLabel(dialog, text="Language").pack(anchor="w", padx=24, pady=(20, 4))
             ctk.CTkOptionMenu(dialog, variable=locale_var, values=["ne", "en"]).pack(fill="x", padx=24)
             ctk.CTkLabel(dialog, text="Theme").pack(anchor="w", padx=24, pady=(14, 4))
