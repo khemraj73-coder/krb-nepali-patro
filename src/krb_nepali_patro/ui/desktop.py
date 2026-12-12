@@ -24,6 +24,9 @@ def launch() -> None:
             "python -m pip install 'krb-nepali-patro[desktop]'"
         ) from exc
 
+    # The app's bundled default palette is light; do not inherit a dark OS mode.
+    ctk.set_appearance_mode("light")
+
     class CalendarApp(ctk.CTk):
         def __init__(self) -> None:
             super().__init__()
