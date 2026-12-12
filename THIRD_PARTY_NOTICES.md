@@ -20,7 +20,7 @@ These are optional and are not required by the core date-conversion library:
 | Pillow | Optional PNG export | MIT-CMU |
 | ReportLab | Optional PDF export | BSD |
 
-Development tools such as pytest, Ruff and pip-licenses are used only in development/CI. CI generates a machine-readable package inventory with versions and declared licence metadata for the exact tested environment. The package's own published licence and notice files remain authoritative; consult them when redistributing optional dependencies. Check that generated inventory when preparing a source or binary distribution.
+Development tools such as pytest and Ruff are used only in development/CI. Before redistributing optional desktop/export dependencies, consult the exact package licence and notice files for the versions installed; package metadata alone is not a substitute for the licence text. Check that generated inventory when preparing a source or binary distribution.
 
 The project removed optional tray, Windows COM startup and frozen-installer packaging integrations to avoid unnecessary copyleft/bootloader/installer obligations. The current repository does not bundle Pystray, python-xlib, pywin32, PyInstaller, Inno Setup, government publications, tithi/festival tables, commercial patro data, third-party fonts or third-party image assets.
 
