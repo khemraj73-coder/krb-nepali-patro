@@ -32,8 +32,8 @@ def main() -> None:
         "KRB NEPALI-PATRO release notices. Read LICENSE, DATA_LICENSE, "
         "THIRD_PARTY_NOTICES.md, DATA_RIGHTS.md, DATA_SOURCES.md, "
         "LEGAL_AND_COMPLIANCE.md and PRIVACY_MODEL.md. "
-        "third-party-licenses.json contains the build-environment package inventory "
-        "and the licence/notice texts found by pip-licenses. "
+        "When present, third-party-licenses.json contains the build-environment package "
+        "inventory and licence/NOTICE texts found by pip-licenses. "
         "The data-rights notice does not grant a blanket data licence.\n",
         encoding="utf-8",
     )
