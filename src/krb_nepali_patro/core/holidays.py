@@ -53,6 +53,8 @@ class HolidayCalendar:
         if payload.get("schema_version") != 1:
             raise ValueError("Unsupported holiday schema version.")
         year = payload["year"]
+        calendar_data = CalendarData.bundled()
+        calendar_data.year(year)
         holidays = []
         for row in payload["holidays"]:
             scope = row["scope"]
@@ -69,6 +71,9 @@ class HolidayCalendar:
                 raise ValueError(f"{row['id']}: holiday dates must belong to dataset year {year}.")
             if start and _bs_key(end) < _bs_key(start):
                 raise ValueError(f"{row['id']}: holiday end precedes start.")
+            if start:
+                calendar_data.bs_to_ad(start)
+                calendar_data.bs_to_ad(end)
             if status == "confirmed" and start is None:
                 raise ValueError(f"{row['id']}: confirmed holidays must have dates.")
             if status != "confirmed" and start is not None:
@@ -126,8 +131,6 @@ class HolidayCalendar:
             if holiday.scope not in allowed:
                 continue
             if not holiday.is_dated:
-                if include_unannounced:
-                    matches.append(holiday)
                 continue
             if holiday.start.month <= month <= holiday.end.month:
                 matches.append(holiday)
