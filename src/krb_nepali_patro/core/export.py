@@ -108,7 +108,7 @@ def export_month_pdf(year: int, month: int, output: str, *, data=None) -> None:
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f1f5f9")]),
     ]))
     styles = getSampleStyleSheet()
-    doc.build([Paragraph(f"KRB NEPALI-PATRO · BS {year}/{month}", styles["Title"]), Spacer(1, 12), table])
+    doc.build([Paragraph(f"KRB NEPALI-PATRO - BS {year}/{month}", styles["Title"]), Spacer(1, 12), table])
 
 
 def export_month_png(year: int, month: int, output: str, *, data=None) -> None:
