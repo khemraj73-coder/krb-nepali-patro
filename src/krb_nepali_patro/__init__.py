@@ -3,7 +3,7 @@
 """KRB NEPALI-PATRO public API."""
 from ._meta import __version__
 from .core.calendar import CalendarData, NepaliDate, bs_to_gregorian, gregorian_to_bs, today_bs
-from .core.date_tools import BSAge, add_days, add_months, bs_age, date_difference
+from .core.date_tools import (\n    BSAge,\n    add_days,\n    add_months,\n    bs_age,\n    date_difference,\n    subtract_days,\n    subtract_months,\n)
 from .core.formatting import format_bs_date, parse_bs_date
 from .core.holidays import HolidayCalendar, load_holidays
 
