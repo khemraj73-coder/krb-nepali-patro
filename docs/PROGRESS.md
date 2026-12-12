@@ -13,8 +13,8 @@ The project was deliberately simplified to avoid ambiguous data rights and unnec
 - [x] Remove optional tray, Windows COM startup, PyInstaller and Inno Setup packaging integrations.
 - [x] Keep the core runtime dependency-free; desktop and exports remain optional.
 - [x] Update CLI, PWA, data validators, docs and tests to the reduced scope.
-- [x] Latest GitHub Actions run 49026270518 passed on Python 3.12 and 3.15; package-smoke also passed.
-- [ ] Complete manual PWA/desktop checks on target devices.
+- [x] Latest GitHub Actions run 49029082005 passed on Python 3.12 and 3.15; package-smoke also passed after the accessibility cleanup.
+- [ ] Complete manual PWA/desktop checks on target devices (not possible to certify from hosted CI alone).
 - [ ] Review the public Git history caveat: old CC0 notice and removed historical data remain accessible in prior commits; current file edits do not erase history.
 
 ## Current data source
@@ -39,7 +39,7 @@ A previous revision of DATA_LICENSE included a CC0 statement for project-authore
 
 ## CI and release
 
-Latest verified run: [49026270518](https://github.com/khemraj73-coder/krb-nepali-patro/actions/runs/49026270518). Python 3.12 and 3.15 each passed 42 tests with 1 optional test skipped in the core-only matrix. Ruff, source/licence validators, data provenance, PWA parity, release checks and JavaScript syntax all passed. The extras-enabled package-smoke job passed the actual PDF/PNG export test and packaged the source licence notices. All three jobs in run 49026270518 completed successfully. No frozen binaries or installers are built.
+Latest verified run: [49029082005](https://github.com/khemraj73-coder/krb-nepali-patro/actions/runs/49029082005). Python 3.12 and 3.15 each passed 42 tests with 1 optional test skipped in the core-only matrix. Ruff, source/licence validators, data provenance, PWA parity, release checks and JavaScript syntax all passed. The extras-enabled package-smoke job passed the actual PDF/PNG export test and packaged the source licence notices. All three jobs in run 49029082005 completed successfully. No frozen binaries or installers are built.
 
 CI validates:
 - Python tests and Ruff.
@@ -50,4 +50,4 @@ CI validates:
 - JavaScript syntax.
 - Optional PDF/PNG exports and source licence-notice packaging in the extras-enabled job.
 
-The project no longer builds or distributes frozen platform installers from CI.
+The PWA now exposes selected-day state with `aria-pressed`, and day labels are built with DOM text nodes rather than HTML interpolation. Retired holiday metadata was removed from the accessibility helper and its tests. The project no longer builds or distributes frozen platform installers from CI.
