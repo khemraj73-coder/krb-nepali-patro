@@ -33,7 +33,7 @@ class SettingsStore:
             os.replace(self.path, backup)
             return json.loads(json.dumps(DEFAULTS))
         if not isinstance(payload, dict):
-            raise ValueError("Settings file must contain a JSON object.")
+            raise TypeError("Settings file must contain a JSON object.")
         merged = json.loads(json.dumps(DEFAULTS))
         merged.update({key: value for key, value in payload.items() if key in DEFAULTS})
         if isinstance(payload.get("widget"), dict):
@@ -41,15 +41,19 @@ class SettingsStore:
         if merged["locale"] not in ("ne", "en") or merged["theme"] not in ("light", "dark"):
             raise ValueError("Unsupported locale or theme in settings.")
         if not isinstance(merged["widget"].get("always_on_top"), bool):
-            raise ValueError("widget.always_on_top must be boolean.")
+            raise TypeError("widget.always_on_top must be boolean.")
+        if any(type(merged["widget"].get(key)) is not int for key in ("x", "y")):
+            raise TypeError("widget position x and y must be integers.")
         return merged
 
     def save(self, values: dict) -> None:
         current = self.load()
         for key in DEFAULTS:
-            if key in values:
+            if key != "widget" and key in values:
                 current[key] = values[key]
-        if isinstance(values.get("widget"), dict):
+        if "widget" in values:
+            if not isinstance(values["widget"], dict):
+                raise TypeError("widget settings must be a dictionary.")
             current["widget"] = {**current["widget"], **values["widget"]}
         self.path.parent.mkdir(parents=True, exist_ok=True)
         fd, temporary = tempfile.mkstemp(prefix=".settings-", dir=self.path.parent)
