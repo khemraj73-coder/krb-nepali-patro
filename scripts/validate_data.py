@@ -32,7 +32,7 @@ if "01fab18d3ee7cfb62149816420a970d63327fc3b" not in row["source"]:
 if date.fromisoformat(row["ad_start"]) != date(2026, 4, 14):
     raise SystemExit("Unexpected BS 2083 Gregorian start date.")
 notice = (data_root / "NOTICE").read_text(encoding="utf-8")
-if "MIT License" not in notice or "NepDate contributors" not in notice:
+if "MIT License" not in notice or "NepDate and contributors" not in notice:
     raise SystemExit("Upstream MIT attribution notice is missing.")
 if "RajuPrasai/NepDate" not in notice:
     raise SystemExit("Original calendar data source attribution is missing.")
