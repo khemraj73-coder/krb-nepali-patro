@@ -29,8 +29,8 @@ class Holiday:
 class HolidayCalendar:
     """Annual holiday collection with explicit scope and announcement state."""
 
-    VALID_SCOPES = {"national", "regional", "community", "restricted"}
-    VALID_STATUSES = {"confirmed", "awaiting_announcement", "awaiting_date"}
+    VALID_SCOPES = frozenset({"national", "regional", "community", "restricted"})
+    VALID_STATUSES = frozenset({"confirmed", "awaiting_announcement", "awaiting_date"})
 
     def __init__(self, year, holidays, source, verified, notes):
         if type(year) is not int or year < 1:
