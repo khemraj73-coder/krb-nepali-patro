@@ -1,54 +1,82 @@
 # KRB NEPALI-PATRO
 
-Created and maintained by **Khemraj Bhattarai**.
+**Created and maintained by Khemraj Bhattarai.**
 
-A local-first Nepali Bikram Sambat calendar with a pure Python library, desktop app and future offline PWA.
+A local-first Bikram Sambat calendar for Nepal: Python library, desktop calendar, compact widget, personal reminders, exports and an offline-capable Progressive Web App.
 
-## Calendar data
+## Highlights
+- Data-driven BS↔AD conversion; only verified years are enabled.
+- Official holiday data with national, regional, community and restricted scopes.
+- Nepali-first and English localization.
+- Desktop calendar, compact always-on-top widget, optional tray and Windows startup shortcut.
+- Local SQLite events, BS yearly recurrence and Nepal-time reminders.
+- CSV and RFC 5545 iCalendar export; optional PDF and PNG export.
+- Installable/offline PWA with browser-local events and foreground notifications.
+- No accounts, analytics, telemetry or remote event sync.
 
-Verified BS 2083 data is included, covering 14 April 2026 through 13 April 2027. Its month lengths are reconstructed from the Government of Nepal's official 2083 Gazette Saturday-date table and cross-checked against the official Embassy of Nepal, Pretoria 2083 notice. Source derivation and coverage are documented in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+## Verified calendar coverage
+BS 2083 only: 14 April 2026 through 13 April 2027. Month lengths are reconstructed from the Government of Nepal's official Gazette Saturday-date table and cross-checked against the official Embassy of Nepal, Pretoria notice. See [data sources](docs/DATA_SOURCES.md). Unsupported years intentionally raise a coverage error.
 
-Official 2083 holidays are included with national, regional, community and restricted scopes. Dates not yet announced by the Government are explicitly kept undated. Other tithi-dependent festivals are not guessed and remain unlisted until confirmed by an official source.
+Official holidays are sourced from the Ministry of Home Affairs Gazette. Undated Eid and regional holidays remain undated until official details are available. Do not treat this app as a substitute for government notices.
 
-## Quick start
+## Install
 
 Python 3.12+:
 
 ```bash
 python -m pip install -e .
 python -m krb_nepali_patro --help
-python -m krb_nepali_patro convert --bs 2083-01-01
-python -m krb_nepali_patro convert --ad 2026-04-14
-python -m krb_nepali_patro month 2083 1
-python -m krb_nepali_patro holidays 2083 1
 ```
 
-## Desktop calendar
-
-Install the optional desktop interface:
+Desktop and notifications:
 
 ```bash
 python -m pip install -e ".[desktop]"
 python -m krb_nepali_patro desktop
 ```
 
-Or run the installed `krb-patro-desktop` command. The desktop opens in Nepali with English switching, light/dark themes, a BS month grid with Gregorian date labels, holiday details and keyboard navigation. CustomTkinter is optional; the core library remains dependency-free.
+Optional tray:
 
-## Library example
-
-```python
-from krb_nepali_patro import NepaliDate, add_days, format_bs_date, load_holidays
-
-new_year = NepaliDate(2083, 1, 1)
-print(format_bs_date(new_year))
-print(add_days(new_year, 17))
-print(load_holidays(2083).for_date(new_year))
+```bash
+python -m pip install -e ".[tray]"
+python -m krb_nepali_patro tray
 ```
 
-See [docs/PROGRESS.md](docs/PROGRESS.md). Calendar and holiday information is provided for convenience; official Government of Nepal notices remain authoritative. Religious and astrological information, if added, is informational only.
+Local PWA server:
 
-## Contact
-Khemraj Bhattarai · Khemraj73@gmail.com
+```bash
+python -m krb_nepali_patro web
+# Open http://127.0.0.1:8765
+```
 
----
-Created and maintained by **Khemraj Bhattarai**.
+## Personal events and exports
+
+```bash
+krb-patro event-add --title "Family day" --bs 2083-02-10 --time 09:00 --recurrence yearly_bs --reminder 30
+krb-patro events
+krb-patro reminders
+krb-patro export ics --output family-events.ics
+krb-patro export csv --output family-events.csv
+krb-patro export-month 2083 1 --output baisakh.html
+```
+
+Optional PDF/PNG:
+
+```bash
+python -m pip install -e ".[export]"
+krb-patro export-pdf 2083 1 --output baisakh.pdf
+krb-patro export-image 2083 1 --output baisakh.png
+```
+
+The core package has no runtime dependencies. Optional dependencies are installed only for the features you choose. See [API docs](docs/API.md), [privacy model](docs/PRIVACY_MODEL.md), [accessibility notes](docs/ACCESSIBILITY.md), [release notes](docs/RELEASE_NOTES_0.2.0.md) and [project progress](docs/PROGRESS.md).
+
+## Build
+```powershell
+./scripts/build_windows.ps1
+```
+The GitHub Actions “Build release artifacts” workflow creates per-OS PyInstaller artifacts and a Windows installer. It is manually dispatched; it does not publish a public release automatically. PyInstaller is not a cross-compiler, so each OS is built on its own runner.
+
+## License and release status
+Code: MIT. Project-authored factual data: intended CC0, subject to legal review. See [third-party notices](THIRD_PARTY_NOTICES.md) and [legal/compliance notes](docs/LEGAL_AND_COMPLIANCE.md). Version 0.2.0 is a development/release-candidate milestone, not a signed or legally approved v1.0 release.
+
+Contact: Khemraj Bhattarai · Khemraj73@gmail.com
