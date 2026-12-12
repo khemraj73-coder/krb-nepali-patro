@@ -21,7 +21,7 @@ def test_calendar_data_schema_and_mit_provenance():
     assert sum(row["month_lengths"]) == row["days_in_year"] == 365
     notice = (root / "src/krb_nepali_patro/data/NOTICE").read_text(encoding="utf-8")
     assert "MIT License" in notice
-    assert "NepDate contributors" in notice
+    assert "NepDate and contributors" in notice
     assert "RajuPrasai/NepDate" in notice
     assert not (root / "src/krb_nepali_patro/data/holidays").exists()
     assert not (root / "src/krb_nepali_patro/data/festivals.json").exists()
