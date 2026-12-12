@@ -37,7 +37,14 @@ def main():
     age.add_argument("--birth", required=True)
     age.add_argument("--as-of", required=True)
 
+    sub.add_parser("desktop", help="Launch the optional desktop calendar.")
+
     args = parser.parse_args()
+    if args.command == "desktop":
+        from .ui import launch
+        launch()
+        return 0
+
     data = CalendarData.bundled()
     try:
         if args.command in (None, "today"):
