@@ -58,6 +58,15 @@ def main():
     export_month.add_argument("year", type=int)
     export_month.add_argument("month", type=int)
     export_month.add_argument("--output", required=True)
+    export_image = sub.add_parser("export-image", help="Export a BS month as PNG.")
+    export_image.add_argument("year", type=int)
+    export_image.add_argument("month", type=int)
+    export_image.add_argument("--output", required=True)
+    export_pdf = sub.add_parser("export-pdf", help="Export a BS month as PDF.")
+    export_pdf.add_argument("year", type=int)
+    export_pdf.add_argument("month", type=int)
+    export_pdf.add_argument("--output", required=True)
+    sub.add_parser("reminders", help="List reminders due now in Nepal time.")
     sub.add_parser("desktop", help="Launch the optional desktop calendar.")
     sub.add_parser("widget", help="Launch the compact optional calendar widget.")
     sub.add_parser("tray", help="Launch the optional system tray controller.")
@@ -82,7 +91,6 @@ def main():
             launch_tray()
             return 0
         if args.command == "startup":
-            import sys
             from pathlib import Path
             startup_path = Path.home() / "AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup/KRB Nepali Patro.lnk"
             if args.action == "enable":
