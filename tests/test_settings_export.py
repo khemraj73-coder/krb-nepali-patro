@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Khemraj Bhattarai
-import json
 from krb_nepali_patro.core.events import CalendarEvent
 from krb_nepali_patro.core.export import export_csv, export_ics, export_month_html
 from krb_nepali_patro.core.calendar import NepaliDate
