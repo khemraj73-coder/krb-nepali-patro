@@ -68,13 +68,13 @@ krb-patro export-pdf 2083 1 --output baisakh.pdf
 krb-patro export-image 2083 1 --output baisakh.png
 ```
 
-The core package has no runtime dependencies. Optional dependencies are installed only for the features you choose. See [API docs](docs/API.md), [privacy model](docs/PRIVACY_MODEL.md), [accessibility notes](docs/ACCESSIBILITY.md), [release notes](docs/RELEASE_NOTES_0.2.0.md) and [project progress](docs/PROGRESS.md).
+The core package has no runtime dependencies. Optional dependencies are installed only for the features you choose. See [API docs](docs/API.md), [privacy model](docs/PRIVACY_MODEL.md), [accessibility notes](docs/ACCESSIBILITY.md), [good first issues](docs/GOOD_FIRST_ISSUES.md), [v1.0 release checklist](docs/V1_RELEASE_CHECKLIST.md), [release notes](docs/RELEASE_NOTES_0.2.0.md) and [project progress](docs/PROGRESS.md).
 
 ## Build
 ```powershell
 ./scripts/build_windows.ps1
 ```
-The GitHub Actions “Build release artifacts” workflow creates per-OS PyInstaller artifacts and a Windows installer. It is manually dispatched; it does not publish a public release automatically. PyInstaller is not a cross-compiler, so each OS is built on its own runner.
+The GitHub Actions “Build release artifacts” workflow creates per-OS PyInstaller artifacts and a Windows installer. It is manually dispatched; it does not publish a public release automatically. PyInstaller is not a cross-compiler, so each OS is built on its own runner. Linux PyInstaller smoke build is already part of CI.
 
 ## License and release status
 Code: MIT. Project-authored factual data: intended CC0, subject to legal review. See [third-party notices](THIRD_PARTY_NOTICES.md) and [legal/compliance notes](docs/LEGAL_AND_COMPLIANCE.md). Version 0.2.0 is a development/release-candidate milestone, not a signed or legally approved v1.0 release.
