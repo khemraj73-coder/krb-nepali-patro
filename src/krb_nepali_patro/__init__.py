@@ -13,12 +13,10 @@ from .core.date_tools import (
     subtract_months,
 )
 from .core.formatting import format_bs_date, parse_bs_date
-from .core.holidays import HolidayCalendar, load_holidays
 
 __all__ = [
     "BSAge",
     "CalendarData",
-    "HolidayCalendar",
     "NepaliDate",
     "__version__",
     "add_days",
@@ -28,7 +26,6 @@ __all__ = [
     "date_difference",
     "format_bs_date",
     "gregorian_to_bs",
-    "load_holidays",
     "parse_bs_date",
     "subtract_days",
     "subtract_months",
