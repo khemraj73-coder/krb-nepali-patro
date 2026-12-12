@@ -1,23 +1,24 @@
-# Master plan
+# KRB NEPALI-PATRO — Master plan
 
-## Vision
-Trustworthy, beautiful Nepali BS calendar as pure Python library, zero-setup desktop widget and offline PWA sharing one audited JSON source.
+The repository is the single source of truth. Read `CLAUDE.md`, `docs/PROGRESS.md` and the first unfinished phase prompt before continuing.
 
-## Scope
-BS/AD conversion, Nepal-time today, bilingual formatting, monthly calendar, official holidays, offline personal events, export and accessible UI.
+## Product principles
+- Nepali-first, offline-first, local-only personal data.
+- Only source-verified BS year data is enabled.
+- Core conversion library remains dependency-free.
+- No telemetry, accounts, advertising or remote event sync.
+- Do not scrape/copy another patro app's data, UI, branding or text.
 
-## Non-goals
-No copied patro UI/data/branding; no accounts/telemetry; no authoritative astrology; no guessed dates; no mandatory cloud.
+## Phase status
+1. Core calendar — complete.
+2. Holidays and date tools — complete.
+3. Desktop calendar and localization — complete.
+4. Widget, tray, events and reminders — implemented; CI verification required.
+5. Exports, settings and accessibility baseline — implemented; CI verification required.
+6. Plain-JS PWA — implemented; offline/browser verification required.
+7. Packaging — scripts/workflows implemented; artifacts and clean VM verification required.
+8. Hardening — automated validators and tests implemented; legal/platform residuals documented.
+9. Community/v1.0 — contributor/API/release documentation implemented; human approval gates remain.
 
-## Success criteria
-Every shipped year has primary provenance and two independent checks; full round-trip and weekday tests pass; timezone independent; core has no runtime dependencies; Nepali renders correctly; offline privacy and compliance pass.
-
-## Risks
-1. Calendar data accuracy and source rights (highest).
-2. Conflicting panchang dates and late festival notices.
-3. Python 3.15 GUI/build compatibility.
-4. Font packaging/Windows rendering.
-5. Crash-safe personal-event storage.
-
-## Phases
-1. Core and verified data; 2. holidays/date tools; 3. desktop; 4. widget/events; 5. export/settings/accessibility; 6. PWA; 7. packaging; 8. hardening; 9. community/v1.0. Each phase has its own exit criteria in prompts/.
+## Definition of done
+A code phase is complete only when automated CI passes. Platform-specific packaging, accessibility, legal review and official maintainer approval must be recorded separately and may not be inferred from static checks.
