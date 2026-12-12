@@ -3,7 +3,7 @@
 ## Phase checklist
 - [x] Phase 1 — Core library, verified BS 2083 data, validation and CLI foundation
 - [x] Phase 2 — Official holidays, festival status handling, formatting and date tools
-- [ ] Phase 3 — Desktop foundation, themes, i18n
+- [x] Phase 3 — Desktop foundation, themes, i18n
 - [ ] Phase 4 — Widget, tray, events, reminders, tools
 - [ ] Phase 5 — Export, settings, accessibility
 - [ ] Phase 6 — Web PWA
@@ -21,8 +21,12 @@
 
 **Phase 2 CI:** GitHub Actions run 49017959014 completed successfully on Python 3.12.16 and 3.15.2. All 37 tests passed on both versions; Ruff, licence checks, holiday/festival/calendar data validation and editable installation passed. The validator confirmed 1 verified calendar year, 26 holiday records and 0 separate tithi-festival records.
 
+**Phase 3 complete:** Added a pure-Python, Monday-first six-week calendar view model with BS and AD day values, today/selection/Saturday/holiday markers, and date/month navigation. Added JSON-backed light/dark palettes, Nepali-first locale loading with English translations and deterministic fallback, locale key-parity validation, and a lazy-loaded CustomTkinter desktop window. The desktop includes month navigation, day details, holiday names, Nepali/English switching, theme switching, and keyboard shortcuts (arrow keys, Page Up/Down, Home). Added `krb-patro desktop`, the `krb-patro-desktop` entry point, and the optional `desktop` dependency extra. The pure calendar model and localization/theme engines are tested without requiring a graphical display or importing CustomTkinter.
+
+**Phase 3 validation:** Automated GitHub Actions validation is required before declaring the phase green. GUI rendering still needs a manual smoke test on Windows, macOS and Linux; headless CI cannot certify platform-specific fonts or display behavior.
+
 **Data limitations:** Only BS 2083 is currently verified and bundled. Other BS years intentionally raise a coverage error. Eid ul-Fitr and Bakr Eid dates are awaiting official announcement; Siruwa Pawani's date was not specified in the inspected Gazette passage. A special-community Dura event is omitted until its printed name can be confidently transcribed. Tithi-based festival dates remain unlisted unless officially confirmed.
 
-**Next phase:** Phase 3 — desktop foundation, themes and full Nepali/English localization. Per maintainer protocol, work stops here until the next session starts that phase.
+**Next phase:** Phase 4 — widget, tray, events, reminders and tools. Per maintainer protocol, stop after this phase until the next session starts Phase 4.
 
-**Open decisions:** Human review remains required for “KRB NEPALI-PATRO” name clearance, CC0 suitability/database rights, and PyPI package-name availability before any public release. Desktop, PWA and packaged installer functionality have not yet been implemented or tested.
+**Open decisions:** Human review remains required for “KRB NEPALI-PATRO” name clearance, CC0 suitability/database rights, and PyPI package-name availability before any public release. Phase 3 desktop code is implemented, but cross-platform GUI smoke tests remain outstanding; widget/tray, PWA and packaged installer functionality have not yet been implemented.
