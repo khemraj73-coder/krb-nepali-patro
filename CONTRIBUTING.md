@@ -16,6 +16,7 @@ Welcome! KRB NEPALI-PATRO is a local-first, privacy-respecting Nepali calendar.
    python scripts/validate_web.py
    python scripts/validate_release.py
    node --check src/krb_nepali_patro/web/app.js
+   node --check src/krb_nepali_patro/web/sw.js
    ```
 5. Update English and Nepali user documentation where appropriate.
 
@@ -40,4 +41,8 @@ The PWA mirrors the canonical JSON under `src/krb_nepali_patro/data`. Keep copie
 No accounts, remote database, analytics, telemetry or advertising SDK. Native event data and preferences stay on the user's device. The PWA caches only the app shell and bundled JSON. Notification permission is requested only after a user action. Update checks are off by default.
 
 ## Issue labels
-Maintainers should add `good first issue`, `calendar-data`, `bug`, `accessibility`, `documentation`, and `security` labels through GitHub repository settings.
+A maintainer with repository label permissions can run:
+```bash
+bash scripts/create_github_labels.sh
+```
+This creates/updates `good first issue`, `calendar-data`, `bug`, `accessibility`, `documentation`, and `security` labels using GitHub CLI. The script has not been run on this repository yet.
