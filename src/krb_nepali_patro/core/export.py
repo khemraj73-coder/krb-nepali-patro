@@ -3,7 +3,6 @@
 """Calendar exports: RFC 5545 iCalendar, CSV, HTML, PDF and PNG."""
 from __future__ import annotations
 import csv
-import html
 import io
 import uuid
 from datetime import UTC, datetime, time
