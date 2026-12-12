@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Khemraj Bhattarai
 """Validate calendar shape, upstream MIT attribution and excluded data policy."""
 import json
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 root = Path(__file__).parents[1]
