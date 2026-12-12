@@ -97,10 +97,6 @@ def launch() -> None:
                 self.header, text="⚙", width=42, command=self._show_settings
             )
             self.settings_button.pack(side="right", padx=(8, 0))
-            self.tray_button = ctk.CTkButton(
-                self.header, text="Tray", width=58, command=self._launch_tray
-            )
-            self.tray_button.pack(side="right", padx=(8, 0))
 
             self.month_bar = ctk.CTkFrame(self, fg_color="transparent")
             self.month_bar.pack(fill="x", padx=24, pady=(0, 12))
@@ -226,7 +222,7 @@ def launch() -> None:
         def _choose_cell(self, row: int, column: int) -> None:
             grid = build_month_grid(
                 self.selected.year, self.selected.month, data=self.data,
-                holiday_calendar=self.holidays, today=self.today, selected=self.selected,
+                today=self.today, selected=self.selected,
             )
             cell = grid[row][column]
             if cell is not None:
@@ -271,24 +267,6 @@ def launch() -> None:
             ctk.set_appearance_mode(self.theme.mode)
             self._persist_preferences()
             self._render()
-
-        def _launch_tray(self) -> None:
-            import subprocess
-            import sys
-            try:
-                import pystray  # noqa: F401
-            except ImportError:
-                from tkinter import messagebox
-                messagebox.showinfo(
-                    "Optional tray feature",
-                    "Install tray support with: python -m pip install 'krb-nepali-patro[tray]'",
-                    parent=self,
-                )
-                return
-            if getattr(sys, "frozen", False):
-                subprocess.Popen([sys.executable, "tray"])
-            else:
-                subprocess.Popen([sys.executable, "-m", "krb_nepali_patro", "tray"])
 
         def _check_reminders(self) -> None:
             try:
