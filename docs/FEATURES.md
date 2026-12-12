@@ -15,8 +15,20 @@
 - CLI commands for holidays, add-days and age.
 - Annual data validation for calendar, holiday and festival provenance and date coverage.
 
+## Completed — Phase 3
+- Nepali-first six-week monthly calendar grid with small Gregorian date labels.
+- Today, selected day, Saturday and holiday markers.
+- Selected-day Gregorian date and holiday details.
+- Previous/next month and today navigation.
+- Keyboard navigation: arrow keys, Page Up/Down and Home.
+- JSON light/dark themes and live theme switching.
+- Nepali/English locale switching, Nepali digit rendering and fallback behavior.
+- Translation completeness checks and headless UI-model tests.
+- Optional CustomTkinter desktop launcher and CLI command.
+
 ## Remaining product work
-- Desktop month view, themes and full locale coverage.
 - Widget/tray, events, reminders and tools.
-- Export, settings, accessibility and web PWA.
+- Export, settings and full accessibility review.
+- Web PWA.
 - Packaging, release automation and v1.0 hardening.
+- Cross-platform manual desktop smoke tests and platform font review.
