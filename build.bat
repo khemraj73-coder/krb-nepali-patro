@@ -1,4 +1,3 @@
 @echo off
-py -3.12 -m pip install pyinstaller
-py -3.12 -m PyInstaller --noconfirm --onefile --name KRB_Nepali_Patro --paths src build_entry.py
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 pause
