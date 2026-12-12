@@ -1,13 +1,17 @@
-# Calendar and holiday data rights status
+# Calendar data licence
 
-**No new blanket licence is granted by this current notice.**
+The calendar data row in `src/krb_nepali_patro/data/bs_calendar.json` is used under the MIT License as published by the upstream NepDate project. The original upstream notice and attribution are reproduced in [data/NOTICE](src/krb_nepali_patro/data/NOTICE).
 
-The earlier revision of this file, committed in the public Git history, stated that project-authored factual calendar data was dedicated under CC0 1.0 Universal. CC0 is designed to be irrevocable. Replacing this file does not purport to revoke a valid prior dedication. The earlier statement may continue to apply to rights the maintainer actually controlled at the time; whether it applied to any particular dataset component, and whether the affirmer had authority over that component, requires qualified legal review.
+Upstream: https://github.com/sanamhub/NepDate/tree/01fab18d3ee7cfb62149816420a970d63327fc3b/data/calendar/bs-calendar.json  
+Upstream data source metadata: https://github.com/RajuPrasai/NepDate/tree/cb05cb65c7d3cb570c76992a8e83ed1e73213346  
+Licence: MIT
 
-The current repository contains calendar and holiday data with facts and calculations derived from official Government of Nepal publications, along with transcriptions, labels, translations, notes and structured selection/arrangement. The project has not established that it controls all copyright, database, contractual or other rights needed to dedicate every component to CC0 or license the entire dataset.
+The project's original software code is covered by the root [LICENSE](LICENSE). The upstream calendar data is separately attributed; the project does not claim authorship of that upstream row.
 
-Do not treat the repository's MIT code licence as a licence for these data files. Do not redistribute the source government publications under this project's licence. Preserve the source references and attribution in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+No government holiday, tithi or festival dataset is bundled. No government PDF, official page text, third-party calendar artwork, or commercial patro data is included.
 
-The project will publish a separate data licence only after qualified review establishes the rights-holder, applicable rights, jurisdictional scope, the exact historical CC0 notice effect, and the exact components that can be licensed. Until then, this notice makes no new blanket permission or warranty and does not claim to cancel any valid prior CC0 dedication.
+## Historical repository notice
 
-See [docs/DATA_RIGHTS.md](docs/DATA_RIGHTS.md) and [docs/LEGAL_AND_COMPLIANCE.md](docs/LEGAL_AND_COMPLIANCE.md). This notice is a conservative project status statement, not legal advice.
+An earlier revision of this file contained a CC0 statement for project-authored factual calendar data. That statement remains visible in public Git history. This current file does not claim to erase or revoke any valid historical dedication. The old data has been removed from the current tree and the current bundled calendar row is attributed to the MIT-licensed upstream source above. The historical notice's exact effect on the old content is not represented as legally adjudicated.
+
+This is a provenance and licence notice, not a legal opinion.
