@@ -183,7 +183,7 @@ def main():
         elif args.command == "age":
             print(bs_age(parse_bs_date(args.birth), parse_bs_date(args.as_of), data))
         return 0
-    except (CalendarRangeError, ValueError, OSError) as exc:
+    except (CalendarRangeError, ValueError, OSError, RuntimeError) as exc:
         print(f"Calendar data unavailable or input invalid: {exc}")
         return 2
 
