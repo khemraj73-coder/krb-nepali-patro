@@ -8,7 +8,7 @@ This is a project-maintainer compliance record, not legal advice, a legal opinio
 ## 1. Copyright and licence boundaries
 
 - The root MIT `LICENSE` is intended to cover original project software code authored by the maintainer. File-specific third-party notices and data-rights exclusions take precedence.
-- Government-sourced calendar and holiday data are **not** currently declared CC0, MIT, or otherwise cleared for blanket redistribution. See [DATA_RIGHTS.md](DATA_RIGHTS.md).
+- Government-sourced calendar and holiday data are **not** currently cleared for blanket redistribution. The earlier `DATA_LICENSE` revision in public Git history did state a CC0 dedication for project-authored factual calendar data. CC0 is intended to be irrevocable; the current notice does not purport to cancel a valid prior dedication. Its exact scope and whether the maintainer controlled the relevant rights require qualified legal review. See [DATA_RIGHTS.md](DATA_RIGHTS.md).
 - Nepal's Copyright Act, 2059 (2002), sections 3(2), 4 and 40 are relevant together: section 3(2) addresses translations, arrangements, collections and machine-readable data/databases; section 4 excludes general data and specified categories; section 40 addresses Government of Nepal copyright in government-prepared works and authorization. The boundary between bare facts, official expression, translations and a structured compilation requires qualified review.
 - Government source PDFs are linked for provenance but are not bundled. No endorsement by the Government of Nepal, MoHA, Embassy of Nepal, or NPNS is implied.
 - Contributions must have documented provenance and compatible rights. Do not import data, text, branding, images, fonts, or UI from existing patro products/sites.
@@ -47,7 +47,7 @@ This is a project-maintainer compliance record, not legal advice, a legal opinio
 ## 6. Release-blocking review checklist
 
 - [ ] Qualified copyright review of government-derived date and holiday data for intended distribution jurisdictions.
-- [ ] Written decision on data licensing; do not apply CC0 unless the rights-holder has authority over all included rights.
+- [ ] Written legal assessment of the historical CC0 dedication in Git history, including scope, authority and irrevocability.\n- [ ] Written decision on any future data licensing; do not apply CC0 unless the rights-holder has authority over all included rights.
 - [ ] Exact per-platform dependency, transitive dependency, PyInstaller bootloader, and installer licence review.
 - [ ] Confirm third-party notices and any required source/relinking/offer obligations are included with each binary.
 - [ ] Product-name/trademark clearance for intended markets and channels.
