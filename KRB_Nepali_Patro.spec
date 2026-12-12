@@ -5,7 +5,7 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 datas = collect_data_files("krb_nepali_patro")
 a = Analysis(
     ["build_entry.py"], pathex=["src"], binaries=[], datas=datas,
-    hiddenimports=["customtkinter", "darkdetect"], hookspath=[], hooksconfig={},
+    hiddenimports=["customtkinter", "darkdetect"] + collect_submodules("pystray") + collect_submodules("plyer"), hookspath=[], hooksconfig={},
     runtime_hooks=[], excludes=["pytest", "ruff"], noarchive=False,
 )
 pyz = PYZ(a.pure)
