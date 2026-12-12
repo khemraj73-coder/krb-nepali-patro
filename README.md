@@ -78,7 +78,7 @@ The GitHub Actions “Build release artifacts” workflow creates per-OS PyInsta
 
 ## Licence and release status
 
-Original project software code: MIT; see [LICENSE](LICENSE). Government-sourced calendar and holiday data are not covered by a blanket CC0 or MIT grant and remain subject to the rights and reuse terms of their sources; see [data rights and attribution](docs/DATA_RIGHTS.md). Third-party software terms and pending checks are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [legal/compliance notes](docs/LEGAL_AND_COMPLIANCE.md).
+Original project software code: MIT; see [LICENSE](LICENSE). The current data-rights notice grants no new blanket data licence. An earlier CC0 statement remains in public Git history and may continue to apply to rights the maintainer controlled; its scope and legal effect require qualified review. See [data rights](docs/DATA_RIGHTS.md), [DATA_LICENSE](DATA_LICENSE), [third-party notices](THIRD_PARTY_NOTICES.md) and [legal/compliance notes](docs/LEGAL_AND_COMPLIANCE.md).
 
 Version 0.2.0 is a development/release-candidate milestone, not a signed or legally approved v1.0 release. No government endorsement is implied.
 
