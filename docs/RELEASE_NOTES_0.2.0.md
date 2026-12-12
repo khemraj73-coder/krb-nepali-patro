@@ -1,18 +1,25 @@
-# KRB NEPALI-PATRO 0.2.0 — Release candidate notes
+# KRB NEPALI-PATRO 0.2.0 — Simplified release candidate
 
-## Highlights
-- Local SQLite events, BS yearly recurrence metadata and Nepal-time reminder scheduling.
-- Compact always-on-top widget, optional tray controller and explicit Windows startup helper.
-- Atomic local preferences, first-run welcome and language/theme settings.
-- CSV, RFC 5545 iCalendar, HTML, optional PDF and PNG exports.
-- Offline-capable plain-JavaScript PWA with install manifest, service worker, converter, local events and foreground notifications.
-- PyInstaller spec, Inno Setup installer, portable mode and cross-platform build workflow.
-- Expanded data parity, JavaScript, release configuration, persistence and export checks.
+## Current scope
+- Local-first BS 2083 ↔ Gregorian date conversion using a pinned MIT-licensed NepDate data row.
+- Original upstream MIT data notice preserved in the source distribution.
+- Nepali and English calendar display.
+- Local SQLite personal events, BS yearly recurrence and Nepal-time reminders.
+- CSV and iCalendar export; optional HTML, PDF and PNG calendar export.
+- Optional CustomTkinter desktop calendar and compact widget.
+- Offline-capable plain-JavaScript PWA with local events and foreground reminders.
+- No runtime dependencies in the core package.
 
-## Limitations and release gates
-- PWA notifications are best-effort while the app is open; browsers do not guarantee continuous background execution.
-- Only verified BS 2083 is included.
-- BS recurrence is not mapped to Gregorian RRULE.
-- Native GUI, tray, OS notification and installer artifacts require clean target-platform testing.
-- Optional LGPL/GPL-related tooling requires legal review.
-- No PyPI publication, code signing, legal clearance, WCAG conformance or maintainer v1.0 approval is implied.
+## Removed to simplify rights and distribution
+- Government Gazette/embassy holiday transcriptions.
+- Tithi and festival records.
+- Holiday/festival UI and CLI commands.
+- Tray and Windows COM startup integrations.
+- PyInstaller frozen builds and Inno Setup installer workflow.
+
+## Limitations
+- Only BS 2083 is bundled. Unsupported years raise a coverage error.
+- No public holiday or religious observance dates are provided.
+- PWA notifications are best-effort while the app is open.
+- The calendar is informational and not a government-issued calendar.
+- The historical CC0 statement remains visible in prior Git commits; see docs/DATA_RIGHTS.md.
