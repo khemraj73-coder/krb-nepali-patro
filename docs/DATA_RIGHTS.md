@@ -1,53 +1,26 @@
-# Data rights and source attribution
+# Data rights and attribution
 
-**Status checked:** 2026-12-12  
-**Status:** rights review open; this document is a conservative project notice, not a legal opinion.
+## Current bundled content
 
-## Historical CC0 notice — unresolved effect
+The current tree bundles only one BS 2083 calendar month-length row from the MIT-licensed [NepDate dataset](https://github.com/sanamhub/NepDate/tree/01fab18d3ee7cfb62149816420a970d63327fc3b/data/calendar/bs-calendar.json). The source's exact MIT data notice is reproduced at [data/NOTICE](../src/krb_nepali_patro/data/NOTICE). The upstream metadata identifies RajuPrasai/NepDate commit `cb05cb65c7d3cb570c76992a8e83ed1e73213346` and declares MIT.
 
-The original notice was first committed publicly on 2026-12-12 at 19:23:46 UTC in commit [`fa1355223360c514a1e366a0a4799b44b7b7d688`](https://github.com/khemraj73-coder/krb-nepali-patro/commit/fa1355223360c514a1e366a0a4799b44b7b7d688). Its complete text was:
+The project's own software code is separately licensed under the root MIT [LICENSE](../LICENSE). The upstream calendar row is not represented as original work by this project.
 
-> Project-authored factual calendar data is dedicated to the public domain under CC0 1.0 Universal to the extent legally possible. Third-party source documents remain under their own terms and are not copied into this repository. Human review is required; see docs/DECISIONS.md.
+## Excluded content
 
-The notice was replaced in commit [`4445fa2df9c13ba5a3f14390cf4582405469e97a`](https://github.com/khemraj73-coder/krb-nepali-patro/commit/4445fa2df9c13ba5a3f14390cf4582405469e97a) at 20:26:58 UTC. This replacement is not represented as revoking any valid earlier dedication. The current historical-rights clarification is in commit [`fe2d0b52e33d10e34e8471b140db4f55ce8ff5ff`](https://github.com/khemraj73-coder/krb-nepali-patro/commit/fe2d0b52e33d10e34e8471b140db4f55ce8ff5ff).
+The current tree contains no bundled Government of Nepal Gazette/embassy holiday transcription, tithi table, festival dataset, third-party calendar artwork, or data copied from commercial calendar websites/apps. These features were removed because their exact reuse permissions were not established to the standard this project now requires.
 
-CC0 is intended to be irrevocable. The earlier statement may still apply to rights the maintainer controlled when it was made. It may not grant rights held by the Government of Nepal or other third parties. The exact scope, authority and legal effect must be assessed by qualified counsel; do not state that the earlier CC0 declaration has been legally withdrawn.
+The application continues to support personal events entered by the user; these are user data, stored locally.
 
-## Scope
+## Historical Git notice
 
-The MIT `LICENSE` at the repository root applies to original project software code authored by the project maintainer, unless a file or component carries a different notice. It does **not** grant rights in third-party material, official government publications, or data whose rights have not been established.
+A prior version of the root `DATA_LICENSE` file stated that project-authored factual calendar data was dedicated under CC0 1.0 Universal. That statement remains part of the public Git history. This repository does not claim that editing the current file erased or legally revoked the old notice. The old bundled records have been removed from the current source tree. The current bundled row comes from the separately attributed MIT-licensed NepDate dataset.
 
-The calendar and holiday JSON files contain a mixture of factual dates, month-length calculations, labels/translations, editorial notes, and structured compilations. Their components may have different legal status. The current replacement notice makes no new blanket CC0 dedication or other public licence; the historical declaration may nevertheless apply to rights the maintainer controlled at the time, as explained above. Do not infer that the MIT code licence or GitHub's repository-level licence badge covers all components.
+## Reuse conditions
 
-## Official source material
+- Retain the upstream MIT copyright and permission notice in [data/NOTICE](../src/krb_nepali_patro/data/NOTICE).
+- Retain the project's own root MIT licence for original code.
+- Do not imply affiliation with or endorsement by the Government of Nepal or NepDate.
+- Do not add another data source unless its exact data licence and provenance are verified and documented.
 
-The BS 2083 calendar and holiday records were independently reconstructed/transcribed from sources identified in [DATA_SOURCES.md](DATA_SOURCES.md), primarily:
-
-- Ministry of Home Affairs, Government of Nepal, Nepal Gazette, Khanda 75, Sankhya 67, Part 5 (2082/11/18): https://www.moha.gov.np/upload/e66443e81e8cc9c4fa5c099a1fb1bb87/files/%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9_%E0%A4%B8%E0%A4%BE%E0%A4%B2%E0%A4%95%E0%A5%8B_%E0%A4%B8%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A4%9C%E0%A4%A8%E0%A4%BF%E0%A4%95_%E0%A4%B5%E0%A4%BF%E0%A4%A6%E0%A4%BE_%2867_11_18%29.pdf
-- Embassy of Nepal, Pretoria, official 2083 notice: https://giwmscdnone.gov.np/media/pdf_upload/Holiday%20for%202083_sj3rtjr.pdf
-- Nepal Panchanga Nirnayak Development Committee publication page: https://www.npns.gov.np/pages/panchanga-of-the-year-2083-5/
-
-The project does not claim endorsement by these institutions. The official documents themselves are not included in the repository and are not relicensed by this project.
-
-## Rights position
-
-Sections 3 and 4 of Nepal's Copyright Act, 2059 (2002) need to be read together: section 3(2) addresses translations, arrangements, collections and machine-readable data/databases, while section 4 excludes general data and certain listed categories from copyright protection. Section 40 separately states that the Government of Nepal holds copyright over works prepared by the Government of Nepal and may authorize use. A bare date/fact may therefore raise different issues from the official document's text, layout, translation or a protectable database/selection. The exact classification and application to this dataset and planned distribution requires qualified legal analysis; this project does not resolve that question by assumption.
-
-Until that analysis is complete:
-
-- Do not label the official Gazette, its PDF, or a reproduction of it as MIT or CC0.
-- Do not represent the bundled calendar/holiday dataset as unambiguously public domain.
-- Preserve source names, dates, URLs, checked dates, derivation notes, and corrections.
-- Use only the minimum factual information needed; do not reproduce source pages, tables, artwork, or substantial expressive text.
-- Obtain permission or a written legal assessment before public binary distribution if the planned dataset use requires it.
-- If a source publisher supplies reuse terms, record the exact terms and scope before relying on them.
-
-Official Act text: https://www.nepalcopyright.gov.np/downloadfile/The%20Copyright%20Act_1315912777%281%29_1573123533.pdf
-
-## Reuse and contributions
-
-A downstream user may inspect the cited primary sources and independently verify facts. This project does not promise that every data field is independently reusable in every jurisdiction. Contributions must identify the origin and licence/permission for submitted material. Do not submit copied material from another calendar app, commercial website, or unattributed source.
-
-## Review record
-
-Before changing this status, record: reviewer name and qualification, date, jurisdictions considered, exact files/fields reviewed, the historical CC0 notice and its scope/irrevocability, source permissions or statutory analysis, conclusion, limitations, and any required notices. A maintainer checklist is in [LEGAL_AND_COMPLIANCE.md](LEGAL_AND_COMPLIANCE.md).
+This file documents provenance and project policy. It is not legal advice or a guarantee about all jurisdictions.
