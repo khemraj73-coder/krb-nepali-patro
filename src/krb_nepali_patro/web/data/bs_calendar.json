@@ -2,7 +2,56 @@
   "schema_version": 1,
   "calendar": "Bikram Sambat (Nepal civil calendar)",
   "timezone": "Asia/Kathmandu",
-  "months_en": ["Baisakh","Jestha","Ashadh","Shrawan","Bhadra","Ashwin","Kartik","Mangsir","Poush","Magh","Falgun","Chaitra"],
-  "months_ne": ["वैशाख","जेठ","असार","साउन","भदौ","असोज","कार्तिक","मंसिर","पुस","माघ","फागुन","चैत"],
-  "years": [{"year":2083,"month_lengths":[31,31,32,31,31,31,30,29,30,29,30,30],"days_in_year":365,"ad_start":"2026-04-14","source":"See canonical src/krb_nepali_patro/data/bs_calendar.json; exact copy is verified in CI.","verified":true,"notes":"Byte-for-byte mirror of canonical calendar data."}]
+  "months_en": [
+    "Baisakh",
+    "Jestha",
+    "Ashadh",
+    "Shrawan",
+    "Bhadra",
+    "Ashwin",
+    "Kartik",
+    "Mangsir",
+    "Poush",
+    "Magh",
+    "Falgun",
+    "Chaitra"
+  ],
+  "months_ne": [
+    "वैशाख",
+    "जेठ",
+    "असार",
+    "साउन",
+    "भदौ",
+    "असोज",
+    "कार्तिक",
+    "मंसिर",
+    "पुस",
+    "माघ",
+    "फागुन",
+    "चैत"
+  ],
+  "years": [
+    {
+      "year": 2083,
+      "month_lengths": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "days_in_year": 365,
+      "ad_start": "2026-04-14",
+      "source": "Primary official evidence: Ministry of Home Affairs, Nepal Gazette Khanda 75, Sankhya 67, Part 5 (2082/11/18), official 2083 Saturday-date table and weekday/date anchors, https://www.moha.gov.np/upload/e66443e81e8cc9c4fa5c099a1fb1bb87/files/%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9_%E0%A4%B8%E0%A4%BE%E0%A4%B2%E0%A4%95%E0%A5%8B_%E0%A4%B8%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A4%9C%E0%A4%A8%E0%A4%BF%E0%A4%95_%E0%A4%B5%E0%A4%BF%E0%A4%A6%E0%A4%BE_%2867_11_18%29.pdf; Embassy of Nepal, Pretoria, official 2083 BS holiday notice stating the year span 14 April 2026–13 April 2027 and dated BS/AD anchors, https://giwmscdnone.gov.np/media/pdf_upload/Holiday%20for%202083_sj3rtjr.pdf",
+      "verified": true,
+      "notes": "Month lengths were reconstructed from the official MoHA Gazette's Saturday-date list for all twelve months. The first Saturday day number identifies each month's starting weekday; because BS month lengths are 29–32 days, the weekday change to the next month's first Saturday uniquely determines each of the first eleven month lengths: 31,31,32,31,31,31,30,29,30,29,30. The official Embassy of Nepal, Pretoria notice states that BS 2083 spans 14 April 2026 through 13 April 2027 (365 days), so the remaining Chaitra length is 30 days. Independent official date anchors agree: 1 Baisakh = 14 April 2026 (Tuesday), 1 Magh = 15 January 2027, 7 Falgun = 19 February 2027, and 12 Chaitra = 26 March 2027. The NPNS official 2083 Panchanga publication page is also recorded in docs/DATA_SOURCES.md; its calendar attachment was not used as the sole basis because its month table was not machine-readable."
+    }
+  ]
 }
