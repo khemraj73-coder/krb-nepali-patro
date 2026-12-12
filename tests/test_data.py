@@ -17,6 +17,7 @@ def test_calendar_data_schema_and_mit_provenance():
     assert all(isinstance(n, int) and 29 <= n <= 32 for n in row["month_lengths"])
     assert row["source"].startswith("NepDate open-source calendar data:")
     assert "01fab18d3ee7cfb62149816420a970d63327fc3b" in row["source"]
+    assert "c6fff4f2f60ac01e31c086568320649627422ba1" in row["source"]
     assert row["verified"] is True
     assert sum(row["month_lengths"]) == row["days_in_year"] == 365
     notice = (root / "src/krb_nepali_patro/data/NOTICE").read_text(encoding="utf-8")
