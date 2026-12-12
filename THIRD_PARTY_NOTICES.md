@@ -1,6 +1,6 @@
 # Third-party software notices
 
-**Inventory source:** Linux CI packaging environment, 2026-12-12. Exact versions and metadata below were observed in generated `third-party-licenses.json`; the attached JSON is the authoritative machine-generated record for that build. It is a build-environment inventory, not a guarantee that every listed package is linked into every platform binary or a complete inventory of operating-system components.
+**Inventory source:** Linux CI packaging environment, 2026-12-12. Exact versions, licence metadata and full discovered licence texts below were observed in generated `third-party-licenses.json` using pip-licenses 5.5.1. The attached JSON is the authoritative machine-generated record for that build. It is a build-environment inventory, not a guarantee that every listed package is linked into every platform binary or a complete inventory of operating-system components.
 
 The core Python runtime currently declares no dependencies. Optional feature dependencies and build tools are declared in `pyproject.toml`. Licence metadata can differ from the licence of a particular bundled asset or component; review the complete licence files and notices in the release inventory before distribution.
 
@@ -8,9 +8,9 @@ The core Python runtime currently declares no dependencies. Optional feature dep
 
 | Component | Version observed | Licence metadata observed | Use / review |
 |---|---:|---|---|
-| CustomTkinter | 6.0.0 | CC0 1.0 Universal; MIT License | Desktop UI. Confirm which package files/assets correspond to each licence. |
-| darkdetect | 0.8.0 | BSD License; BSD-3-Clause | Desktop theme detection. |
-| Plyer | 2.1.0 | BSD-3-Clause | Desktop notifications. |
+| CustomTkinter | 6.0.0 | MIT License | Desktop UI. |
+| darkdetect | 0.8.0 | BSD License | Desktop theme detection. |
+| Plyer | 2.1.0 | MIT License | Desktop notifications. |
 | pystray | 0.19.5 | LGPLv3 | Optional system tray; review dynamic linking, notices and relinking/source obligations. |
 | Pillow | 13.0.0 | MIT-CMU | Optional PNG export and tray images; include the exact notice. |
 | ReportLab | 5.1.3 | BSD License (package metadata points to its licence file) | Optional PDF export; verify exact licence text rather than assuming a BSD variant. |
