@@ -1,45 +1,51 @@
 # Project progress
 
-## Phase checklist
-- [x] Phase 1 — Core library and verified BS 2083 data
-- [x] Phase 2 — Official holidays, festival status and date tools
-- [x] Phase 3 — Desktop foundation, themes and localization
-- [x] Phase 4 — Widget, tray, events and reminders
-- [x] Phase 5 — Export, settings and accessibility baseline
-- [x] Phase 6 — Offline PWA
-- [ ] Phase 7 — PyInstaller, installer and portable packaging (Linux smoke passed; Windows/macOS artifact and clean-VM checks pending)
-- [ ] Phase 8 — Hardening and compliance (automated gates passed; qualified legal review and manual testing pending)
-- [ ] Phase 9 — Community and v1.0 readiness (documentation prepared; actual labels/screenshots and maintainer approval pending)
+## Current simplified scope
 
-## Phase 1–3
-Previously completed and CI-verified. Phase 1: run 49017172414, 15 tests on Python 3.12 and 3.15. Phase 2: run 49017959014, 37 tests on both versions. Phase 3: run 49018715066, 42 tests on both versions.
+The project was deliberately simplified to avoid ambiguous data rights and unnecessary binary-distribution obligations.
 
-## Phase 4 — Complete
-Added SQLite WAL/FULL event storage with CRUD, transaction handling, integrity check and corruption preservation/recovery; BS yearly recurrence metadata; Nepal-time reminder calculations; local user-data/portable paths; compact always-on-top widget with saved position; optional tray controller; explicit Windows startup shortcut helper; desktop/widget notifications via optional Plyer; and CLI event/reminder commands. Tests cover CRUD, reopen durability, invalid dates/timezones, recurrence, due reminders and corrupt-database recovery.
+- [x] Keep original project code under MIT.
+- [x] Replace the previous government-derived calendar row with the BS 2083 row from a pinned MIT-licensed NepDate dataset.
+- [x] Preserve the upstream MIT data notice and source lineage in the repository and source package.
+- [x] Derive the Gregorian start date from the upstream epoch and month-length rows.
+- [x] Remove bundled Government Gazette/embassy holiday transcriptions.
+- [x] Remove bundled tithi/festival records and holiday/festival UI.
+- [x] Remove optional tray, Windows COM startup, PyInstaller and Inno Setup packaging integrations.
+- [x] Keep the core runtime dependency-free; desktop and exports remain optional.
+- [x] Update CLI, PWA, data validators, docs and tests to the reduced scope.
+- [ ] Verify the latest GitHub Actions run after these changes.
+- [ ] Complete manual PWA/desktop checks on target devices.
+- [ ] Review the public Git history caveat: old CC0 notice and removed historical data remain accessible in prior commits; current file edits do not erase history.
 
-## Phase 5 — Complete
-Added RFC 5545 iCalendar export with Asia/Kathmandu VTIMEZONE and UTF-8 octet folding, CSV/HTML exports, optional ReportLab PDF and Pillow PNG output, atomic JSON settings with corrupt-file preservation, first-run welcome, saved locale/theme and a settings dialog. Added web semantics, visible keyboard focus, calendar accessible labels and a documented accessibility baseline. BS recurrence is not misrepresented as Gregorian RRULE.
+## Current data source
 
-## Phase 6 — Complete
-Added a plain-JavaScript PWA with web manifest, service worker, app-shell/data precache, BS month grid, converter, localStorage events, yearly BS recurrence, explicit browser notification permission and foreground reminder checks. Canonical calendar and holiday JSON are mirrored byte-for-byte under web/data and validated in CI.
+The only bundled calendar data is one BS 2083 month-length row from NepDate, pinned at commit 01fab18d3ee7cfb62149816420a970d63327fc3b. The source metadata identifies RajuPrasai/NepDate commit cb05cb65c7d3cb570c76992a8e83ed1e73213346 and declares MIT. The exact upstream notice is copied to src/krb_nepali_patro/data/NOTICE.
 
-## Phase 4–6 CI verification
-GitHub Actions run 49020530977 passed on Python 3.12 and 3.15. All 53 core tests passed on both versions; Ruff, core dependency checks, calendar/holiday/festival validation, PWA parity, release configuration and JavaScript syntax checks passed. The optional export test also created and validated real PDF and PNG files in the extras-enabled packaging job. The subsequent documentation-only CI run 49020668730 also passed.
+The upstream epoch is BS 1901-01-01 = AD 1844-04-11. Summing the MIT dataset's year lengths for 1901–2082 gives 66,477 days, deriving BS 2083-01-01 as AD 2026-04-14. The 2083 month lengths sum to 365 days. The row is used as upstream data, not represented as a government-issued calendar.
 
-## Phase 7 — Packaging foundations implemented
-Added PyInstaller spec, branded GUI entry point, Inno Setup installer script, portable launcher/data path, Windows build script and manually dispatched cross-platform build workflow. Linux PyInstaller smoke build passed in run 49020530977, producing a non-empty frozen executable; the same job generated a third-party license inventory. The release workflow remains manually dispatched for Windows/macOS builds and Windows installer creation. Windows/macOS artifact workflows and clean Windows install/upgrade/uninstall/portable tests have not yet been run. PyInstaller is not a cross-compiler; each OS must build on its own runner.
+## Removed data and features
 
-## Phase 8 — Automated hardening implemented
-Added PWA data/manifest/service-worker validators, JavaScript syntax checks, release static checks, SQLite integrity and corruption recovery, atomic settings recovery, ICS escaping/folding tests, and optional dependency license inventory generation. Remaining risks: native GUI/notification tests, performance profiling beyond the current single-year dataset, exact dependency-license review, government-data rights assessment, product-name review, and qualified legal review.
+All bundled government-derived holiday records, the festival registry, and PWA holiday highlighting were removed. The CLI no longer has a holidays command; the desktop and PWA no longer display holidays. The application still supports personal events entered by users.
 
-## Legal safeguards — Project-side work completed; external review pending
-The current blanket CC0 wording for calendar/holiday data was replaced with a conservative rights notice. However, an earlier CC0 dedication remains in public Git history and may continue to apply to rights the maintainer controlled; its scope and irrevocability require qualified legal assessment. The MIT code licence now states its intended scope; root DATA_LICENSE and docs/DATA_RIGHTS.md explicitly leave government-derived datasets uncleared rather than granting rights the project may not hold. Legal/compliance and third-party notices were expanded to reflect sections 3(2), 4 and 40 of Nepal's Copyright Act. Release packaging now collects licence, source, data-rights and privacy notices beside binaries and into the Windows installer; CI validates the notice bundle and publishes a review artifact. This is a documentation and packaging safeguard, not a qualified legal opinion. Government-data rights, exact resolved dependency/bootloader obligations and trademark clearance remain external release blockers.
+The project does not bundle any tithi, festival, public-holiday, commercial patro, scraped website, government PDF, or third-party art/font data.
 
-## Phase 9 — Documentation prepared
-Added contribution/data-verification workflow, API docs, 0.2.0 release notes, good-first-issue ideas, screenshot capture guide, v1.0 checklist, privacy/accessibility docs and a script to create repository labels. Existing issue templates cover bug, wrong date, missing holiday and translation. The label script has not been run; no original screenshots are committed. Qualified legal review, clean OS install testing and explicit maintainer v1.0 approval remain outstanding.
+## Distribution simplification
 
-## Data limitations
-Only BS 2083 is verified. Other years intentionally raise coverage errors. Eid dates await official announcement; Siruwa Pawani remains undated because the inspected Gazette passage did not provide a date. Unverified tithi festivals remain omitted.
+Removed Pystray/python-xlib, pywin32 Windows startup integration, PyInstaller and Inno Setup packaging. The project focuses on source installation, Python CLI/library, optional desktop UI, and offline PWA. This removes optional LGPL and bootloader/installer review from the normal distribution path. Optional desktop/export dependencies remain inventoried.
 
-## Release gates
-Do not publish v1.0 or distribute public binaries until: (1) CI green, (2) Windows/macOS build artifacts inspected, (3) clean Windows installer/portable tests, (4) manual desktop/PWA/screen-reader tests, (5) qualified review of government-data rights, exact dependency licences and PyInstaller bootloader, (6) product-name/trademark review, (7) issue labels and original screenshots committed, and (8) maintainer explicitly approves release. See [LEGAL_AND_COMPLIANCE.md](LEGAL_AND_COMPLIANCE.md) and [DATA_RIGHTS.md](DATA_RIGHTS.md).
+## Historical repository notice
+
+A previous revision of DATA_LICENSE included a CC0 statement for project-authored factual calendar data. The statement remains visible in public Git history. The old data files are no longer present in the current tree. This work does not claim that public Git history has been erased or that a valid historical dedication has been revoked. See docs/DATA_RIGHTS.md.
+
+## CI and release
+
+CI validates:
+- Python tests and Ruff.
+- The one pinned MIT-attributed calendar row and required source notice.
+- Absence of holiday/festival datasets.
+- PWA data parity and service-worker precache.
+- Source-first dependency and release configuration.
+- JavaScript syntax.
+- Optional PDF/PNG exports and generated dependency notices in the extras-enabled job.
+
+The project no longer builds or distributes frozen platform installers from CI.
