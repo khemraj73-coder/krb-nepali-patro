@@ -68,9 +68,15 @@ function render() {
     const ad = bsToAd(bs);
     const button = document.createElement("button");
     button.type = "button";
-    button.setAttribute("role", "gridcell");
+    const isSelected = Boolean(state.selected && state.selected.year === state.year &&
+      state.selected.month === state.month && state.selected.day === day);
     button.setAttribute("aria-label", `${day} ${names[state.month - 1]} ${state.year}, Gregorian ${ad.toISOString().slice(0, 10)}`);
-    button.innerHTML = `<span>${num(day)}</span><small>${ad.getUTCDate()}</small>`;
+    button.setAttribute("aria-pressed", String(isSelected));
+    const bsLabel = document.createElement("span");
+    bsLabel.textContent = num(day);
+    const adLabel = document.createElement("small");
+    adLabel.textContent = String(ad.getUTCDate());
+    button.replaceChildren(bsLabel, adLabel);
     if (ad.getUTCDay() === 6) button.classList.add("saturday");
     if (state.selected && state.selected.day === day && state.selected.month === state.month) button.classList.add("selected");
     button.addEventListener("click", () => { state.selected = bs; render(); });
