@@ -101,7 +101,7 @@ class HolidayCalendar:
         payload = json.loads(path.read_text(encoding="utf-8"))
         return cls.from_dict(payload)
 
-    def for_date(self, value, *, scopes=None, include_unannounced=False):
+    def for_date(self, value, *, scopes=None):
         if value.year != self.year:
             return []
         allowed = set(scopes) if scopes is not None else self.VALID_SCOPES
@@ -110,14 +110,12 @@ class HolidayCalendar:
             if holiday.scope not in allowed:
                 continue
             if not holiday.is_dated:
-                if include_unannounced:
-                    matches.append(holiday)
                 continue
             if _bs_key(holiday.start) <= _bs_key(value) <= _bs_key(holiday.end):
                 matches.append(holiday)
         return matches
 
-    def for_month(self, year, month, *, scopes=None, include_unannounced=False):
+    def for_month(self, year, month, *, scopes=None):
         if year != self.year:
             return []
         if not 1 <= month <= 12:
@@ -134,6 +132,15 @@ class HolidayCalendar:
             if holiday.start.month <= month <= holiday.end.month:
                 matches.append(holiday)
         return matches
+
+    def pending(self, *, scopes=None):
+        """Return holidays whose date is awaiting an official announcement."""
+        allowed = set(scopes) if scopes is not None else self.VALID_SCOPES
+        return [
+            holiday
+            for holiday in self.holidays
+            if holiday.scope in allowed and not holiday.is_dated
+        ]
 
 
 def _parse_bs(value):
