@@ -6,12 +6,11 @@ from __future__ import annotations
 import json
 import sqlite3
 from dataclasses import asdict, dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import datetime, time, timedelta
 from pathlib import Path
 from typing import Literal
 
 from .calendar import CalendarData, NEPAL_TZ, NepaliDate
-from .date_tools import add_months
 
 Recurrence = Literal["none", "yearly_bs"]
 
