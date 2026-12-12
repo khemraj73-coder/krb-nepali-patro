@@ -76,7 +76,7 @@ class CalendarData:
             ((r.ad_start, r) for r in self.records.values()),
             key=lambda item: item[0],
         )
-        for (previous_start, previous), (current_start, current) in zip(self._starts, self._starts[1:]):
+        for (_, previous), (current_start, current) in zip(self._starts, self._starts[1:]):
             if current_start <= previous.ad_end:
                 raise ValueError("Verified calendar year ranges overlap.")
             if current.year == previous.year + 1 and current_start != previous.ad_end + timedelta(days=1):
