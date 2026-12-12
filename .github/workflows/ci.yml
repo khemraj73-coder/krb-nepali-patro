@@ -38,9 +38,9 @@ jobs:
       - run: python -m pytest tests/test_optional_exports.py
       - run: python -m PyInstaller --clean --noconfirm KRB_Nepali_Patro.spec
       - run: test -s dist/KRB_Nepali_Patro
-      - run: pip-licenses --format=json --output-file=dist/third-party-licenses.json
+      - run: pip-licenses --format=json --with-license-file --with-notice-file --no-license-path --output-file=dist/third-party-licenses.json
       - run: python scripts/prepare_release_notices.py
-      - run: test -s dist/legal/LICENSE && test -s dist/legal/DATA_LICENSE && test -s dist/legal/THIRD_PARTY_NOTICES.md
+      - run: test -s dist/legal/LICENSE && test -s dist/legal/DATA_LICENSE && test -s dist/legal/THIRD_PARTY_NOTICES.md && test -s dist/legal/third-party-licenses.json
       - uses: actions/upload-artifact@v4
         with:
           name: KRB-Nepali-Patro-legal-review
