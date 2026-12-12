@@ -3,8 +3,8 @@
 ## 2026-12-12 — Data-first conversion
 BS month lengths vary. Use explicit month-length arrays and Gregorian year anchor; reject dates outside verified coverage.
 
-## 2026-12-12 — No guessed calendar rows
-The official Ministry of Home Affairs 2083 Nepal Gazette is inspectable and provides all months' Saturday-date tables plus weekday/date anchors. These can mathematically constrain candidate month lengths. The Department of Passports independently repeats selected holiday dates/weekdays. The official NPNS 2083 Panchanga page and Government of Nepal 2083 calendar/diary record are also located, but the full approved month-length table is not currently inspectable. Candidate reconstruction is not enough to satisfy the project's source verification rule; bs_calendar.json remains empty until the approved calendar is directly inspected and the full sequence is independently checked.
+## 2026-12-12 — Verified BS 2083 reconstruction
+Accept the 2083 month-length sequence using primary official evidence: the MoHA Nepal Gazette's full twelve-month Saturday-date list uniquely determines the first eleven lengths when combined with the 29–32-day constraint; the official Embassy of Nepal, Pretoria notice gives the complete 365-day 2083 date span, determining Chaitra's final 30 days. Its explicit Gregorian/BS anchors are regression-tested. Do not substitute third-party calendar-app data.
 
 ## 2026-12-12 — Strict record validation
 Reject malformed month arrays, duplicate BS years, overlapping Gregorian coverage and discontinuous adjacent BS years. Store month lengths immutably. AD conversion accepts date values, not datetime values.
