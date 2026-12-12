@@ -1,22 +1,210 @@
 /* SPDX-License-Identifier: MIT */
 "use strict";
-const state={calendar:null,holidays:null,year:2083,month:1,selected:null,locale:"ne",installPrompt:null};
-const $=id=>document.getElementById(id);
-const NE=["वैशाख","जेठ","असार","साउन","भदौ","असोज","कार्तिक","मंसिर","पुस","माघ","फागुन","चैत"];
-const EN=["Baisakh","Jestha","Ashadh","Shrawan","Bhadra","Ashwin","Kartik","Mangsir","Poush","Magh","Falgun","Chaitra"];
-const WD=["सोम","मङ्गल","बुध","बिही","शुक्र","शनि","आइत"];
-const num=n=>state.locale==="ne"?String(n).replace(/[0-9]/g,d=>"०१२३४५६७८९"[Number(d)]):String(n);
-const bsKey=d=>d.year*10000+d.month*100+d.day;
-function bsToAd(d){const r=state.calendar.years.find(x=>x.year===d.year);if(!r||d.month<1||d.month>12||d.day<1||d.day>r.month_lengths[d.month-1])throw Error("प्रमाणित मिति उपलब्ध छैन");const offset=r.month_lengths.slice(0,d.month-1).reduce((a,b)=>a+b,0)+d.day-1;const ad=new Date(r.ad_start+"T00:00:00Z");ad.setUTCDate(ad.getUTCDate()+offset);return ad;}
-function adToBs(ad){for(const r of state.calendar.years){const start=new Date(r.ad_start+"T00:00:00Z");const off=Math.round((ad-start)/86400000);if(off>=0&&off<r.days_in_year){let n=off;for(let i=0;i<12;i++){if(n<r.month_lengths[i])return{year:r.year,month:i+1,day:n+1};n-=r.month_lengths[i];}}}throw Error("प्रमाणित मिति उपलब्ध छैन");}
-function render(){const names=state.locale==="ne"?NE:EN;const weekdays=state.locale==="ne"?WD:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];$("month-title").textContent=names[state.month-1]+" "+num(state.year);$("weekdays").replaceChildren(...weekdays.map((w,i)=>{const e=document.createElement("div");e.textContent=w;if(i===5)e.className="saturday";return e;}));const days=$("days");days.replaceChildren();const length=state.calendar.years.find(r=>r.year===state.year).month_lengths[state.month-1];const first=bsToAd({year:state.year,month:state.month,day:1}).getUTCDay();const pad=(first+6)%7;for(let i=0;i<pad;i++){const b=document.createElement("button");b.disabled=true;b.setAttribute("aria-hidden","true");days.append(b);}for(let day=1;day<=length;day++){const bs={year:state.year,month:state.month,day},ad=bsToAd(bs),key=bsKey(bs);const holidays=state.holidays.holidays.filter(h=>h.start_bs&&key>=bsKey(parse(h.start_bs))&&key<=bsKey(parse(h.end_bs)));const b=document.createElement("button");b.type="button";b.setAttribute("role","gridcell");b.setAttribute("aria-label",`${day} ${names[state.month-1]} ${state.year}, Gregorian ${ad.toISOString().slice(0,10)}${holidays.length?", holiday":""}`);b.innerHTML=`<span>${num(day)}</span><small>${ad.getUTCDate()}</small>`;if(ad.getUTCDay()===6)b.classList.add("saturday");if(holidays.length)b.classList.add("holiday");if(state.selected&&bsKey(state.selected)===key)b.classList.add("selected");b.addEventListener("click",()=>{state.selected=bs;render();});days.append(b);}const ad=bsToAd(state.selected||{year:state.year,month:state.month,day:1});$("selected-title").textContent=`${num((state.selected||{day:1}).day)} ${names[(state.selected||{month:1}).month-1]} ${num(state.year)}`;$("selected-ad").textContent="ईस्वी मिति: "+ad.toISOString().slice(0,10);const selected=state.selected||{year:state.year,month:state.month,day:1};const matches=state.holidays.holidays.filter(h=>h.start_bs&&bsKey(selected)>=bsKey(parse(h.start_bs))&&bsKey(selected)<=bsKey(parse(h.end_bs)));$("holiday-list").replaceChildren(...matches.map(h=>{const li=document.createElement("li");li.textContent=state.locale==="ne"?h.name_ne:h.name_en;return li;}));}
-function parse(s){const [year,month,day]=s.split("-").map(Number);return{year,month,day};}
-function shiftMonth(delta){let m=state.month+delta,y=state.year;if(m<1){m=12;y--;}if(m>12){m=1;y++;}if(!state.calendar.years.some(r=>r.year===y))return;state.month=m;state.year=y;state.selected={year:y,month:m,day:1};render();}
-function readEvents(){try{return JSON.parse(localStorage.getItem("krb-patro-events")||"[]");}catch{return[];}}
-function nepalNow(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kathmandu",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());const v=Object.fromEntries(parts.map(p=>[p.type,p.value]));return{ad:`${v.year}-${v.month}-${v.day}`,time:`${v.hour}:${v.minute}`,bs:adToBs(new Date(`${v.year}-${v.month}-${v.day}T00:00:00Z`))};}
-function checkReminders(){if(!("Notification"in window)||Notification.permission!=="granted")return;let now;try{now=nepalNow();}catch{return;}const sent=JSON.parse(localStorage.getItem("krb-patro-notified")||"[]");for(const event of readEvents()){let date=event.date;if(event.recurrence==="yearly_bs"){date=`${now.bs.year}-${String(parse(event.date).month).padStart(2,"0")}-${String(parse(event.date).day).padStart(2,"0")}`;}const d=parse(date);let ad;try{ad=bsToAd(d);}catch{continue;}const target=new Date(`${ad.toISOString().slice(0,10)}T${event.time}:00+05:45`);const reminderAt=target.getTime()-Number(event.reminder||0)*60000;const key=event.id+"-"+date;if(Date.now()>=reminderAt&&Date.now()<reminderAt+60000&&!sent.includes(key)){new Notification("KRB NEPALI-PATRO",{body:event.title+" · "+date});sent.push(key);}}localStorage.setItem("krb-patro-notified",JSON.stringify(sent.slice(-300)));}
-function saveEvents(items){localStorage.setItem("krb-patro-events",JSON.stringify(items));}
-function renderEvents(){const list=$("events-list");list.replaceChildren(...readEvents().map(e=>{const li=document.createElement("li");li.textContent=`${e.date} · ${e.time} · ${e.title}`;return li;}));}
-async function init(){const [c,h]=await Promise.all([fetch("data/bs_calendar.json").then(r=>r.json()),fetch("data/holidays/2083.json").then(r=>r.json())]);state.calendar=c;state.holidays=h;try{state.selected=nepalNow().bs;state.year=state.selected.year;state.month=state.selected.month;}catch{state.selected={year:2083,month:1,day:1};}$("today-label").textContent="नेपाल समय अनुसार आज: "+state.selected.year+"-"+String(state.selected.month).padStart(2,"0")+"-"+String(state.selected.day).padStart(2,"0");render();renderEvents();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});checkReminders();setInterval(checkReminders,30000);}
-$("prev").addEventListener("click",()=>shiftMonth(-1));$("next").addEventListener("click",()=>shiftMonth(1));$("today").addEventListener("click",()=>{try{const now=nepalNow();state.selected=now.bs;state.year=state.selected.year;state.month=state.selected.month;render();}catch{}});$("language").addEventListener("click",()=>{state.locale=state.locale==="ne"?"en":"ne";render();});$("converter").addEventListener("submit",e=>{e.preventDefault();try{$("conversion-result").textContent=bsToAd(parse($("bs-input").value)).toISOString().slice(0,10);}catch(err){$("conversion-result").textContent=err.message;}});$("event-form").addEventListener("submit",e=>{e.preventDefault();const item={id:Date.now(),title:$("event-title").value.trim(),date:$("event-date").value,time:$("event-time").value,recurrence:$("event-recurrence").value,reminder:Number($("event-reminder").value)};try{bsToAd(parse(item.date));}catch(err){$("events-list").textContent=err.message;return;}const items=readEvents();items.push(item);saveEvents(items);renderEvents();e.target.reset();});$("notifications").addEventListener("click",async()=>{if(!("Notification"in window)){$("conversion-result").textContent="यस ब्राउजरमा सूचना उपलब्ध छैन।";return;}const permission=await Notification.requestPermission();$("notifications").textContent=permission==="granted"?"सूचना सक्रिय भयो":"सूचना अनुमति दिइएन";});
-$("install").addEventListener("click",async()=>{if(state.installPrompt){state.installPrompt.prompt();await state.installPrompt.userChoice;state.installPrompt=null;$("install").hidden=true;}});window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();state.installPrompt=e;$("install").hidden=false;});init().catch(err=>{$("month-title").textContent=err.message;});
+
+const state = { calendar: null, year: 2083, month: 1, selected: null, locale: "ne", installPrompt: null };
+const $ = (id) => document.getElementById(id);
+const NE = ["वैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज", "कार्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत"];
+const EN = ["Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"];
+const WD = ["सोम", "मङ्गल", "बुध", "बिही", "शुक्र", "शनि", "आइत"];
+const num = (n) => state.locale === "ne" ? String(n).replace(/[0-9]/g, d => "०१२३४५६७८९"[Number(d)]) : String(n);
+
+function parse(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) throw new Error("मिति YYYY-MM-DD ढाँचामा लेख्नुहोस्।");
+  return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
+}
+
+function bsToAd(value) {
+  const row = state.calendar.years.find(item => item.year === value.year);
+  if (!row || value.month < 1 || value.month > 12 || value.day < 1 || value.day > row.month_lengths[value.month - 1]) {
+    throw new Error("यो वि.सं. मितिको रूपान्तरण उपलब्ध छैन।");
+  }
+  const offset = row.month_lengths.slice(0, value.month - 1).reduce((sum, days) => sum + days, 0) + value.day - 1;
+  const result = new Date(row.ad_start + "T00:00:00Z");
+  result.setUTCDate(result.getUTCDate() + offset);
+  return result;
+}
+
+function adToBs(ad) {
+  for (const row of state.calendar.years) {
+    const start = new Date(row.ad_start + "T00:00:00Z");
+    const offset = Math.round((ad - start) / 86400000);
+    if (offset >= 0 && offset < row.days_in_year) {
+      let remaining = offset;
+      for (let month = 0; month < 12; month++) {
+        if (remaining < row.month_lengths[month]) return { year: row.year, month: month + 1, day: remaining + 1 };
+        remaining -= row.month_lengths[month];
+      }
+    }
+  }
+  throw new Error("यो ईस्वी मितिको वि.सं. रूपान्तरण उपलब्ध छैन।");
+}
+
+function render() {
+  const names = state.locale === "ne" ? NE : EN;
+  const weekdays = state.locale === "ne" ? WD : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  $("month-title").textContent = names[state.month - 1] + " " + num(state.year);
+  $("weekdays").replaceChildren(...weekdays.map((label, index) => {
+    const item = document.createElement("div");
+    item.textContent = label;
+    if (index === 5) item.className = "saturday";
+    return item;
+  }));
+
+  const row = state.calendar.years.find(item => item.year === state.year);
+  const length = row.month_lengths[state.month - 1];
+  const firstWeekday = bsToAd({ year: state.year, month: state.month, day: 1 }).getUTCDay();
+  const padding = (firstWeekday + 6) % 7;
+  const days = $("days");
+  days.replaceChildren();
+  for (let index = 0; index < padding; index++) {
+    const blank = document.createElement("button");
+    blank.disabled = true;
+    blank.setAttribute("aria-hidden", "true");
+    days.append(blank);
+  }
+  for (let day = 1; day <= length; day++) {
+    const bs = { year: state.year, month: state.month, day };
+    const ad = bsToAd(bs);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("role", "gridcell");
+    button.setAttribute("aria-label", `${day} ${names[state.month - 1]} ${state.year}, Gregorian ${ad.toISOString().slice(0, 10)}`);
+    button.innerHTML = `<span>${num(day)}</span><small>${ad.getUTCDate()}</small>`;
+    if (ad.getUTCDay() === 6) button.classList.add("saturday");
+    if (state.selected && state.selected.day === day && state.selected.month === state.month) button.classList.add("selected");
+    button.addEventListener("click", () => { state.selected = bs; render(); });
+    days.append(button);
+  }
+
+  const selected = state.selected || { year: state.year, month: state.month, day: 1 };
+  const ad = bsToAd(selected);
+  $("selected-title").textContent = `${num(selected.day)} ${names[selected.month - 1]} ${num(selected.year)}`;
+  $("selected-ad").textContent = "ईस्वी मिति: " + ad.toISOString().slice(0, 10);
+}
+
+function shiftMonth(delta) {
+  let month = state.month + delta;
+  let year = state.year;
+  if (month < 1) { month = 12; year--; }
+  if (month > 12) { month = 1; year++; }
+  if (!state.calendar.years.some(row => row.year === year)) return;
+  state.month = month;
+  state.year = year;
+  state.selected = { year, month, day: 1 };
+  render();
+}
+
+function readEvents() {
+  try { return JSON.parse(localStorage.getItem("krb-patro-events") || "[]"); }
+  catch { return []; }
+}
+function saveEvents(items) { localStorage.setItem("krb-patro-events", JSON.stringify(items)); }
+function renderEvents() {
+  $("events-list").replaceChildren(...readEvents().map(event => {
+    const item = document.createElement("li");
+    item.textContent = `${event.date} · ${event.time} · ${event.title}`;
+    return item;
+  }));
+}
+
+function nepalNow() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kathmandu", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const ad = new Date(`${values.year}-${values.month}-${values.day}T00:00:00Z`);
+  return { ad: `${values.year}-${values.month}-${values.day}`, bs: adToBs(ad) };
+}
+
+function checkReminders() {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  let now;
+  try { now = nepalNow(); } catch { return; }
+  const sent = JSON.parse(localStorage.getItem("krb-patro-notified") || "[]");
+  for (const event of readEvents()) {
+    let date = event.date;
+    if (event.recurrence === "yearly_bs") {
+      const original = parse(event.date);
+      date = `${now.bs.year}-${String(original.month).padStart(2, "0")}-${String(original.day).padStart(2, "0")}`;
+    }
+    let ad;
+    try { ad = bsToAd(parse(date)); } catch { continue; }
+    const target = new Date(`${ad.toISOString().slice(0, 10)}T${event.time}:00+05:45`);
+    const reminderAt = target.getTime() - Number(event.reminder || 0) * 60000;
+    const key = event.id + "-" + date;
+    if (Date.now() >= reminderAt && Date.now() < reminderAt + 60000 && !sent.includes(key)) {
+      new Notification("KRB NEPALI-PATRO", { body: event.title + " · " + date });
+      sent.push(key);
+    }
+  }
+  localStorage.setItem("krb-patro-notified", JSON.stringify(sent.slice(-300)));
+}
+
+async function init() {
+  state.calendar = await fetch("data/bs_calendar.json").then(response => {
+    if (!response.ok) throw new Error("पात्रो डेटा लोड हुन सकेन।");
+    return response.json();
+  });
+  try {
+    state.selected = nepalNow().bs;
+    state.year = state.selected.year;
+    state.month = state.selected.month;
+  } catch {
+    state.selected = { year: 2083, month: 1, day: 1 };
+  }
+  $("today-label").textContent = "नेपाल समय अनुसार आज: " + state.selected.year + "-" +
+    String(state.selected.month).padStart(2, "0") + "-" + String(state.selected.day).padStart(2, "0");
+  render();
+  renderEvents();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  checkReminders();
+  setInterval(checkReminders, 30000);
+}
+
+$("prev").addEventListener("click", () => shiftMonth(-1));
+$("next").addEventListener("click", () => shiftMonth(1));
+$("today").addEventListener("click", () => {
+  try { state.selected = nepalNow().bs; state.year = state.selected.year; state.month = state.selected.month; render(); }
+  catch (error) { $("conversion-result").textContent = error.message; }
+});
+$("language").addEventListener("click", () => { state.locale = state.locale === "ne" ? "en" : "ne"; render(); });
+$("converter").addEventListener("submit", event => {
+  event.preventDefault();
+  try { $("conversion-result").textContent = bsToAd(parse($("bs-input").value)).toISOString().slice(0, 10); }
+  catch (error) { $("conversion-result").textContent = error.message; }
+});
+$("event-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const item = {
+    id: Date.now(), title: $("event-title").value.trim(), date: $("event-date").value,
+    time: $("event-time").value, recurrence: $("event-recurrence").value,
+    reminder: Number($("event-reminder").value)
+  };
+  try { bsToAd(parse(item.date)); }
+  catch (error) { $("events-list").textContent = error.message; return; }
+  const items = readEvents();
+  items.push(item);
+  saveEvents(items);
+  renderEvents();
+  event.target.reset();
+});
+$("notifications").addEventListener("click", async () => {
+  if (!("Notification" in window)) { $("conversion-result").textContent = "यस ब्राउजरमा सूचना उपलब्ध छैन।"; return; }
+  const permission = await Notification.requestPermission();
+  $("notifications").textContent = permission === "granted" ? "सूचना सक्रिय भयो" : "सूचना अनुमति दिइएन";
+});
+$("install").addEventListener("click", async () => {
+  if (!state.installPrompt) return;
+  state.installPrompt.prompt();
+  await state.installPrompt.userChoice;
+  state.installPrompt = null;
+  $("install").hidden = true;
+});
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  state.installPrompt = event;
+  $("install").hidden = false;
+});
+init().catch(error => { $("month-title").textContent = error.message; });
