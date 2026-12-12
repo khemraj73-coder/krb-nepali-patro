@@ -8,6 +8,8 @@ from tkinter import TclError
 from krb_nepali_patro.core.calendar import CalendarData, CalendarRangeError, NepaliDate, today_bs
 from krb_nepali_patro.core.paths import user_data_dir
 from krb_nepali_patro.core.settings import SettingsStore
+from krb_nepali_patro.core.events import EventStore
+from datetime import datetime
 
 
 def launch_widget() -> None:
@@ -18,6 +20,7 @@ def launch_widget() -> None:
     data = CalendarData.bundled()
     settings = SettingsStore(user_data_dir() / "settings.json")
     preferences = settings.load()
+    events = EventStore(user_data_dir() / "events.sqlite3", data)
     try:
         current = today_bs(data)
     except CalendarRangeError:
@@ -31,6 +34,7 @@ def launch_widget() -> None:
             self.attributes("-topmost", preferences["widget"]["always_on_top"])
             self.resizable(False, False)
             self.value = current
+            self.notified = set()
             self.label = ctk.CTkLabel(self, text="", font=ctk.CTkFont(size=24, weight="bold"))
             self.label.pack(pady=(22, 4))
             self.sub = ctk.CTkLabel(self, text="")
@@ -43,6 +47,7 @@ def launch_widget() -> None:
             self.protocol("WM_DELETE_WINDOW", self.close)
             self.bind("<Configure>", self.persist_position)
             self.render()
+            self.after(1000, self.check_reminders)
 
         def render(self):
             from krb_nepali_patro.core.calendar import MONTHS_NE, to_nepali_digits
@@ -69,6 +74,22 @@ def launch_widget() -> None:
                     settings.save(preferences)
                 except (TclError, OSError):
                     pass
+
+        def check_reminders(self):
+            try:
+                from plyer import notification
+                for event, event_at in events.due(datetime.now()):
+                    key = (event.id, event_at.isoformat())
+                    if key not in self.notified:
+                        notification.notify(
+                            title="KRB NEPALI-PATRO",
+                            message=event.title,
+                            timeout=10,
+                        )
+                        self.notified.add(key)
+            except (ImportError, OSError, ValueError):
+                pass
+            self.after(30000, self.check_reminders)
 
         def close(self):
             self.destroy()
