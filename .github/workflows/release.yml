@@ -5,12 +5,12 @@ permissions:
   contents: read
 jobs:
   build:
-    name: Build on ${{ matrix.os }}
+    name: Build on \${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: \${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,17 +29,17 @@ jobs:
         run: python scripts/prepare_release_notices.py
       - name: Include portable launcher
         if: runner.os == 'Windows'
-        run: Copy-Item portable.bat dist\\portable.bat
+        run: Copy-Item portable.bat dist\portable.bat
       - name: Build Windows installer
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           choco install innosetup --no-progress -y
-          & "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" installer\\KRB_Nepali_Patro.iss
+          & "\${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\KRB_Nepali_Patro.iss
       - name: Upload executable and installer
         uses: actions/upload-artifact@v4
         with:
-          name: KRB-Nepali-Patro-${{ matrix.os }}
+          name: KRB-Nepali-Patro-\${{ matrix.os }}
           path: |
             dist/*
           if-no-files-found: error
