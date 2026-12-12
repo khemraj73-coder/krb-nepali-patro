@@ -5,7 +5,13 @@
 
 ## Historical CC0 notice — unresolved effect
 
-A previous revision of the root `DATA_LICENSE` file, publicly committed in Git history, stated that project-authored factual calendar data was dedicated under CC0 1.0 Universal. CC0 is intended to be irrevocable. The current replacement notice does not and cannot promise to revoke a valid prior dedication. The earlier statement may still apply to rights the maintainer controlled when it was made. It may not grant rights held by the Government of Nepal or other third parties. The exact scope, authority and legal effect must be assessed by qualified counsel; do not state that the earlier CC0 declaration has been legally withdrawn.
+The original notice was first committed publicly on 2026-12-12 at 19:23:46 UTC in commit [`fa1355223360c514a1e366a0a4799b44b7b7d688`](https://github.com/khemraj73-coder/krb-nepali-patro/commit/fa1355223360c514a1e366a0a4799b44b7b7d688). Its complete text was:
+
+> Project-authored factual calendar data is dedicated to the public domain under CC0 1.0 Universal to the extent legally possible. Third-party source documents remain under their own terms and are not copied into this repository. Human review is required; see docs/DECISIONS.md.
+
+The notice was replaced in commit [`4445fa2df9c13ba5a3f14390cf4582405469e97a`](https://github.com/khemraj73-coder/krb-nepali-patro/commit/4445fa2df9c13ba5a3f14390cf4582405469e97a) at 20:26:58 UTC. This replacement is not represented as revoking any valid earlier dedication. The current historical-rights clarification is in commit [`fe2d0b52e33d10e34e8471b140db4f55ce8ff5ff`](https://github.com/khemraj73-coder/krb-nepali-patro/commit/fe2d0b52e33d10e34e8471b140db4f55ce8ff5ff).
+
+CC0 is intended to be irrevocable. The earlier statement may still apply to rights the maintainer controlled when it was made. It may not grant rights held by the Government of Nepal or other third parties. The exact scope, authority and legal effect must be assessed by qualified counsel; do not state that the earlier CC0 declaration has been legally withdrawn.
 
 ## Scope
 
