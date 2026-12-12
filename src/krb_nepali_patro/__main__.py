@@ -91,7 +91,10 @@ def main():
             launch_tray()
             return 0
         if args.command == "startup":
+            import sys
             from pathlib import Path
+            if sys.platform != "win32":
+                raise OSError("Startup shortcut management is available only on Windows.")
             startup_path = Path.home() / "AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup/KRB Nepali Patro.lnk"
             if args.action == "enable":
                 if not args.target:
