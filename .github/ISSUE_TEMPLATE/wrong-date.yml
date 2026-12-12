@@ -1,0 +1,15 @@
+name: Wrong date
+description: Report a suspected BS/AD conversion issue
+body:
+  - type: input
+    id: bs
+    attributes: {label: BS date}
+    validations: {required: true}
+  - type: input
+    id: expected_ad
+    attributes: {label: Expected AD date}
+    validations: {required: true}
+  - type: textarea
+    id: sources
+    attributes: {label: Official source and independent checks}
+    validations: {required: true}
