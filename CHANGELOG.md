@@ -1,8 +1,11 @@
 # Changelog
 
 ## Unreleased
-- Added strict calendar record validation, duplicate/overlap/continuity checks, immutable month-length arrays, and date-only conversion input validation.
-- Expanded regression tests for malformed month arrays and invalid calendar coverage.
-- Strengthened bundled data provenance and date-range validation.
-- Updated official source research: the NPNS 2083 Panchanga page and publication notice are accessible, but the actual month-length table remains unreadable in the available interface.
-- Calendar data intentionally remains empty pending inspectable primary-source verification; Phase 1 is not complete.
+- Added verified BS 2083 calendar data from official Government of Nepal Gazette and Embassy of Nepal date evidence.
+- Added full 365-day BS↔AD round-trip and official reference-date regression tests.
+- Added official 2083 holiday dataset with national, regional, community and restricted scopes, including pending-date records.
+- Added holiday lookup by date/month and explicit pending-announcement queries.
+- Added festival registry that keeps tentative dates hidden unless explicitly requested.
+- Added bilingual BS date parsing/formatting, add/subtract days and months, date difference and BS age helpers.
+- Expanded CLI with holiday, add-days and age commands.
+- Strengthened data validation for annual holidays, festival provenance, calendar coverage and holiday date ranges.
