@@ -3,7 +3,9 @@
 """Command-line interface."""
 import argparse
 from datetime import date
-from .core.calendar import CalendarData, CalendarRangeError, NepaliDate, MONTHS_EN, today_bs
+
+from .core.calendar import MONTHS_EN, CalendarData, CalendarRangeError, NepaliDate, today_bs
+
 
 def main():
     parser = argparse.ArgumentParser(prog="krb-patro", description="KRB NEPALI-PATRO")
@@ -35,6 +37,7 @@ def main():
     except CalendarRangeError as exc:
         print(f"Calendar data unavailable: {exc}")
         return 2
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
