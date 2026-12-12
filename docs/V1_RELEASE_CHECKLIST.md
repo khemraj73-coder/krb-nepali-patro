@@ -17,12 +17,15 @@
 - [ ] PDF/PNG exports reviewed on target systems.
 
 ## Legal and governance gates
-- [ ] Product name and trademark review completed.
-- [ ] CC0 data dedication and source/database rights reviewed.
-- [ ] Optional Pystray LGPL and PyInstaller bootloader exception reviewed.
-- [ ] Inno Setup and other optional dependency licenses checked against exact release versions.
+- [ ] Qualified review of Government of Nepal source/data rights for intended distribution jurisdictions; written findings archived.
+- [ ] Data licence decision documented. Do not apply CC0 unless the project has authority over every included right and component.
+- [ ] Exact direct and transitive dependency licences, Pystray LGPL obligations, PyInstaller bootloader exception, Tcl/Tk/platform libraries and installer terms reviewed.
+- [ ] Required third-party notices, licence texts, source/relinking/installation information and offers included where applicable.
+- [ ] Product name/trademark clearance completed for intended markets and distribution channels.
+- [ ] Privacy claims checked against the final shipped binaries and network behavior.
+- [ ] Source citations, date accuracy limitations and non-endorsement wording reviewed.
 - [ ] Code signing and distribution terms decided.
 - [ ] Repository issue labels and original screenshots committed.
 - [ ] Maintainer explicitly approves the v1.0 tag and publication.
 
-A checkbox must be supported by recorded evidence. A successful CI run does not satisfy manual or legal gates.
+A checkbox must be supported by recorded evidence. A successful CI run does not satisfy manual or legal gates. No release may be described as legally approved without a qualified written review.
