@@ -14,7 +14,7 @@ maintainers = [{name = "Khemraj Bhattarai", email = "Khemraj73@gmail.com"}]
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.8", "pip-licenses>=5"]
+dev = ["pytest>=8", "ruff>=0.8", "pip-licenses>=5.5.1"]
 desktop = ["customtkinter>=6.0.0", "plyer>=2.1"]
 tray = ["pystray>=0.19", "Pillow>=10"]
 export = ["reportlab>=4.2", "Pillow>=10"]
