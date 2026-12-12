@@ -6,7 +6,7 @@ import csv
 import html
 import io
 import uuid
-from datetime import datetime, time, timezone
+from datetime import UTC, datetime, time
 from .calendar import CalendarData
 from .events import CalendarEvent
 from .holidays import HolidayCalendar
@@ -32,7 +32,7 @@ def _fold(line: str) -> str:
 
 def export_ics(events: list[CalendarEvent], *, data: CalendarData | None = None) -> str:
     calendar = data or CalendarData.bundled()
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     lines = [
         "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KRB NEPALI-PATRO//EN",
         "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
