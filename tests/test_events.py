@@ -19,12 +19,14 @@ def test_event_crud_and_reopen_is_durable(tmp_path):
     assert reopened.all() == []
 
 
-def test_invalid_date_and_reminder_are_rejected(tmp_path):
+def test_invalid_date_reminder_and_timezone_are_rejected(tmp_path):
     store = EventStore(tmp_path / "events.db")
     with pytest.raises(ValueError):
         store.add(CalendarEvent(None, "Bad", NepaliDate(2083, 1, 32)))
     with pytest.raises(ValueError):
         CalendarEvent(None, "Bad", NepaliDate(2083, 1, 1), reminder_minutes=99999)
+    with pytest.raises(ValueError, match="without offset"):
+        CalendarEvent(None, "Bad", NepaliDate(2083, 1, 1), "09:00+05:45")
 
 
 def test_yearly_bs_recurrence_and_due_reminder(tmp_path):
@@ -41,3 +43,11 @@ def test_naive_reminder_clock_is_rejected(tmp_path):
     store.add(CalendarEvent(None, "Annual", NepaliDate(2083, 1, 1)))
     with pytest.raises(ValueError):
         store.due(datetime(2026, 4, 14, 9, 0))
+
+
+def test_corrupt_database_is_preserved_and_reinitialized(tmp_path):
+    path = tmp_path / "events.sqlite3"
+    path.write_bytes(b"this is not a sqlite database")
+    store = EventStore(path)
+    assert store.all() == []
+    assert path.with_suffix(".sqlite3.corrupt").read_bytes() == b"this is not a sqlite database"
