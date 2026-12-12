@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, time, timedelta
 from pathlib import Path
@@ -83,11 +84,16 @@ class EventStore:
             if sidecar.exists():
                 sidecar.unlink()
 
+    @contextmanager
     def _connect(self):
         db = sqlite3.connect(self.path, timeout=15)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
-        return db
+        try:
+            with db:
+                yield db
+        finally:
+            db.close()
 
     def add(self, event: CalendarEvent) -> CalendarEvent:
         self.data.bs_to_ad(event.date_bs)
