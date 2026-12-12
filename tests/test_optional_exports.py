@@ -2,7 +2,12 @@
 # Copyright (c) 2026 Khemraj Bhattarai
 from pathlib import Path
 
+import pytest
+
+pytest.importorskip("reportlab")
+pytest.importorskip("PIL")
 from PIL import Image
+
 from krb_nepali_patro.core.export import export_month_pdf, export_month_png
 
 
