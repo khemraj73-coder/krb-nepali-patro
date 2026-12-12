@@ -2,16 +2,16 @@
 # Copyright (c) 2026 Khemraj Bhattarai
 """Data-driven Bikram Sambat / Gregorian conversion engine."""
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from importlib.resources import files
 import json
-from zoneinfo import ZoneInfo
 
 MONTHS_EN = ("Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra")
 MONTHS_NE = ("वैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज", "कार्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत")
 WEEKDAYS_EN = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 WEEKDAYS_NE = ("सोमबार", "मङ्गलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार", "आइतबार")
-NEPAL_TZ = ZoneInfo("Asia/Kathmandu")
+# Nepal has used UTC+05:45 year-round; fixed offset avoids OS tzdata dependencies.
+NEPAL_TZ = timezone(timedelta(hours=5, minutes=45), name="NPT")
 NE_DIGITS = str.maketrans("0123456789", "०१२३४५६७८९")
 EN_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
@@ -84,6 +84,7 @@ def gregorian_to_bs(value, data=None):
     return (data or CalendarData.bundled()).ad_to_bs(value)
 
 def today_bs(data=None):
+    """Return Nepal current date regardless of host timezone."""
     return gregorian_to_bs(datetime.now(NEPAL_TZ).date(), data)
 
 def weekday(value, language="ne"):
