@@ -1,6 +1,6 @@
 # Third-party software notices
 
-**Inventory source:** Linux CI packaging environment, 2026-12-12. Exact versions, licence metadata and full discovered licence texts below were observed in generated `third-party-licenses.json` using pip-licenses 5.5.1. The attached JSON is the authoritative machine-generated record for that build. It is a build-environment inventory, not a guarantee that every listed package is linked into every platform binary or a complete inventory of operating-system components.
+**Inventory source:** Linux CI packaging environment, 2026-12-12. Exact versions, licence metadata and full discovered licence texts below were observed in generated `third-party-licenses.json` using pip-licenses 5.5.1. The attached JSON is the authoritative machine-generated record for that build. The project package itself is excluded because its original code is covered separately by the repository LICENSE. It is a build-environment inventory, not a guarantee that every listed package is linked into every platform binary or a complete inventory of operating-system components.
 
 The core Python runtime currently declares no dependencies. Optional feature dependencies and build tools are declared in `pyproject.toml`. Licence metadata can differ from the licence of a particular bundled asset or component; review the complete licence files and notices in the release inventory before distribution.
 
