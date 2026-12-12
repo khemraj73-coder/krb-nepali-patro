@@ -49,7 +49,7 @@
       ],
       "days_in_year": 365,
       "ad_start": "2026-04-14",
-      "source": "NepDate open-source calendar data: https://github.com/sanamhub/NepDate/tree/01fab18d3ee7cfb62149816420a970d63327fc3b/data/calendar/bs-calendar.json. The 2083 month-length row is from the MIT-licensed data table; its upstream source metadata identifies https://github.com/RajuPrasai/NepDate at commit cb05cb65c7d3cb570c76992a8e83ed1e73213346 (MIT). See data/NOTICE and docs/DATA_SOURCES.md.",
+      "source": "NepDate open-source calendar data: https://github.com/sanamhub/NepDate/tree/01fab18d3ee7cfb62149816420a970d63327fc3b/data/calendar/bs-calendar.json. The 2083 month-length row is from the MIT-licensed data table; its upstream source metadata identifies https://github.com/RajuPrasai/NepDate at commit cb05cb65c7d3cb570c76992a8e83ed1e73213346 (MIT). See data/NOTICE and docs/DATA_SOURCES.md. The upstream data NOTICE separately identifies extraction from RajuPrasai/NepDate commit c6fff4f2f60ac01e31c086568320649627422ba1; the 2083 month-length sequence was cross-checked against src/NepDate/Core/Dictionaries/CalendarOffsets.cs at that commit and matches exactly. Both source revisions carry MIT notices.",
       "verified": true,
       "notes": "This row is sourced from the upstream MIT-licensed NepDate calendar table, not transcribed from a government PDF or another commercial patro. The Gregorian start date is derived from the upstream epoch (BS 1901-01-01 = AD 1844-04-11) plus the sum of the upstream month lengths for BS 1901 through 2082. This project has not independently certified this row as a current government publication; it is an upstream open-source calendar result. No public-holiday, tithi or festival dataset is bundled."
     }
