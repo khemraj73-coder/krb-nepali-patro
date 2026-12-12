@@ -2,7 +2,7 @@
 
 Created and maintained by **Khemraj Bhattarai**.
 
-A local-first Nepali Bikram Sambat calendar with a pure Python library, desktop widget and future offline PWA.
+A local-first Nepali Bikram Sambat calendar with a pure Python library, desktop app and future offline PWA.
 
 ## Calendar data
 
@@ -23,7 +23,18 @@ python -m krb_nepali_patro month 2083 1
 python -m krb_nepali_patro holidays 2083 1
 ```
 
-Library example:
+## Desktop calendar
+
+Install the optional desktop interface:
+
+```bash
+python -m pip install -e ".[desktop]"
+python -m krb_nepali_patro desktop
+```
+
+Or run the installed `krb-patro-desktop` command. The desktop opens in Nepali with English switching, light/dark themes, a BS month grid with Gregorian date labels, holiday details and keyboard navigation. CustomTkinter is optional; the core library remains dependency-free.
+
+## Library example
 
 ```python
 from krb_nepali_patro import NepaliDate, add_days, format_bs_date, load_holidays
