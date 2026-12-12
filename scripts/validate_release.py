@@ -14,7 +14,13 @@ spec = (root / "KRB_Nepali_Patro.spec").read_text(encoding="utf-8")
 assert "collect_data_files" in spec and "KRB_Nepali_Patro" in spec
 installer = (root / "installer/KRB_Nepali_Patro.iss").read_text(encoding="utf-8")
 assert "[Setup]" in installer and "[UninstallDelete]" not in installer
-assert "legal\\*" in installer or "legal/*" in installer
+assert "LicenseFile=" in installer and "legal\\*" in installer
+release_workflow = (root / ".github/workflows/release.yml").read_text(encoding="utf-8")
+assert "workflow_dispatch:" in release_workflow
+assert "os: [windows-latest, macos-latest, ubuntu-latest]" in release_workflow
+assert "Prepare legal and provenance notices" in release_workflow
+assert "pip-licenses --format=json --with-license-file --with-notice-file" in release_workflow
+assert r"\\${{" not in release_workflow
 assert (root / "portable.bat").is_file()
 manifest = json.loads((root / "src/krb_nepali_patro/web/manifest.webmanifest").read_text(encoding="utf-8"))
 assert manifest["display"] == "standalone"
