@@ -2,7 +2,7 @@
 
 ## Phase checklist
 - [x] Phase 1 — Core library, verified BS 2083 data, validation and CLI foundation
-- [ ] Phase 2 — Holidays, festivals, formatting and date tools (implementation complete; final CI including CLI tests running)
+- [x] Phase 2 — Official holidays, festival status handling, formatting and date tools
 - [ ] Phase 3 — Desktop foundation, themes, i18n
 - [ ] Phase 4 — Widget, tray, events, reminders, tools
 - [ ] Phase 5 — Export, settings, accessibility
@@ -17,10 +17,12 @@
 
 **Phase 1 CI:** Run 49017172414 passed on Python 3.12.16 and 3.15.2. All 15 tests passed on both versions; Ruff, licence checks, data validation and editable installation passed.
 
-**Phase 2 implementation:** Added the official 2083 holiday dataset with 26 records, including national, regional, community and restricted scopes; multi-day ranges; and explicitly undated Eid/Siruwa records. Added holiday lookup by date/month and a separate pending-announcement query. Added a festival registry that hides tentative dates by default and currently contains no invented tithi dates. Added bilingual BS formatting/parsing, Nepali digit support, day/month arithmetic, date differences, BS age calculation, CLI holiday/add-days/age commands, and expanded annual data validation.
+**Phase 2 complete:** Added the official 2083 holiday dataset with 26 records, including national, regional, community and restricted scopes; multi-day ranges; and explicitly undated Eid/Siruwa records. Added holiday lookup by date/month and a separate pending-announcement query. Added a festival registry that hides tentative dates by default and currently contains no invented tithi dates. Added bilingual BS formatting/parsing, Nepali digit support, day/month arithmetic, date differences, BS age calculation, CLI holiday/add-days/age commands, bilingual quick-start docs, and expanded annual data validation.
 
-**Phase 2 CI baseline:** Run 49017902039 passed on Python 3.12.16 and 3.15.2. All 33 tests passed on both versions; Ruff, licence checks, holiday/festival/calendar data validation and editable installation passed. A final CLI regression-test commit is running as run 49017959014; update this status after its result.
+**Phase 2 CI:** GitHub Actions run 49017959014 completed successfully on Python 3.12.16 and 3.15.2. All 37 tests passed on both versions; Ruff, licence checks, holiday/festival/calendar data validation and editable installation passed. The validator confirmed 1 verified calendar year, 26 holiday records and 0 separate tithi-festival records.
 
-**Data limitations:** Only BS 2083 is currently verified and bundled. Other BS years intentionally raise a coverage error. Eid ul-Fitr and Bakr Eid dates are awaiting official announcement; Siruwa Pawani's date was not legible/specified in the inspected Gazette passage. A special-community Dura event is omitted until its printed name can be confidently transcribed. Tithi-based festival dates remain unlisted unless officially confirmed.
+**Data limitations:** Only BS 2083 is currently verified and bundled. Other BS years intentionally raise a coverage error. Eid ul-Fitr and Bakr Eid dates are awaiting official announcement; Siruwa Pawani's date was not specified in the inspected Gazette passage. A special-community Dura event is omitted until its printed name can be confidently transcribed. Tithi-based festival dates remain unlisted unless officially confirmed.
+
+**Next phase:** Phase 3 — desktop foundation, themes and full Nepali/English localization. Per maintainer protocol, work stops here until the next session starts that phase.
 
 **Open decisions:** Human review remains required for “KRB NEPALI-PATRO” name clearance, CC0 suitability/database rights, and PyPI package-name availability before any public release. Desktop, PWA and packaged installer functionality have not yet been implemented or tested.
