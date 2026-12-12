@@ -5,7 +5,8 @@ from pathlib import Path
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "dist" / "legal"
+DIST = ROOT / "dist"
+DEST = DIST / "legal"
 FILES = (
     "LICENSE",
     "DATA_LICENSE",
@@ -23,16 +24,20 @@ def main() -> None:
         source = ROOT / relative
         if not source.is_file():
             raise SystemExit(f"Required release notice is missing: {relative}")
-        target = DEST / Path(relative).name
-        shutil.copyfile(source, target)
+        shutil.copyfile(source, DEST / Path(relative).name)
+    inventory = DIST / "third-party-licenses.json"
+    if inventory.is_file():
+        shutil.copyfile(inventory, DEST / inventory.name)
     (DEST / "README.txt").write_text(
         "KRB NEPALI-PATRO release notices. Read LICENSE, DATA_LICENSE, "
         "THIRD_PARTY_NOTICES.md, DATA_RIGHTS.md, DATA_SOURCES.md, "
         "LEGAL_AND_COMPLIANCE.md and PRIVACY_MODEL.md. "
+        "third-party-licenses.json contains the build-environment package inventory "
+        "and the licence/notice texts found by pip-licenses. "
         "The data-rights notice does not grant a blanket data licence.\n",
         encoding="utf-8",
     )
-    print(f"Prepared {len(FILES)} legal and provenance notices in {DEST}")
+    print(f"Prepared release notices in {DEST}")
 
 
 if __name__ == "__main__":
