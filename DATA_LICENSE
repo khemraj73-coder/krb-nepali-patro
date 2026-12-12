@@ -1,1 +1,11 @@
-Project-authored factual calendar data is dedicated to the public domain under CC0 1.0 Universal to the extent legally possible. Third-party source documents remain under their own terms and are not copied into this repository. Human review is required; see docs/DECISIONS.md.
+# Calendar and holiday data rights status
+
+**No blanket licence is currently granted for the bundled calendar or holiday datasets.**
+
+The datasets contain facts and calculations derived from official Government of Nepal publications, along with transcriptions, labels, translations, notes and structured selection/arrangement. The project has not established that it controls all copyright, database, contractual or other rights needed to dedicate every component to CC0 or license the entire dataset.
+
+Do not treat the repository's MIT code licence as a licence for these data files. Do not redistribute the source government publications under this project's licence. Preserve the source references and attribution in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+
+The project will publish a separate data licence only after qualified review establishes the rights-holder, applicable rights, jurisdictional scope and exact components that can be licensed. Until then, rights in third-party and uncleared material remain with their respective rights-holders, and the project makes no blanket permission or warranty.
+
+See [docs/DATA_RIGHTS.md](docs/DATA_RIGHTS.md) and [docs/LEGAL_AND_COMPLIANCE.md](docs/LEGAL_AND_COMPLIANCE.md). This notice is a conservative project status statement, not legal advice.
