@@ -7,6 +7,13 @@ python -m pip install -e .
 python -m krb_nepali_patro --help
 ```
 
+## डेस्कटप एप
+
+```bash
+python -m pip install -e ".[desktop]"
+python -m krb_nepali_patro desktop
+```
+
 ## उपयोगी आदेशहरू
 
 - आजको नेपाली मिति: `python -m krb_nepali_patro today`
