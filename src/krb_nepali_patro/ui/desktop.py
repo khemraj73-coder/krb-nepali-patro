@@ -4,11 +4,17 @@
 from __future__ import annotations
 
 from krb_nepali_patro.core.calendar import (
-    MONTHS_EN, MONTHS_NE, WEEKDAYS_EN, WEEKDAYS_NE,
-    CalendarData, CalendarRangeError, NepaliDate, today_bs,
+    MONTHS_EN,
+    MONTHS_NE,
+    WEEKDAYS_EN,
+    WEEKDAYS_NE,
+    CalendarData,
+    CalendarRangeError,
+    NepaliDate,
+    to_nepali_digits,
+    today_bs,
 )
 from krb_nepali_patro.core.holidays import HolidayCalendar
-from krb_nepali_patro.core.calendar import to_nepali_digits
 from krb_nepali_patro.i18n import load_locale
 from krb_nepali_patro.themes import load_theme
 from krb_nepali_patro.ui.model import build_month_grid, move_day, move_month
