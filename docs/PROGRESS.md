@@ -13,7 +13,7 @@ The project was deliberately simplified to avoid ambiguous data rights and unnec
 - [x] Remove optional tray, Windows COM startup, PyInstaller and Inno Setup packaging integrations.
 - [x] Keep the core runtime dependency-free; desktop and exports remain optional.
 - [x] Update CLI, PWA, data validators, docs and tests to the reduced scope.
-- [ ] Verify the latest GitHub Actions run after these changes.
+- [x] Latest GitHub Actions run 49025923129 passed on Python 3.12 and 3.15.
 - [ ] Complete manual PWA/desktop checks on target devices.
 - [ ] Review the public Git history caveat: old CC0 notice and removed historical data remain accessible in prior commits; current file edits do not erase history.
 
@@ -38,6 +38,8 @@ Removed Pystray/python-xlib, pywin32 Windows startup integration, PyInstaller an
 A previous revision of DATA_LICENSE included a CC0 statement for project-authored factual calendar data. The statement remains visible in public Git history. The old data files are no longer present in the current tree. This work does not claim that public Git history has been erased or that a valid historical dedication has been revoked. See docs/DATA_RIGHTS.md.
 
 ## CI and release
+
+Latest verified run: [49025923129](https://github.com/khemraj73-coder/krb-nepali-patro/actions/runs/49025923129). Python 3.12 and 3.15 each passed 42 tests with 1 optional test skipped in the core-only matrix. Ruff, source/licence validators, data provenance, PWA parity, release checks and JavaScript syntax all passed. The extras-enabled packaging job passed the actual PDF/PNG export test and packaged the source licence notices. No frozen binaries or installers are built.
 
 CI validates:
 - Python tests and Ruff.
