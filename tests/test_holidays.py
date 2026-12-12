@@ -74,3 +74,8 @@ def test_holiday_json_has_complete_record_metadata():
     assert payload["source"]["url"].startswith("https://")
     assert payload["verified"] is True
     assert all(row["id"] and row["name_en"] and row["name_ne"] for row in payload["holidays"])
+
+def test_invalid_bs_date_query_is_rejected():
+    calendar = HolidayCalendar.bundled(2083)
+    with pytest.raises(ValueError):
+        calendar.for_date(NepaliDate(2083, 1, 32))
