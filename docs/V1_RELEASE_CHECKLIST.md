@@ -1,32 +1,27 @@
-# v1.0 release checklist
+# Source/PWA release checklist
 
-## Automated gates
+## Automated
 - [ ] CI green on Python 3.12 and 3.15.
-- [ ] Linux PyInstaller smoke build and dependency license inventory reviewed.
-- [ ] Windows and macOS PyInstaller artifacts built and inspected.
-- [ ] Windows Inno Setup installer generated and tested.
-- [ ] Data provenance validator and PWA JSON parity pass.
-- [ ] No unresolved critical defects.
+- [ ] Calendar data validator confirms the pinned upstream MIT row and exact NOTICE.
+- [ ] No holiday/festival dataset exists in the current source tree or PWA.
+- [ ] PWA data mirror and service-worker precache pass.
+- [ ] Ruff, JavaScript syntax and full test suite pass.
+- [ ] Optional export tests pass with their extras installed.
 
-## Manual product gates
-- [ ] Clean Windows install, upgrade, uninstall and portable-mode test.
-- [ ] macOS/Linux desktop startup, widget and tray smoke tests.
-- [ ] Nepali font rendering and high-DPI layout verified.
-- [ ] PWA install, offline cold-start and local reminder behavior verified on supported browsers.
-- [ ] Keyboard-only and screen-reader review completed.
-- [ ] PDF/PNG exports reviewed on target systems.
+## Manual product checks
+- [ ] PWA installs and cold-starts offline after first successful load.
+- [ ] Date conversion, month navigation and unsupported-year errors work.
+- [ ] Personal events persist locally and can be exported.
+- [ ] Desktop UI and notifications work on a supported machine.
+- [ ] Nepali font rendering, keyboard navigation and screen-reader behavior reviewed.
 
-## Legal and governance gates
-- [ ] Qualified review of Government of Nepal source/data rights for intended distribution jurisdictions; written findings archived.
-- [ ] Historical CC0 notice in Git history reviewed by qualified counsel for scope, authority and irrevocability.
-- [ ] Future data licence decision documented. Do not apply CC0 unless the project has authority over every included right and component.
-- [ ] Exact direct and transitive dependency licences, Pystray LGPL obligations, PyInstaller bootloader exception, Tcl/Tk/platform libraries and installer terms reviewed.
-- [ ] Required third-party notices, licence texts, source/relinking/installation information and offers included where applicable.
-- [ ] Product name/trademark clearance completed for intended markets and distribution channels.
-- [ ] Privacy claims checked against the final shipped binaries and network behavior.
-- [ ] Source citations, date accuracy limitations and non-endorsement wording reviewed.
-- [ ] Code signing and distribution terms decided.
-- [ ] Repository issue labels and original screenshots committed.
-- [ ] Maintainer explicitly approves the v1.0 tag and publication.
+## Licence and provenance checks
+- [ ] Root MIT licence is included.
+- [ ] Upstream NepDate MIT data notice is included unchanged.
+- [ ] Upstream source commit and data lineage remain documented.
+- [ ] Optional dependency inventory is archived for any distribution that installs extras.
+- [ ] No unlicensed holiday, tithi, festival, image, font or scraped website data is added.
+- [ ] README and UI do not imply official government status or endorsement.
+- [ ] Historical CC0 notice caveat is retained in DATA_LICENSE and docs/DATA_RIGHTS.md.
 
-A checkbox must be supported by recorded evidence. A successful CI run does not satisfy manual or legal gates. No release may be described as legally approved without a qualified written review.
+The project distributes source/PWA rather than frozen installers. A successful CI run is not a guarantee of legal compliance in every jurisdiction.
