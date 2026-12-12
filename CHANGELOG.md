@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased — Legal and distribution safeguards\n- Replaced the current blanket CC0 wording for calendar/holiday data with a conservative rights notice; the earlier CC0 statement remains in public Git history and its possible irrevocable effect is a legal-review blocker.\n- Clarified the MIT code licence boundary and documented Government of Nepal source rights, attribution, privacy and third-party review requirements.\n- Added automated packaging of legal/data provenance notices beside binaries and into the Windows installer.\n- Added CI checks for legal-notice completeness.\n\n## 0.2.0 — Release candidate
+## Unreleased — Legal and distribution safeguards
+- Replaced the current blanket CC0 wording for calendar/holiday data with a conservative rights notice; the earlier CC0 statement remains in public Git history and its possible irrevocable effect is a legal-review blocker.
+- Clarified the MIT code licence boundary and documented Government of Nepal source rights, attribution, privacy and third-party review requirements.
+- Added automated packaging of legal/data provenance notices beside binaries and into the Windows installer.
+- Added CI checks for legal-notice completeness.
+
+## 0.2.0 — Release candidate
 - Added local SQLite event storage, BS yearly recurrence metadata, Nepal-time reminders and corruption recovery.
 - Added compact widget, optional system tray, Windows startup helper and local notifications.
 - Added local atomic preferences, first-run welcome and settings dialog.
