@@ -19,8 +19,10 @@ manifest = json.loads((web / "manifest.webmanifest").read_text(encoding="utf-8")
 for key in ("name", "short_name", "start_url", "display", "icons"):
     if key not in manifest:
         raise SystemExit(f"PWA manifest missing {key}")
-if not any(icon.get("src") == "icon.svg" for icon in manifest["icons"]):
-    raise SystemExit("PWA manifest must reference the bundled icon.")
+if not any(icon.get("src") == "icon.svg" and "192x192" in icon.get("sizes", "") for icon in manifest["icons"]):
+    raise SystemExit("PWA manifest must declare a 192px icon.")
+if not any(icon.get("src") == "icon.svg" and "512x512" in icon.get("sizes", "") for icon in manifest["icons"]):
+    raise SystemExit("PWA manifest must declare a 512px icon.")
 script = (web / "sw.js").read_text(encoding="utf-8")
 for resource in ("index.html", "app.js", "styles.css", "data/bs_calendar.json", "data/holidays/2083.json"):
     if resource not in script:
