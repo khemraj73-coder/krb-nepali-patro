@@ -84,7 +84,9 @@
       "end_bs": "2083-05-13",
       "scope": "community",
       "status": "confirmed",
-      "audience": ["Newar communities"],
+      "audience": [
+        "Newar communities"
+      ],
       "regions": [],
       "notes": "The Gazette specifies this holiday for Newar communities across Nepal."
     },
@@ -96,7 +98,9 @@
       "end_bs": "2083-05-19",
       "scope": "community",
       "status": "confirmed",
-      "audience": ["Gaura Parva observers"],
+      "audience": [
+        "Gaura Parva observers"
+      ],
       "regions": [],
       "notes": "Listed in the Gazette's special religious/cultural/region-specific holidays."
     },
@@ -108,7 +112,9 @@
       "end_bs": "2083-05-29",
       "scope": "restricted",
       "status": "confirmed",
-      "audience": ["Female employees"],
+      "audience": [
+        "Female employees"
+      ],
       "regions": [],
       "notes": "Gazette specifies this holiday for female employees only."
     },
@@ -120,7 +126,9 @@
       "end_bs": "2083-06-18",
       "scope": "restricted",
       "status": "confirmed",
-      "audience": ["Female employees observing Jitiya"],
+      "audience": [
+        "Female employees observing Jitiya"
+      ],
       "regions": [],
       "notes": "Gazette specifies this holiday for female employees observing Jitiya."
     },
@@ -190,9 +198,11 @@
       "name_ne": "क्रिसमस डे",
       "start_bs": "2083-09-10",
       "end_bs": "2083-09-10",
-      "scope": "national",
+      "scope": "community",
       "status": "confirmed",
-      "audience": [],
+      "audience": [
+        "Christian community"
+      ],
       "regions": [],
       "notes": "The MoHA Gazette lists this date; individual employer eligibility may vary."
     },
@@ -240,7 +250,9 @@
       "end_bs": "2083-10-25",
       "scope": "restricted",
       "status": "confirmed",
-      "audience": ["Educational institutions"],
+      "audience": [
+        "Educational institutions"
+      ],
       "regions": [],
       "notes": "Gazette specifies this holiday for educational institutions only."
     },
@@ -277,7 +289,10 @@
       "scope": "regional",
       "status": "confirmed",
       "audience": [],
-      "regions": ["Himalayan districts", "Hill districts"],
+      "regions": [
+        "Himalayan districts",
+        "Hill districts"
+      ],
       "notes": ""
     },
     {
@@ -289,7 +304,9 @@
       "scope": "regional",
       "status": "confirmed",
       "audience": [],
-      "regions": ["Terai districts"],
+      "regions": [
+        "Terai districts"
+      ],
       "notes": ""
     },
     {
@@ -298,9 +315,11 @@
       "name_ne": "ईद उल फित्र",
       "start_bs": null,
       "end_bs": null,
-      "scope": "national",
+      "scope": "community",
       "status": "awaiting_announcement",
-      "audience": ["Muslim community"],
+      "audience": [
+        "Muslim community"
+      ],
       "regions": [],
       "notes": "The Gazette states the date will be announced separately. Do not infer from lunar calculations."
     },
@@ -310,9 +329,11 @@
       "name_ne": "बकर ईद (ईद उल अजहा)",
       "start_bs": null,
       "end_bs": null,
-      "scope": "national",
+      "scope": "community",
       "status": "awaiting_announcement",
-      "audience": ["Muslim community"],
+      "audience": [
+        "Muslim community"
+      ],
       "regions": [],
       "notes": "The Gazette states the date will be announced separately. Do not infer from lunar calculations."
     },
@@ -325,7 +346,13 @@
       "scope": "regional",
       "status": "awaiting_date",
       "audience": [],
-      "regions": ["Jhapa", "Morang", "Sunsari", "Siraha", "Saptari"],
+      "regions": [
+        "Jhapa",
+        "Morang",
+        "Sunsari",
+        "Siraha",
+        "Saptari"
+      ],
       "notes": "The Gazette names the districts but the inspected passage does not specify a date; do not infer one."
     }
   ]
