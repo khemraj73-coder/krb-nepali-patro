@@ -15,9 +15,11 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8", "pip-licenses>=5"]
+desktop = ["customtkinter>=6.0.0"]
 
 [project.scripts]
 krb-patro = "krb_nepali_patro.__main__:main"
+krb-patro-desktop = "krb_nepali_patro.ui:launch"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
