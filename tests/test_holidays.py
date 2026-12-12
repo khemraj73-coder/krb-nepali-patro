@@ -30,7 +30,7 @@ def test_national_and_scoped_holidays():
 
 def test_holiday_ranges_and_month_filter():
     calendar = HolidayCalendar.bundled(2083)
-    date = NepaliDate(2083, 7, 2)
+    date = NepaliDate(2083, 7, 23)
     assert [item.id for item in calendar.for_date(date)] == ["tihar-holiday"]
     assert "dashain-holiday" in [item.id for item in calendar.for_month(2083, 6)]
 
@@ -38,7 +38,7 @@ def test_holiday_ranges_and_month_filter():
 def test_undated_holidays_are_not_presented_as_fixed_dates():
     calendar = HolidayCalendar.bundled(2083)
     assert calendar.for_date(NepaliDate(2083, 12, 1)) == []
-    pending = calendar.for_date(NepaliDate(2083, 12, 1), include_unannounced=True)
+    pending = calendar.pending()
     assert {item.id for item in pending} >= {"eid-ul-fitr", "bakr-eid", "siruwa-pawani"}
 
 
