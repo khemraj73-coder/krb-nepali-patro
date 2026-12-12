@@ -109,6 +109,7 @@ class HolidayCalendar:
     def for_date(self, value, *, scopes=None):
         if value.year != self.year:
             return []
+        CalendarData.bundled().bs_to_ad(value)
         allowed = set(scopes) if scopes is not None else self.VALID_SCOPES
         matches = []
         for holiday in self.holidays:
@@ -125,6 +126,7 @@ class HolidayCalendar:
             return []
         if not 1 <= month <= 12:
             raise ValueError("BS month must be between 1 and 12.")
+        CalendarData.bundled().year(year)
         allowed = set(scopes) if scopes is not None else self.VALID_SCOPES
         matches = []
         for holiday in self.holidays:
