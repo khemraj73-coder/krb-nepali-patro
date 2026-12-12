@@ -14,7 +14,13 @@ spec = (root / "KRB_Nepali_Patro.spec").read_text(encoding="utf-8")
 assert "collect_data_files" in spec and "KRB_Nepali_Patro" in spec
 installer = (root / "installer/KRB_Nepali_Patro.iss").read_text(encoding="utf-8")
 assert "[Setup]" in installer and "[UninstallDelete]" not in installer
+assert "legal\\*" in installer or "legal/*" in installer
 assert (root / "portable.bat").is_file()
 manifest = json.loads((root / "src/krb_nepali_patro/web/manifest.webmanifest").read_text(encoding="utf-8"))
 assert manifest["display"] == "standalone"
-print("Static release configuration checks passed; platform smoke tests remain manual.")
+data_rights = (root / "DATA_LICENSE").read_text(encoding="utf-8")
+assert "No blanket licence" in data_rights
+assert "CC0" not in data_rights.split("No blanket licence", 1)[0]
+for required in ("docs/DATA_RIGHTS.md", "docs/LEGAL_AND_COMPLIANCE.md", "THIRD_PARTY_NOTICES.md"):
+    assert (root / required).is_file(), f"Missing legal review document: {required}"
+print("Static release configuration and legal-notice checks passed; platform/legal review remains manual.")
