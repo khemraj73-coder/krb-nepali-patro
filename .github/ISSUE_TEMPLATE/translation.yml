@@ -1,0 +1,11 @@
+name: Translation correction
+description: Suggest a locale correction
+body:
+  - type: input
+    id: locale
+    attributes: {label: Locale key}
+    validations: {required: true}
+  - type: textarea
+    id: correction
+    attributes: {label: Suggested correction and context}
+    validations: {required: true}
