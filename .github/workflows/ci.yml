@@ -26,3 +26,15 @@ jobs:
       - run: python scripts/validate_release.py
       - run: node --check src/krb_nepali_patro/web/app.js
       - run: node --check src/krb_nepali_patro/web/sw.js
+
+  package-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev,desktop,tray,export,packaging]"
+      - run: python -m PyInstaller --clean --noconfirm KRB_Nepali_Patro.spec
+      - run: test -s dist/KRB_Nepali_Patro
+      - run: python -m pip_licenses --format=json --output-file=dist/third-party-licenses.json
