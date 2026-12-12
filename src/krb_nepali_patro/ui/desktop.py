@@ -17,6 +17,7 @@ from krb_nepali_patro.core.calendar import (
 from krb_nepali_patro.core.holidays import HolidayCalendar
 from krb_nepali_patro.core.paths import user_data_dir
 from krb_nepali_patro.core.settings import SettingsStore
+from krb_nepali_patro.core.events import EventStore
 from krb_nepali_patro.i18n import load_locale
 from krb_nepali_patro.themes import load_theme
 from krb_nepali_patro.ui.model import build_month_grid, move_day, move_month
@@ -41,6 +42,8 @@ def launch() -> None:
             self.data = CalendarData.bundled()
             self.settings_store = SettingsStore(user_data_dir() / "settings.json")
             self.preferences = self.settings_store.load()
+            self.event_store = EventStore(user_data_dir() / "events.sqlite3", self.data)
+            self.notified_reminders = set()
             try:
                 self.today = today_bs(self.data)
             except CalendarRangeError:
@@ -63,6 +66,7 @@ def launch() -> None:
             self.bind("<Home>", lambda _event: self._select_today())
             self._build_shell()
             self._render()
+            self.after(1500, self._check_reminders)
             if not self.preferences["first_run_complete"]:
                 self.after_idle(self._first_run_wizard)
 
@@ -288,6 +292,26 @@ def launch() -> None:
             ctk.set_appearance_mode(self.theme.mode)
             self._persist_preferences()
             self._render()
+
+        def _check_reminders(self) -> None:
+            try:
+                from plyer import notification
+                from krb_nepali_patro.core.calendar import NEPAL_TZ
+                from datetime import datetime
+                for event, event_at in self.event_store.due(datetime.now(NEPAL_TZ)):
+                    key = (event.id, event_at.isoformat())
+                    if key not in self.notified_reminders:
+                        notification.notify(
+                            title="KRB NEPALI-PATRO",
+                            message=f"{event.title} · {event_at.strftime('%H:%M')}",
+                            timeout=10,
+                        )
+                        self.notified_reminders.add(key)
+            except ImportError:
+                pass
+            except (OSError, ValueError):
+                self.bell()
+            self.after(30000, self._check_reminders)
 
         def _first_run_wizard(self) -> None:
             dialog = ctk.CTkToplevel(self)
