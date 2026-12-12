@@ -4,6 +4,7 @@
 import json
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
+from itertools import pairwise
 from importlib.resources import files
 
 MONTHS_EN = ("Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra")
@@ -76,7 +77,7 @@ class CalendarData:
             ((r.ad_start, r) for r in self.records.values()),
             key=lambda item: item[0],
         )
-        for (_, previous), (current_start, current) in zip(self._starts, self._starts[1:]):
+        for (_, previous), (current_start, current) in pairwise(self._starts):
             if current_start <= previous.ad_end:
                 raise ValueError("Verified calendar year ranges overlap.")
             if current.year == previous.year + 1 and current_start != previous.ad_end + timedelta(days=1):
