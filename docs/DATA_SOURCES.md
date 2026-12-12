@@ -8,7 +8,8 @@
 - Pinned upstream revision: [01fab18d3ee7cfb62149816420a970d63327fc3b](https://github.com/sanamhub/NepDate/tree/01fab18d3ee7cfb62149816420a970d63327fc3b)
 - Data file: [data/calendar/bs-calendar.json](https://github.com/sanamhub/NepDate/blob/01fab18d3ee7cfb62149816420a970d63327fc3b/data/calendar/bs-calendar.json)
 - Upstream licence: MIT; see the original [data/NOTICE](https://github.com/sanamhub/NepDate/blob/01fab18d3ee7cfb62149816420a970d63327fc3b/data/NOTICE), reproduced in this repository at [src/krb_nepali_patro/data/NOTICE](../src/krb_nepali_patro/data/NOTICE).
-- Upstream data metadata identifies [RajuPrasai/NepDate](https://github.com/RajuPrasai/NepDate) commit `cb05cb65c7d3cb570c76992a8e83ed1e73213346` and declares MIT.
+- The JSON metadata identifies [RajuPrasai/NepDate](https://github.com/RajuPrasai/NepDate) commit `cb05cb65c7d3cb570c76992a8e83ed1e73213346`. The upstream data NOTICE separately says its data was extracted from commit `c6fff4f2f60ac01e31c086568320649627422ba1`. These are distinct revisions recorded by the upstream project; both carry MIT licensing notices. We preserve both references rather than silently treating them as the same commit.
+- Cross-check: the BS 2083 month-length sequence was compared with the original [CalendarOffsets.cs](https://github.com/RajuPrasai/NepDate/blob/c6fff4f2f60ac01e31c086568320649627422ba1/src/NepDate/Core/Dictionaries/CalendarOffsets.cs) at the NOTICE's extraction commit. The 2083 twelve-month sequence matches exactly.
 
 Only the 2083 month-length row is bundled. Its Gregorian start is calculated from the upstream epoch (BS 1901-01-01 = AD 1844-04-11) by summing the upstream month lengths for BS 1901–2082. The result is AD 2026-04-14. The month lengths are [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30].
 
