@@ -11,9 +11,9 @@ def user_data_dir() -> Path:
     override = os.environ.get("KRB_PATRO_HOME")
     if override:
         return Path(override).expanduser()
-    executable_dir = Path(sys.executable).resolve().parent
-    if (executable_dir / "portable.flag").exists():
-        return executable_dir / "user-data"
+    app_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(sys.argv[0]).resolve().parent
+    if (app_dir / "portable.flag").exists():
+        return app_dir / "user-data"
     if sys.platform == "win32":
         base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
     elif sys.platform == "darwin":
