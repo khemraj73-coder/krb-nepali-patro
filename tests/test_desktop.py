@@ -12,9 +12,10 @@ from krb_nepali_patro.ui.model import build_month_grid, move_day, move_month
 def test_locale_parity_and_nepali_first_fallback():
     validate_locale_parity()
     assert available_locales() == ("ne", "en")
-    assert load_locale("ne")["today"] == "आजको मिति"
-    assert load_locale("ne-NP")["today"] == "आजको मिति"
-    assert load_locale("fr")["today"] == "आजको मिति"
+    assert load_locale("ne")["today"] == "आज"
+    assert load_locale("ne-NP")["today"] == "आज"
+    assert load_locale("fr")["today"] == "आज"
+    assert load_locale("en")["today"] == "Today"
     assert translate("app_name", "en") == "KRB NEPALI-PATRO"
 
 
