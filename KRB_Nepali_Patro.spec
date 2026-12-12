@@ -1,11 +1,20 @@
 # -*- mode: python ; coding: utf-8 -*-
 # SPDX-License-Identifier: MIT
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+import sys
+from PyInstaller.utils.hooks import collect_data_files
 
 datas = collect_data_files("krb_nepali_patro")
+hiddenimports = ["customtkinter", "darkdetect", "plyer"]
+if sys.platform == "win32":
+    hiddenimports += ["pystray._win32", "plyer.platforms.win.notification"]
+elif sys.platform == "darwin":
+    hiddenimports += ["pystray._darwin", "plyer.platforms.macosx.notification"]
+else:
+    hiddenimports += ["pystray._xorg", "plyer.platforms.linux.notification"]
+
 a = Analysis(
     ["build_entry.py"], pathex=["src"], binaries=[], datas=datas,
-    hiddenimports=["customtkinter", "darkdetect"] + collect_submodules("pystray") + collect_submodules("plyer"), hookspath=[], hooksconfig={},
+    hiddenimports=hiddenimports, hookspath=[], hooksconfig={},
     runtime_hooks=[], excludes=["pytest", "ruff"], noarchive=False,
 )
 pyz = PYZ(a.pure)
