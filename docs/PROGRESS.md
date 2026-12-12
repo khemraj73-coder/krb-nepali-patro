@@ -19,7 +19,7 @@ The project was deliberately simplified to avoid ambiguous data rights and unnec
 
 ## Current data source
 
-The only bundled calendar data is one BS 2083 month-length row from NepDate, pinned at commit 01fab18d3ee7cfb62149816420a970d63327fc3b. The source metadata identifies RajuPrasai/NepDate commit cb05cb65c7d3cb570c76992a8e83ed1e73213346 and declares MIT. The exact upstream notice is copied to src/krb_nepali_patro/data/NOTICE.
+The only bundled calendar data is one BS 2083 month-length row from NepDate, pinned at commit 01fab18d3ee7cfb62149816420a970d63327fc3b. The JSON metadata identifies RajuPrasai/NepDate commit cb05cb65c7d3cb570c76992a8e83ed1e73213346; the upstream NOTICE separately names extraction commit c6fff4f2f60ac01e31c086568320649627422ba1. Both have MIT notices. The 2083 month-length row matches the original CalendarOffsets.cs at the extraction commit. The exact upstream notice is copied to src/krb_nepali_patro/data/NOTICE.
 
 The upstream epoch is BS 1901-01-01 = AD 1844-04-11. Summing the MIT dataset's year lengths for 1901–2082 gives 66,477 days, deriving BS 2083-01-01 as AD 2026-04-14. The 2083 month lengths sum to 365 days. The row is used as upstream data, not represented as a government-issued calendar.
 
