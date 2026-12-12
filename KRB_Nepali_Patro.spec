@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 # SPDX-License-Identifier: MIT
-from PyInstaller.utils.hooks import collect_data_files
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 datas = collect_data_files("krb_nepali_patro")
 a = Analysis(
