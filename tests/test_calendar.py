@@ -30,6 +30,17 @@ def fixture_data():
     )
 
 
+def record(year=2000, start=date(2000, 1, 1), verified=True):
+    return YearRecord(
+        year,
+        (30, 30, 31, 30, 30, 31, 30, 30, 31, 30, 31, 31),
+        start,
+        "synthetic test fixture",
+        verified,
+        "Test-only record; not a historical calendar.",
+    )
+
+
 def test_round_trip_every_day():
     data = fixture_data()
     for month in range(1, 13):
@@ -63,3 +74,36 @@ def test_weekday_continuity():
     data = fixture_data()
     last = data.bs_to_ad(NepaliDate(2000, 12, 31))
     assert (last + timedelta(days=1)).weekday() == (last.weekday() + 1) % 7
+
+
+@pytest.mark.parametrize("lengths", [(28,) + (30,) * 11, (33,) + (30,) * 11, (30,) * 11])
+def test_rejects_invalid_month_length_arrays(lengths):
+    with pytest.raises(ValueError):
+        YearRecord(2000, lengths, date(2000, 1, 1), "source", True, "notes")
+
+
+def test_rejects_duplicate_years():
+    with pytest.raises(ValueError, match="duplicate"):
+        CalendarData([record(), record(start=date(2001, 1, 1))])
+
+
+def test_rejects_overlapping_year_ranges():
+    first = record(2000)
+    second = record(2001, first.ad_start + timedelta(days=first.days - 2))
+    with pytest.raises(ValueError, match="overlap"):
+        CalendarData([first, second])
+
+
+def test_rejects_non_contiguous_adjacent_years():
+    first = record(2000)
+    second = record(2001, first.ad_start + timedelta(days=first.days + 1))
+    with pytest.raises(ValueError, match="continuous"):
+        CalendarData([first, second])
+
+
+def test_ad_conversion_rejects_datetime():
+    data = fixture_data()
+    from datetime import datetime
+
+    with pytest.raises(TypeError, match="datetime.date"):
+        data.ad_to_bs(datetime(2000, 1, 1))
