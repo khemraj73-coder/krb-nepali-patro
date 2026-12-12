@@ -1,7 +1,7 @@
 # Project progress
 
 ## Phase checklist
-- [ ] Phase 1 — Core library, verified data, validation, CLI (BLOCKED: primary month-length table unavailable)
+- [ ] Phase 1 — Core library, verified data, validation, CLI (BLOCKED: official month-length evidence is not inspectable in the available source)
 - [ ] Phase 2 — Holidays, festivals, formatting/date tools
 - [ ] Phase 3 — Desktop foundation, themes, i18n
 - [ ] Phase 4 — Widget, tray, events, reminders, tools
@@ -12,12 +12,14 @@
 - [ ] Phase 9 — Community/v1.0
 
 ## 2026-12-12 log
-**Done:** Confirmed the public repository exists and was empty. Created Step 0 governance, bilingual README, project/phase documentation, issue templates, CI/release scaffolding, Python package metadata, branding source, shared data schema placeholder, standard-library conversion engine, Nepal fixed-offset time handling, CLI, and synthetic test fixtures. Corrected the PyInstaller entry point, Ruff findings, and SPDX metadata warning.
+**Foundation:** Created repository governance, bilingual README, roadmap, architecture and phase prompts, issue/PR templates, CI/release scaffolding, Python package metadata, shared data schema placeholder, standard-library conversion engine, Nepal-time handling, CLI and synthetic test fixtures.
 
-**CI:** GitHub Actions run 49016386060 executed successfully through all test, lint, licence-check and data-validation steps on Python 3.12.16 and 3.15.2. All 6 tests passed on both versions. Both Python versions successfully installed the editable package. The final run's jobs passed; GitHub was still completing post-job cleanup when last checked. This confirms the current standard-library foundation on Python 3.15.2, not future GUI/build dependencies.
+**Core hardening:** Added strict YearRecord validation, immutable month-length tuples, duplicate-year detection, overlap and adjacent-year continuity checks, explicit date-only conversion input, stronger JSON provenance checks, and regression tests for malformed/overlapping/non-contiguous records. GitHub Actions is running against these latest commits; only completed runs are treated as validation evidence.
 
-**Data accuracy:** Official Ministry of Home Affairs 2082/2083 holiday pages and the Nepal Panchanga Nirnayak Samiti official 2083 Panchanga publication page were located. The actual month-length table could not be inspected. No BS year is included in production data and no dates are guessed. Synthetic calendar data exists only inside tests. Phase 1 is BLOCKED and not complete.
+**Earlier CI baseline:** Run 49016386060 completed successfully on Python 3.12.16 and 3.15.2. All 6 then-existing tests passed on both versions; Ruff, licence checks, data validation and editable installation passed. This baseline predates the latest hardening commits.
 
-**Next:** Obtain an inspectable official Panchanga/calendar month-length table and two independent primary/official cross-checks; then add a verified year, official reference-date tests, full day round trips and year-boundary continuity.
+**Data accuracy:** The official Nepal Panchanga Nirnayak Development Committee page for 2083 is now directly discoverable, along with its 2083 Panchanga publication notice and press release. The official site page exposes the Panchanga title and a download/image link, but the downloadable month-length table is not readable through the available source interface. The Ministry of Home Affairs 2083 gazette is authoritative for public holidays but does not by itself establish all twelve month lengths. Secondary calendar sites are not accepted under project rules. No production year row has been added and no dates are guessed.
 
-**Open questions:** Can the maintainer provide an official printed calendar/Panchanga scan or government-approved month-length table? Human review is still required for “KRB NEPALI-PATRO” name clearance and CC0 suitability.
+**Next blocker:** Obtain a readable official NPNS Panchanga/calendar table or a government-approved month-length table and complete the required independent official cross-check. Then add a verified year, reference-date tests, complete day round trips and year-boundary continuity tests.
+
+**Open decisions:** Human review remains required for “KRB NEPALI-PATRO” name clearance, CC0 suitability/database rights, and PyPI package-name availability before any public release.
