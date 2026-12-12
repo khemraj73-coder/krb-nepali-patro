@@ -109,6 +109,20 @@ def main():
             with open(args.output, "w", encoding="utf-8") as stream:
                 stream.write(content)
             return 0
+        if args.command == "export-image":
+            from .core.export import export_month_png
+            export_month_png(args.year, args.month, args.output)
+            return 0
+        if args.command == "export-pdf":
+            from .core.export import export_month_pdf
+            export_month_pdf(args.year, args.month, args.output)
+            return 0
+        if args.command == "reminders":
+            from .core.calendar import NEPAL_TZ
+            from datetime import datetime
+            for item, event_at in _event_store().due(datetime.now(NEPAL_TZ)):
+                print(f"Reminder: {item.title} · {event_at.isoformat()}")
+            return 0
 
         data = CalendarData.bundled()
         if args.command in (None, "today"):
