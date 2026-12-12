@@ -18,7 +18,7 @@
 
 ## Legal and governance gates
 - [ ] Qualified review of Government of Nepal source/data rights for intended distribution jurisdictions; written findings archived.
-- [ ] Data licence decision documented. Do not apply CC0 unless the project has authority over every included right and component.
+- [ ] Historical CC0 notice in Git history reviewed by qualified counsel for scope, authority and irrevocability.\n- [ ] Future data licence decision documented. Do not apply CC0 unless the project has authority over every included right and component.
 - [ ] Exact direct and transitive dependency licences, Pystray LGPL obligations, PyInstaller bootloader exception, Tcl/Tk/platform libraries and installer terms reviewed.
 - [ ] Required third-party notices, licence texts, source/relinking/installation information and offers included where applicable.
 - [ ] Product name/trademark clearance completed for intended markets and distribution channels.
