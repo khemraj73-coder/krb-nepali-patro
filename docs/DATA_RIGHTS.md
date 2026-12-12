@@ -3,6 +3,10 @@
 **Status checked:** 2026-12-12  
 **Status:** rights review open; this document is a conservative project notice, not a legal opinion.
 
+## Historical CC0 notice — unresolved effect
+
+A previous revision of the root `DATA_LICENSE` file, publicly committed in Git history, stated that project-authored factual calendar data was dedicated under CC0 1.0 Universal. CC0 is intended to be irrevocable. The current replacement notice does not and cannot promise to revoke a valid prior dedication. The earlier statement may still apply to rights the maintainer controlled when it was made. It may not grant rights held by the Government of Nepal or other third parties. The exact scope, authority and legal effect must be assessed by qualified counsel; do not state that the earlier CC0 declaration has been legally withdrawn.
+
 ## Scope
 
 The MIT `LICENSE` at the repository root applies to original project software code authored by the project maintainer, unless a file or component carries a different notice. It does **not** grant rights in third-party material, official government publications, or data whose rights have not been established.
@@ -40,4 +44,4 @@ A downstream user may inspect the cited primary sources and independently verify
 
 ## Review record
 
-Before changing this status, record: reviewer name and qualification, date, jurisdictions considered, exact files/fields reviewed, source permissions or statutory analysis, conclusion, limitations, and any required notices. A maintainer checklist is in [LEGAL_AND_COMPLIANCE.md](LEGAL_AND_COMPLIANCE.md).
+Before changing this status, record: reviewer name and qualification, date, jurisdictions considered, exact files/fields reviewed, the historical CC0 notice and its scope/irrevocability, source permissions or statutory analysis, conclusion, limitations, and any required notices. A maintainer checklist is in [LEGAL_AND_COMPLIANCE.md](LEGAL_AND_COMPLIANCE.md).
