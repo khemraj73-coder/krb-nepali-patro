@@ -25,7 +25,7 @@ The project does not claim endorsement by these institutions. The official docum
 
 ## Rights position
 
-Section 40 of Nepal's Copyright Act, 2059 (2002) states that the Government of Nepal holds copyright over works prepared by the Government of Nepal. The exact application of that provision to individual factual dates, a reconstructed calendar, transcribed holiday facts, translations, and the project's particular selection/arrangement requires qualified legal analysis. A factual datum may raise different issues from the official document's text, layout, or compilation.
+Sections 3 and 4 of Nepal's Copyright Act, 2059 (2002) need to be read together: section 3(2) addresses translations, arrangements, collections and machine-readable data/databases, while section 4 excludes general data and certain listed categories from copyright protection. Section 40 separately states that the Government of Nepal holds copyright over works prepared by the Government of Nepal and may authorize use. A bare date/fact may therefore raise different issues from the official document's text, layout, translation or a protectable database/selection. The exact classification and application to this dataset and planned distribution requires qualified legal analysis; this project does not resolve that question by assumption.
 
 Until that analysis is complete:
 
