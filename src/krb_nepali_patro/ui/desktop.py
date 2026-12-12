@@ -301,6 +301,16 @@ def launch() -> None:
         def _launch_tray(self) -> None:
             import subprocess
             import sys
+            try:
+                import pystray  # noqa: F401
+            except ImportError:
+                from tkinter import messagebox
+                messagebox.showinfo(
+                    "Optional tray feature",
+                    "Install tray support with: python -m pip install 'krb-nepali-patro[tray]'",
+                    parent=self,
+                )
+                return
             if getattr(sys, "frozen", False):
                 subprocess.Popen([sys.executable, "tray"])
             else:
