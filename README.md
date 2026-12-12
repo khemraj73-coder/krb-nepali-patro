@@ -38,7 +38,7 @@ python -m krb_nepali_patro desktop
 Optional tray:
 
 ```bash
-python -m pip install -e ".[tray]"
+python -m pip install -e ".[desktop,tray]"
 python -m krb_nepali_patro tray
 ```
 
