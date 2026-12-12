@@ -19,11 +19,17 @@ def launch_tray() -> None:
     draw.rectangle((15, 22, 49, 48), fill="#0f766e")
     draw.line((15, 29, 49, 29), fill="#ffffff", width=3)
 
+    def launch_mode(mode: str) -> None:
+        if getattr(sys, "frozen", False):
+            subprocess.Popen([sys.executable, mode])
+        else:
+            subprocess.Popen([sys.executable, "-m", "krb_nepali_patro", mode])
+
     def open_calendar(_icon, _item):
-        subprocess.Popen([sys.executable, "-m", "krb_nepali_patro", "desktop"])
+        launch_mode("desktop")
 
     def open_widget(_icon, _item):
-        subprocess.Popen([sys.executable, "-m", "krb_nepali_patro", "widget"])
+        launch_mode("widget")
 
     menu = pystray.Menu(
         pystray.MenuItem("Open calendar", open_calendar, default=True),
