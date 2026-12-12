@@ -53,23 +53,23 @@
       "notes": "Also observed as Ubhauli by specified Kirat communities."
     },
     {
+      "id": "republic-day",
+      "name_en": "Republic Day of Nepal",
+      "name_ne": "गणतन्त्र दिवस",
+      "start_bs": "2083-02-15",
+      "end_bs": "2083-02-15",
+      "scope": "national",
+      "status": "confirmed",
+      "audience": [],
+      "regions": [],
+      "notes": "Cross-checked against the official Embassy of Nepal, Pretoria 2083 holiday notice and the Nepal Clearing House gazetted-holiday summary."
+    },
+    {
       "id": "raksha-bandhan",
       "name_en": "Raksha Bandhan",
       "name_ne": "रक्षाबन्धन",
       "start_bs": "2083-05-12",
       "end_bs": "2083-05-12",
-      "scope": "national",
-      "status": "confirmed",
-      "audience": [],
-      "regions": [],
-      "notes": ""
-    },
-    {
-      "id": "krishna-janmashtami",
-      "name_en": "Shri Krishna Janmashtami",
-      "name_ne": "श्रीकृष्ण जन्माष्टमी",
-      "start_bs": "2083-05-19",
-      "end_bs": "2083-05-19",
       "scope": "national",
       "status": "confirmed",
       "audience": [],
@@ -89,6 +89,18 @@
       ],
       "regions": [],
       "notes": "The Gazette specifies this holiday for Newar communities across Nepal."
+    },
+    {
+      "id": "krishna-janmashtami",
+      "name_en": "Shri Krishna Janmashtami",
+      "name_ne": "श्रीकृष्ण जन्माष्टमी",
+      "start_bs": "2083-05-19",
+      "end_bs": "2083-05-19",
+      "scope": "national",
+      "status": "confirmed",
+      "audience": [],
+      "regions": [],
+      "notes": ""
     },
     {
       "id": "gaura-parva",
