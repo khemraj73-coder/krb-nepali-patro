@@ -131,3 +131,12 @@ def test_verified_2083_round_trips_every_day():
     assert data.ad_to_bs(date(2027, 4, 13)) == NepaliDate(2083, 12, 30)
     with pytest.raises(CalendarRangeError):
         data.ad_to_bs(date(2027, 4, 14))
+
+
+def test_ad_lookup_uses_sorted_year_ranges_across_multiple_years():
+    first = record(2000, date(2000, 1, 1))
+    second = record(2001, first.ad_end + timedelta(days=1))
+    data = CalendarData([first, second])
+    assert data.ad_to_bs(first.ad_start) == NepaliDate(2000, 1, 1)
+    assert data.ad_to_bs(second.ad_start) == NepaliDate(2001, 1, 1)
+    assert data.ad_to_bs(second.ad_end) == NepaliDate(2001, 12, 31)
