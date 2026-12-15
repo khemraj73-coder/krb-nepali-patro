@@ -131,3 +131,9 @@ def test_verified_2083_round_trips_every_day():
     assert data.ad_to_bs(date(2027, 4, 13)) == NepaliDate(2083, 12, 30)
     with pytest.raises(CalendarRangeError):
         data.ad_to_bs(date(2027, 4, 14))
+
+def test_bundled_calendar_data_is_cached():
+    first = CalendarData.bundled()
+    second = CalendarData.bundled()
+    assert first is second
+    assert first.year(2083) == second.year(2083)
