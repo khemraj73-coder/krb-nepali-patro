@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from importlib.resources import files
 from itertools import pairwise
+from functools import lru_cache
 
 MONTHS_EN = ("Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra")
 MONTHS_NE = ("वैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज", "कार्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत")
@@ -84,6 +85,7 @@ class CalendarData:
                 raise ValueError("Adjacent BS years must be continuous in Gregorian dates.")
 
     @classmethod
+    @lru_cache(maxsize=1)
     def bundled(cls):
         raw = json.loads(files("krb_nepali_patro").joinpath("data/bs_calendar.json").read_text(encoding="utf-8"))
         rows = [
