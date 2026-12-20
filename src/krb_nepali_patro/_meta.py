@@ -4,5 +4,5 @@ __app_name__ = "KRB NEPALI-PATRO"
 __author__ = "Khemraj Bhattarai"
 __email__ = "Khemraj73@gmail.com"
 __year__ = 2026
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __tagline__ = "A beautiful, accurate Nepali calendar"

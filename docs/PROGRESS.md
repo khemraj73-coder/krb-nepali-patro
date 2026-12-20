@@ -14,6 +14,7 @@ The project was deliberately simplified to avoid ambiguous data rights and unnec
 - [x] Keep the core runtime dependency-free; desktop and exports remain optional.
 - [x] Update CLI, PWA, data validators, docs and tests to the reduced scope.
 - [x] Latest GitHub Actions run 49029082005 passed on Python 3.12 and 3.15; package-smoke also passed after the accessibility cleanup.
+- [x] Local Windows/Python 3.12 verification on 2026-12-20: 42 tests passed with 1 optional export test skipped; the export test passed once the export extras were installed; Ruff and all validators passed.
 - [ ] Complete manual PWA/desktop checks on target devices (not possible to certify from hosted CI alone).
 - [ ] Review the public Git history caveat: old CC0 notice and removed historical data remain accessible in prior commits; current file edits do not erase history.
 
@@ -36,6 +37,16 @@ Removed Pystray/python-xlib, pywin32 Windows startup integration, PyInstaller an
 ## Historical repository notice
 
 A previous revision of DATA_LICENSE included a CC0 statement for project-authored factual calendar data. The statement remains visible in public Git history. The old data files are no longer present in the current tree. This work does not claim that public Git history has been erased or that a valid historical dedication has been revoked. See docs/DATA_RIGHTS.md.
+
+## Local verification (2026-12-20)
+
+Commands run in a fresh `.venv` on Windows with Python 3.12.10:
+
+- `python -m pip install -e ".[dev]"` then `python -m pytest -q`: 42 passed, 1 skipped (the optional PDF/PNG test without export dependencies).
+- `python -m pip install -e ".[export]"` then `python -m pytest tests/test_optional_exports.py -q`: 1 passed.
+- `ruff check .`, `python scripts/check_licenses.py`, `python scripts/validate_data.py`, `python scripts/validate_web.py`, `python scripts/validate_release.py`, and `node --check` on `app.js` and `sw.js`: all passed.
+
+The package version is now 0.3.0. Manual PWA and desktop checks remain open.
 
 ## CI and release
 

@@ -7,6 +7,7 @@
 - [x] PWA data mirror and service-worker precache pass.
 - [x] Ruff, JavaScript syntax and full test suite pass.
 - [x] Optional export tests pass with their extras installed.
+- [x] Local Windows/Python 3.12 re-verification on 2026-12-20: 42 passed + 1 skipped without export extras, all 43 passed with them; Ruff and all validators pass.
 
 ## Manual product checks
 - [ ] PWA installs and cold-starts offline after first successful load.

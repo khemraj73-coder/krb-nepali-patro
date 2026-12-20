@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased — Simplified source and data licensing
+## 0.3.0 — 2026-12-20
 - Replaced the government-derived BS 2083 month-length row with the equivalent row from a pinned MIT-licensed NepDate dataset.
 - Added the original upstream MIT data notice and source lineage to the package and release notices.
 - Removed Government Gazette/embassy holiday transcriptions, tithi/festival datasets and the associated UI/CLI features.
 - Removed the optional tray, Windows COM startup, PyInstaller and Inno Setup build chain to reduce dependency and distribution complexity.
 - Kept the core runtime dependency-free and desktop/export extras optional.
+- Exposed selected PWA calendar day state with `aria-pressed` and built day labels from DOM text nodes.
 - Updated PWA, docs, tests and validators to enforce the reduced scope.
 - Preserved an explicit note that the earlier CC0 notice remains in public Git history; current file edits do not erase it.
 
