@@ -24,7 +24,7 @@ Welcome! KRB NEPALI-PATRO is a local-first, privacy-respecting Nepali calendar.
 - Submit only work you created or have documented permission to contribute.
 - Identify third-party code, text, translations, images, fonts, datasets and generated assets; include the exact source and licence/permission.
 - Do not copy material from another calendar app, commercial site, or unattributed source.
-- The current bundled BS 2083 row comes from a pinned MIT-licensed NepDate dataset. Preserve the complete upstream notice in src/krb_nepali_patro/data/NOTICE.
+- The current bundled BS 2080-2089 rows come from a pinned MIT-licensed NepDate dataset. Preserve the complete upstream notice in src/krb_nepali_patro/data/NOTICE.
 - Do not add Government Gazette/embassy holiday transcriptions, tithi/festival tables, commercial calendar data, scraped website data, third-party artwork or fonts.
 - A future data source is accepted only when an immutable revision, explicit licence covering the exact dataset, full copyright notice and provenance are recorded.
 - Maintainers may decline contributions with unclear rights.

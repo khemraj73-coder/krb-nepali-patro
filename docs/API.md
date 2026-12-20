@@ -37,4 +37,4 @@ BS recurrence is retained as an application-specific iCalendar property. It is n
 `SettingsStore(path)` provides atomic JSON persistence. Defaults are Nepali locale, light theme, no telemetry, and update checks disabled.
 
 ## Coverage
-Only verified bundled years are convertible. Unsupported years raise `CalendarRangeError`; callers must not silently extrapolate.
+BS 2080-2089 are bundled and convertible. Unsupported years raise `CalendarRangeError` with the supported BS year and AD date ranges; callers must not silently extrapolate. BS 2084-2089 are upstream projections for future years and should be checked for important dates.

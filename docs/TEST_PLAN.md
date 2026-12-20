@@ -1,7 +1,7 @@
 # Test plan
 
 ## Automated
-- Calendar 2083 month lengths, date conversion, reverse conversion and coverage errors.
+- Calendar BS 2080-2089 month lengths, date conversion, reverse conversion and coverage errors.
 - Date arithmetic and age calculations.
 - Personal event storage, reminders, recurrence and corruption recovery.
 - iCalendar/CSV/HTML and optional PDF/PNG exports.
@@ -17,4 +17,4 @@
 - PDF/PNG output on a machine with optional export dependencies.
 
 ## Data scope
-Only the pinned MIT-attributed BS 2083 row is bundled. The app must not show holiday, tithi or festival dates. Unsupported years must raise coverage errors rather than extrapolate.
+Only the pinned MIT-attributed BS 2080-2089 rows are bundled. The app must not show holiday, tithi or festival dates. Unsupported years must raise coverage errors rather than extrapolate.

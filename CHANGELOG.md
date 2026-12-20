@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-12-20
+- Extended bundled calendar coverage from BS 2083 only to BS 2080-2089 using the same pinned MIT-licensed NepDate dataset.
+- Cross-checked all ten month-length rows against the original RajuPrasai/NepDate CalendarOffsets.cs table, which covers BS 2001-2089; deliberately did not bundle later upstream extrapolations.
+- Documented BS 2084-2089 as future-year upstream projections that may change after official publication.
+- Coverage errors now name the supported BS year range and AD date range.
+- Added range-continuity, boundary, known-anchor and full round-trip tests; updated the data validator and PWA error messages.
+- Updated provenance, format, legal, progress, architecture and README documentation.
+
 ## 0.3.0 — 2026-12-20
 - Replaced the government-derived BS 2083 month-length row with the equivalent row from a pinned MIT-licensed NepDate dataset.
 - Added the original upstream MIT data notice and source lineage to the package and release notices.

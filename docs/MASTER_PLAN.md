@@ -12,7 +12,7 @@ The repository is the single source of truth. Read CLAUDE.md and docs/PROGRESS.m
 - Source/PWA distribution; no complex frozen installer chain.
 
 ## Current product
-1. BS 2083 ↔ AD conversion and month grid.
+1. BS 2080-2089 ↔ AD conversion and month grid.
 2. Nepali/English localization.
 3. Local personal events, reminders and export.
 4. Optional desktop UI/widget.

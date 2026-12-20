@@ -1,7 +1,7 @@
 # KRB NEPALI-PATRO — Maintainer instructions
 
 ## Summary
-Local-first Bikram Sambat calendar: Python 3.12+, dependency-free core, pinned MIT-licensed BS 2083 data, optional CustomTkinter desktop, plain-JS offline PWA. Default Nepali.
+Local-first Bikram Sambat calendar: Python 3.12+, dependency-free core, pinned MIT-licensed BS 2080-2089 data, optional CustomTkinter desktop, plain-JS offline PWA. Default Nepali.
 
 ## Before work
 Read docs/PROGRESS.md and the relevant project docs. The repository is the single source of truth.

@@ -1,13 +1,13 @@
 # Source/PWA release checklist
 
 ## Automated
-- [x] CI green on Python 3.12 and 3.15 (run [49029082005](https://github.com/khemraj73-coder/krb-nepali-patro/actions/runs/49029082005)).
-- [x] Calendar data validator confirms the pinned upstream MIT row and exact NOTICE.
+- [x] CI green on Python 3.12 and 3.15 before the BS 2080-2089 extension (run [49029082005](https://github.com/khemraj73-coder/krb-nepali-patro/actions/runs/49029082005)).
+- [x] Calendar data validator confirms the pinned upstream MIT rows (BS 2080-2089) and exact NOTICE.
 - [x] No holiday/festival dataset exists in the current source tree or PWA.
 - [x] PWA data mirror and service-worker precache pass.
 - [x] Ruff, JavaScript syntax and full test suite pass.
 - [x] Optional export tests pass with their extras installed.
-- [x] Local Windows/Python 3.12 re-verification on 2026-12-20: 42 passed + 1 skipped without export extras, all 43 passed with them; Ruff and all validators pass.
+- [x] Local Windows/Python 3.12 re-verification on 2026-12-20 after the extension: 48 passed; Ruff, all validators and Node syntax checks pass.
 
 ## Manual product checks
 - [ ] PWA installs and cold-starts offline after first successful load.

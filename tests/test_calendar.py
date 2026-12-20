@@ -129,5 +129,46 @@ def test_verified_2083_round_trips_every_day():
             ad = data.bs_to_ad(bs)
             assert data.ad_to_bs(ad) == bs
     assert data.ad_to_bs(date(2027, 4, 13)) == NepaliDate(2083, 12, 30)
-    with pytest.raises(CalendarRangeError):
-        data.ad_to_bs(date(2027, 4, 14))
+    assert data.ad_to_bs(date(2027, 4, 14)) == NepaliDate(2084, 1, 1)
+
+
+def test_bundled_coverage_is_bs_2080_through_2089():
+    data = CalendarData.bundled()
+    assert sorted(data.records) == list(range(2080, 2090))
+    assert data.year(2080).ad_start == date(2023, 4, 14)
+    assert data.year(2083).ad_start == date(2026, 4, 14)
+    assert data.year(2089).ad_start == date(2032, 4, 15)
+    assert data.year(2089).ad_end == date(2033, 4, 14)
+    for year in range(2081, 2090):
+        assert data.year(year).ad_start == data.year(year - 1).ad_end + timedelta(days=1)
+
+
+def test_known_new_year_anchors():
+    data = CalendarData.bundled()
+    assert data.bs_to_ad(NepaliDate(2080, 1, 1)) == date(2023, 4, 14)
+    assert data.bs_to_ad(NepaliDate(2081, 1, 1)) == date(2024, 4, 13)
+    assert data.bs_to_ad(NepaliDate(2082, 1, 1)) == date(2025, 4, 14)
+    assert data.bs_to_ad(NepaliDate(2083, 1, 1)) == date(2026, 4, 14)
+
+
+def test_bundled_range_round_trips_every_day():
+    data = CalendarData.bundled()
+    for year in range(2080, 2090):
+        record = data.year(year)
+        for month, length in enumerate(record.month_lengths, 1):
+            for day in range(1, length + 1):
+                bs = NepaliDate(year, month, day)
+                assert data.ad_to_bs(data.bs_to_ad(bs)) == bs
+
+
+def test_coverage_errors_report_supported_range():
+    data = CalendarData.bundled()
+    with pytest.raises(CalendarRangeError, match=r"2080-2089") as year_error:
+        data.year(2079)
+    assert "BS year 2079" in str(year_error.value)
+    with pytest.raises(CalendarRangeError, match=r"2080-2089"):
+        data.year(2090)
+    with pytest.raises(CalendarRangeError, match=r"2023-04-14 to 2033-04-14"):
+        data.ad_to_bs(date(2023, 4, 13))
+    with pytest.raises(CalendarRangeError, match=r"2023-04-14 to 2033-04-14"):
+        data.ad_to_bs(date(2033, 4, 15))

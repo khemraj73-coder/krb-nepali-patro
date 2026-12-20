@@ -1,5 +1,8 @@
 # Decisions
 
+## 2026-12-20 — Extend bundled coverage to BS 2080-2089
+Extend the bundled calendar from the single BS 2083 row to BS 2080-2089 from the same pinned MIT NepDate dataset. Stop at 2089 because the original RajuPrasai/NepDate CalendarOffsets.cs table covers BS 2001-2089; later upstream JSON rows are extrapolations and are not bundled. Document that BS 2084-2089 are future-year upstream projections that may change, and make coverage errors name the supported BS and AD ranges.
+
 ## 2026-12-12 — Calendar data source
 Use the BS 2083 month-length row from the pinned MIT-licensed NepDate dataset. Preserve its exact upstream NOTICE and source commit. Derive the Gregorian start date from the upstream epoch and preceding year rows. Do not bundle any dataset whose exact licence is unclear.
 

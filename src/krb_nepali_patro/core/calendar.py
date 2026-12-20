@@ -99,9 +99,27 @@ class CalendarData:
         ]
         return cls(rows)
 
+    def coverage_label(self):
+        years = sorted(self.records)
+        if not years:
+            return "no verified years"
+        if years == list(range(years[0], years[-1] + 1)):
+            return f"supported BS years: {years[0]}-{years[-1]}"
+        return "supported BS years: " + ", ".join(str(year) for year in years)
+
+    def ad_coverage_label(self):
+        if not self._starts:
+            return "no verified AD dates"
+        return (
+            f"supported AD dates: {self._starts[0][0].isoformat()} "
+            f"to {self._starts[-1][1].ad_end.isoformat()}"
+        )
+
     def year(self, year):
         if year not in self.records:
-            raise CalendarRangeError(f"BS year {year} is outside verified calendar coverage.")
+            raise CalendarRangeError(
+                f"BS year {year} is outside verified calendar coverage ({self.coverage_label()})."
+            )
         return self.records[year]
 
     def bs_to_ad(self, bs):
@@ -125,7 +143,10 @@ class CalendarData:
                     if offset < length:
                         return NepaliDate(rec.year, month, offset + 1)
                     offset -= length
-        raise CalendarRangeError(f"AD date {ad.isoformat()} is outside verified calendar coverage.")
+        raise CalendarRangeError(
+            f"AD date {ad.isoformat()} is outside verified calendar coverage "
+            f"({self.ad_coverage_label()})."
+        )
 
     def month_dates(self, year, month):
         rec = self.year(year)

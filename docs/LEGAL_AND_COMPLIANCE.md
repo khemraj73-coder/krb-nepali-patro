@@ -7,7 +7,7 @@ This document is a practical project-maintainer record, not legal advice or a wa
 ## 1. Licences
 
 - Original project code: MIT, in the root [LICENSE](../LICENSE).
-- Bundled BS 2083 calendar row: upstream MIT data, with its original copyright and permission notice reproduced in [data/NOTICE](../src/krb_nepali_patro/data/NOTICE).
+- Bundled BS 2080-2089 calendar rows: upstream MIT data, with its original copyright and permission notice reproduced in [data/NOTICE](../src/krb_nepali_patro/data/NOTICE).
 - No other third-party calendar, holiday, tithi, festival, image, font or branding dataset is bundled.
 - The exact upstream revision and data-source chain are recorded in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -29,7 +29,7 @@ A previous version of `DATA_LICENSE` included a CC0 statement for project-author
 
 ## 5. Accuracy and privacy
 
-- Only BS 2083 is currently included. Unsupported years raise a coverage error; the application must not extrapolate or invent month lengths.
+- BS 2080-2089 are currently included. Unsupported years raise a coverage error that names the supported range; the application must not extrapolate or invent month lengths. BS 2084-2089 are upstream projections for future years and should be verified for important dates.
 - The upstream calendar is informational and is not an official government calendar or endorsement.
 - Personal events and preferences are stored locally. Do not add analytics, remote sync, advertising, or telemetry without a separate privacy review and clear user consent.
 

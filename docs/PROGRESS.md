@@ -5,24 +5,27 @@
 The project was deliberately simplified to avoid ambiguous data rights and unnecessary binary-distribution obligations.
 
 - [x] Keep original project code under MIT.
-- [x] Replace the previous government-derived calendar row with the BS 2083 row from a pinned MIT-licensed NepDate dataset.
+- [x] Replace the previous government-derived calendar row with rows from a pinned MIT-licensed NepDate dataset.
+- [x] Extend the bundled range to BS 2080-2089, stopping where the original upstream CalendarOffsets.cs table ends (BS 2089).
 - [x] Preserve the upstream MIT data notice and source lineage in the repository and source package.
-- [x] Derive the Gregorian start date from the upstream epoch and month-length rows.
+- [x] Derive Gregorian start dates from the upstream epoch and month-length rows.
 - [x] Remove bundled Government Gazette/embassy holiday transcriptions.
 - [x] Remove bundled tithi/festival records and holiday/festival UI.
 - [x] Remove optional tray, Windows COM startup, PyInstaller and Inno Setup packaging integrations.
 - [x] Keep the core runtime dependency-free; desktop and exports remain optional.
 - [x] Update CLI, PWA, data validators, docs and tests to the reduced scope.
-- [x] Latest GitHub Actions run 49029082005 passed on Python 3.12 and 3.15; package-smoke also passed after the accessibility cleanup.
-- [x] Local Windows/Python 3.12 verification on 2026-12-20: 42 tests passed with 1 optional export test skipped; the export test passed once the export extras were installed; Ruff and all validators passed.
+- [x] Previous GitHub Actions run 49029082005 passed on Python 3.12 and 3.15; package-smoke also passed after the accessibility cleanup. That run predates the BS 2080-2089 extension.
+- [x] Local Windows/Python 3.12 verification on 2026-12-20 after the extension: 48 tests passed; Ruff and all validators passed; Node syntax checks passed.
 - [ ] Complete manual PWA/desktop checks on target devices (not possible to certify from hosted CI alone).
 - [ ] Review the public Git history caveat: old CC0 notice and removed historical data remain accessible in prior commits; current file edits do not erase history.
 
 ## Current data source
 
-The only bundled calendar data is one BS 2083 month-length row from NepDate, pinned at commit 01fab18d3ee7cfb62149816420a970d63327fc3b. The JSON metadata identifies RajuPrasai/NepDate commit cb05cb65c7d3cb570c76992a8e83ed1e73213346; the upstream NOTICE separately names extraction commit c6fff4f2f60ac01e31c086568320649627422ba1. Both have MIT notices. The 2083 month-length row matches the original CalendarOffsets.cs at the extraction commit. The exact upstream notice is copied to src/krb_nepali_patro/data/NOTICE.
+The bundled calendar data is the BS 2080-2089 month-length rows from NepDate, pinned at commit 01fab18d3ee7cfb62149816420a970d63327fc3b. The JSON metadata identifies RajuPrasai/NepDate commit cb05cb65c7d3cb570c76992a8e83ed1e73213346; the upstream NOTICE separately names extraction commit c6fff4f2f60ac01e31c086568320649627422ba1. Both have MIT notices. The 2080-2089 month-length rows match the original CalendarOffsets.cs at the extraction commit; that table covers BS 2001-2089. The exact upstream notice is copied to src/krb_nepali_patro/data/NOTICE.
 
-The upstream epoch is BS 1901-01-01 = AD 1844-04-11. Summing the MIT dataset's year lengths for 1901–2082 gives 66,477 days, deriving BS 2083-01-01 as AD 2026-04-14. The 2083 month lengths sum to 365 days. The row is used as upstream data, not represented as a government-issued calendar.
+The upstream epoch is BS 1901-01-01 = AD 1844-04-11. Summing the MIT dataset's year lengths gives the bundled anchors: BS 2080-01-01 = AD 2023-04-14, BS 2083-01-01 = AD 2026-04-14, and BS 2089-01-01 = AD 2032-04-15 (ending AD 2033-04-14). The 2080-2083 new-year dates match the widely used Nepali New Year dates. BS 2084-2089 are future-year upstream projections, documented as such. The rows are used as upstream data, not represented as government-issued calendars.
+
+The upstream JSON extends to BS 2199, but rows after 2089 are downstream extrapolations beyond the original C# table. They are deliberately not bundled.
 
 ## Removed data and features
 
@@ -40,25 +43,27 @@ A previous revision of DATA_LICENSE included a CC0 statement for project-authore
 
 ## Local verification (2026-12-20)
 
-Commands run in a fresh `.venv` on Windows with Python 3.12.10:
+Commands run in the repository `.venv` on Windows with Python 3.12:
 
-- `python -m pip install -e ".[dev]"` then `python -m pytest -q`: 42 passed, 1 skipped (the optional PDF/PNG test without export dependencies).
-- `python -m pip install -e ".[export]"` then `python -m pytest tests/test_optional_exports.py -q`: 1 passed.
-- `ruff check .`, `python scripts/check_licenses.py`, `python scripts/validate_data.py`, `python scripts/validate_web.py`, `python scripts/validate_release.py`, and `node --check` on `app.js` and `sw.js`: all passed.
+- `python -m pytest -q`: 48 passed.
+- `ruff check .`: passed.
+- `python scripts/check_licenses.py`, `python scripts/validate_data.py`, `python scripts/validate_web.py`, `python scripts/validate_release.py`: passed.
+- `node --check` on `app.js` and `sw.js`: passed.
+- CLI spot checks: BS 2080-01-01 -> 2023-04-14; AD 2033-04-14 -> 2089-12-30; BS 2090 and AD 2033-04-15 report the supported range.
 
-The package version is now 0.3.0. Manual PWA and desktop checks remain open.
+The package version is now 0.4.0. Manual PWA and desktop checks remain open.
 
 ## CI and release
 
-Full code-and-test verification: [49029082005](https://github.com/khemraj73-coder/krb-nepali-patro/actions/runs/49029082005); the follow-up documentation commit also passed CI in [49029163138](https://github.com/khemraj73-coder/krb-nepali-patro/actions/runs/49029163138). Python 3.12 and 3.15 each passed 42 tests with 1 optional test skipped in the core-only matrix. Ruff, source/licence validators, data provenance, PWA parity, release checks and JavaScript syntax all passed. The extras-enabled package-smoke job passed the actual PDF/PNG export test and packaged the source licence notices. All three jobs in code verification run 49029082005 completed successfully. The subsequent documentation-only run 49029163138 also completed successfully. No frozen binaries or installers are built.
+The last completed code-and-test verification before this change was [49029082005](https://github.com/khemraj73-coder/krb-nepali-patro/actions/runs/49029082005), with a follow-up documentation run [49029163138](https://github.com/khemraj73-coder/krb-nepali-patro/actions/runs/49029163138). Those runs covered the single-row 0.3.0 state. The 0.4.0 push triggers a fresh CI run; no result is claimed here until it completes. No frozen binaries or installers are built.
 
 CI validates:
 - Python tests and Ruff.
-- The one pinned MIT-attributed calendar row and required source notice.
+- The pinned MIT-attributed calendar rows and required source notice.
 - Absence of holiday/festival datasets.
 - PWA data parity and service-worker precache.
 - Source-first dependency and release configuration.
 - JavaScript syntax.
 - Optional PDF/PNG exports and source licence-notice packaging in the extras-enabled job.
 
-The PWA now exposes selected-day state with `aria-pressed`, and day labels are built with DOM text nodes rather than HTML interpolation. Retired holiday metadata was removed from the accessibility helper and its tests. The project no longer builds or distributes frozen platform installers from CI.
+The PWA exposes selected-day state with `aria-pressed`, and day labels are built with DOM text nodes rather than HTML interpolation. Retired holiday metadata was removed from the accessibility helper and its tests. The project no longer builds or distributes frozen platform installers from CI.

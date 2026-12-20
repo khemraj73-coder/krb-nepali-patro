@@ -18,6 +18,6 @@ Each year record contains:
 - verified: whether the row is enabled for conversion.
 - notes: provenance and accuracy limitations.
 
-Only the pinned MIT-attributed BS 2083 row is bundled. The exact upstream copyright and permission notice is in src/krb_nepali_patro/data/NOTICE. The PWA mirror at src/krb_nepali_patro/web/data/bs_calendar.json must remain byte-identical.
+Only the pinned MIT-attributed BS 2080-2089 rows are bundled. The exact upstream copyright and permission notice is in src/krb_nepali_patro/data/NOTICE. The PWA mirror at src/krb_nepali_patro/web/data/bs_calendar.json must remain byte-identical.
 
 No holiday or festival schema/data file is bundled. User-created events are stored separately in local SQLite or browser localStorage.

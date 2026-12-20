@@ -1,7 +1,7 @@
 # Current feature inventory
 
 ## Calendar
-- BS 2083 ↔ Gregorian conversion using the MIT-attributed upstream calendar row.
+- BS 2080-2089 ↔ Gregorian conversion using the MIT-attributed upstream calendar rows.
 - Nepali and English month names and date formatting.
 - Strict coverage errors for unsupported years; no extrapolation.
 

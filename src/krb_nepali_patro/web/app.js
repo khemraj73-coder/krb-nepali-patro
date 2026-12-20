@@ -14,10 +14,17 @@ function parse(value) {
   return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
 }
 
+function coverageLabel() {
+  if (!state.calendar) return "";
+  const years = state.calendar.years.map(row => row.year).sort((a, b) => a - b);
+  if (!years.length) return "";
+  return ` उपलब्ध वर्ष: वि.सं. ${years[0]}-${years[years.length - 1]}।`;
+}
+
 function bsToAd(value) {
   const row = state.calendar.years.find(item => item.year === value.year);
   if (!row || value.month < 1 || value.month > 12 || value.day < 1 || value.day > row.month_lengths[value.month - 1]) {
-    throw new Error("यो वि.सं. मितिको रूपान्तरण उपलब्ध छैन।");
+    throw new Error("यो वि.सं. मितिको रूपान्तरण उपलब्ध छैन।" + coverageLabel());
   }
   const offset = row.month_lengths.slice(0, value.month - 1).reduce((sum, days) => sum + days, 0) + value.day - 1;
   const result = new Date(row.ad_start + "T00:00:00Z");
@@ -37,7 +44,7 @@ function adToBs(ad) {
       }
     }
   }
-  throw new Error("यो ईस्वी मितिको वि.सं. रूपान्तरण उपलब्ध छैन।");
+  throw new Error("यो ईस्वी मितिको वि.सं. रूपान्तरण उपलब्ध छैन।" + coverageLabel());
 }
 
 function render() {

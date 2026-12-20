@@ -40,9 +40,13 @@ def test_bs_age_rejects_future_birth_date():
         bs_age(NepaliDate(2083, 2, 1), NepaliDate(2083, 1, 1))
 
 
+def test_arithmetic_crosses_bundled_year_boundary():
+    assert add_days(NepaliDate(2083, 12, 30), 1) == NepaliDate(2084, 1, 1)
+
+
 def test_arithmetic_rejects_unavailable_years():
     with pytest.raises(CalendarRangeError):
-        add_days(NepaliDate(2083, 12, 30), 1)
+        add_days(NepaliDate(2089, 12, 30), 1)
 
 
 def test_format_and_parse_nepali_date():

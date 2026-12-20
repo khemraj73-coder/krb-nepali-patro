@@ -5,7 +5,7 @@
 A free, local-first Bikram Sambat calendar with a Python CLI/library, optional desktop calendar and an offline-capable PWA.
 
 ## What it does
-- Convert dates between Bikram Sambat and Gregorian calendars for the bundled supported year.
+- Convert dates between Bikram Sambat and Gregorian calendars for the bundled supported years (BS 2080-2089).
 - Browse a Nepali month in Nepali or English.
 - Create personal events and local reminders.
 - Export personal events as CSV and iCalendar.
@@ -14,12 +14,12 @@ A free, local-first Bikram Sambat calendar with a Python CLI/library, optional d
 
 ## Data and licence — kept simple
 - Original project code: MIT, see LICENSE.
-- Bundled BS 2083 calendar row: MIT-licensed upstream NepDate data, with the original notice included at src/krb_nepali_patro/data/NOTICE.
+- Bundled BS 2080-2089 calendar rows: MIT-licensed upstream NepDate data, with the original notice included at src/krb_nepali_patro/data/NOTICE.
 - Exact upstream revision and provenance: docs/DATA_SOURCES.md.
 - No government holiday transcriptions, tithi/festival tables, commercial calendar data, scraped website content, third-party fonts or third-party artwork are bundled.
 - The app does not display public holidays or religious festival dates. Personal events are entered by the user and stored locally.
 
-The calendar data is informational, not an official Government of Nepal calendar or endorsement. Only BS 2083 is bundled; other years are deliberately unsupported rather than guessed.
+The calendar data is informational, not an official Government of Nepal calendar or endorsement. Only BS 2080-2089 are bundled; other years are deliberately unsupported rather than guessed. BS 2084-2089 are upstream projections for future years, so verify important dates against the relevant authority.
 
 ## Install
 

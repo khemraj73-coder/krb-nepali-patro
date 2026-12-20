@@ -7,7 +7,7 @@
 - core/paths.py: per-user and portable data locations.
 - ui/: optional CustomTkinter desktop and compact widget.
 - web/: plain-JavaScript offline PWA, localStorage events, service worker and install manifest.
-- data/: one canonical MIT-attributed BS 2083 calendar row and its upstream NOTICE.
+- data/: canonical MIT-attributed BS 2080-2089 calendar rows and their upstream NOTICE.
 - web/data/: byte-identical mirror of canonical calendar JSON, verified by CI.
 - locales/ and themes/: project-owned Nepali-first language resources and palettes.
 

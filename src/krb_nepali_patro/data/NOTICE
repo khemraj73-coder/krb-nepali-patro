@@ -13,9 +13,11 @@ The upstream data file identifies its source as:
 
 The upstream NepDate data notice states that its calendar data was extracted from the
 RajuPrasai/NepDate project and used under the MIT License. The complete upstream data
-notice is reproduced below. This project only bundles the BS 2083 month-length row and
-derives its Gregorian start date using the upstream epoch and preceding upstream year rows.
-No upstream tithi, holiday or festival data is bundled.
+notice is reproduced below. This project bundles the BS 2080-2089 month-length rows and
+derives their Gregorian start dates using the upstream epoch and preceding upstream year
+rows. The original upstream CalendarOffsets.cs table covers BS 2001-2089; later rows in
+the upstream JSON are extrapolated and are not bundled. No upstream tithi, holiday or
+festival data is bundled.
 
 The calendar data in this directory (data/calendar/, data/patro/) was extracted from
 NepDate (https://github.com/RajuPrasai/NepDate, commit c6fff4f2f60ac01e31c086568320649627422ba1)
