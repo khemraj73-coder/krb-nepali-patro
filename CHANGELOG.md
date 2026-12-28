@@ -1,7 +1,7 @@
 # Changelog
 
-## Unreleased
-Version set to 0.5.0 in `_meta.py`, `pyproject.toml` and `desktop/package.json` (heading changes when the release is tagged).
+## [0.5.0] - 2026-12-28
+Version 0.5.0 in `_meta.py`, `pyproject.toml` and `desktop/package.json`. First release with installable apps for Windows (.exe installer), macOS (.dmg), Android (.apk) and iOS (unsigned .ipa), plus the web app on GitHub Pages. Download from https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.5.0.
 
 ### Phase 2
 - Recurrence: daily, weekly, monthly on the same BS day (clamped to shorter months) and yearly BS. Daily/weekly export as RRULE; BS monthly/yearly stay X-KRB properties.
@@ -13,6 +13,7 @@ Version set to 0.5.0 in `_meta.py`, `pyproject.toml` and `desktop/package.json` 
 - Soft glow on today; light haptics on taps (Capacitor Haptics, otherwise `navigator.vibrate`), toggleable. `build-apps.yml` installs `@capacitor/haptics@7`.
 - Branding: launch splash (logo, app name, tagline, author) that fades after ~900 ms and is skipped with reduced motion; Settings › About & download (version, author, email, GitHub, licence, GitHub Releases link). Values come from `_meta.py` through the generated `web/js/meta.js` (`scripts/sync_web_meta.py`, checked by `validate_web.py`). Phone app name "Nepali Patro"; Capacitor splash generated from `assets/splash.png` on #e8eef2.
 - Desktop: tray / menu-bar item with today's BS date and Open/Quit (Electron Tray API); closing the window hides it to the tray. Auto-update through electron-updater from GitHub Releases in packaged builds, with an on/off switch in the tray menu; `latest.yml`, `latest-mac.yml` and blockmaps are attached to tagged releases. macOS also builds a zip (needed by the updater).
+- Desktop release files use space-free names (`KRB-Nepali-Patro-Setup-<version>.exe`, `KRB-Nepali-Patro-<version>-win.zip`, `KRB-Nepali-Patro-<version>-<arch>.dmg/.zip`) so the names GitHub stores match `latest.yml`/`latest-mac.yml` and auto-update can find them.
 - Web code split into plain ES modules under `web/js/` (no bundler); the service worker precaches each module (cache v5).
 - Backup format version 2 adds to-dos, diary notes and money entries; version 1 backups still restore.
 

@@ -50,11 +50,13 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "artifactName": "KRB-Nepali-Patro-${version}-win.${ext}"
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "KRB-Nepali-Patro-Setup-${version}.${ext}"
     },
     "mac": {
       "target": [
@@ -74,7 +76,8 @@
         }
       ],
       "category": "public.app-category.productivity",
-      "identity": null
+      "identity": null,
+      "artifactName": "KRB-Nepali-Patro-${version}-${arch}.${ext}"
     },
     "linux": {
       "target": [

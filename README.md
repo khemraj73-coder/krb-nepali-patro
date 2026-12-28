@@ -48,12 +48,15 @@ The core has zero runtime dependencies. Desktop and export dependencies are opti
 
 ## Install the app
 
-| Platform | How |
-|---|---|
-| Windows | Download `KRB Nepali Patro Setup *.exe` (or the zip) from the latest Release. Choose More info, Run anyway if SmartScreen warns (the build is unsigned). |
-| macOS | Download the `.dmg` from the latest Release, drag the app to Applications, then right-click it and choose Open the first time (the build is unsigned). |
-| Android | Download `KRB-Nepali-Patro-Android.apk` from the latest Release and install it (allow installs from your browser). |
-| iPhone / iPad | Download `KRB-Nepali-Patro-iOS-unsigned.ipa` and sign it with your Apple ID using Sideloadly or AltStore (free accounts re-sign every 7 days), or open the GitHub Pages link in Safari and Add to Home Screen. |
+Download the files for your device from the [Releases page](https://github.com/khemraj73-coder/krb-nepali-patro/releases/latest) (current version: [v0.5.0](https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.5.0)). The builds are not code-signed.
+
+| Platform | File | How |
+|---|---|---|
+| Windows | `KRB-Nepali-Patro-Setup-0.5.0.exe` (installer; a portable `.zip` is also attached) | Run the installer. If SmartScreen warns, choose More info, Run anyway. The app sits in the tray and updates itself from GitHub Releases. |
+| macOS | `KRB-Nepali-Patro-0.5.0-arm64.dmg` (Apple silicon) or `KRB-Nepali-Patro-0.5.0-x64.dmg` (Intel) | Open the `.dmg`, drag the app to Applications, then right-click it and choose Open the first time. |
+| Android | `KRB-Nepali-Patro-Android.apk` | Download and open the APK, allowing installs from your browser when asked. |
+| iPhone / iPad | `KRB-Nepali-Patro-iOS-unsigned.ipa` | Unsigned: it must be signed and sideloaded with your own Apple ID (for example Sideloadly or AltStore; free accounts re-sign every 7 days). Or use the web app below and choose Share › Add to Home Screen in Safari. |
+| Web (any device) | https://khemraj73-coder.github.io/krb-nepali-patro/ | Open in a browser and install it as an app (PWA). Available once GitHub Pages is live. |
 
 ## Personal events
 
