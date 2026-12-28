@@ -6,6 +6,7 @@
   "main": "main.js",
   "author": "Khemraj Bhattarai",
   "license": "MIT",
+  "homepage": "https://github.com/khemraj73-coder/krb-nepali-patro",
   "private": true,
   "scripts": {
     "prepare-web": "node -e \"require('fs').cpSync('../src/krb_nepali_patro/web','web',{recursive:true})\"",
