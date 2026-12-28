@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-12-28 — Web feature set, app logo and native reminders
+- The approved logo (`web/icon.svg`, Himalaya and sun, no text) is original artwork made for this project and is MIT-licensed with the code. It is the single logo for the PWA, favicon, Electron and Capacitor builds; PNG sizes are rendered from the SVG and committed (`web/icon-*.png`, `web/apple-touch-icon.png`, `desktop/build/icon.png`, `assets/icon.png`).
+- Capacitor `@capacitor/local-notifications@7` (MIT) and `@capacitor/assets@3` (MIT) are installed only in CI. The web code uses the plugin only when `window.Capacitor.Plugins.LocalNotifications` exists; browsers keep the foreground Notification path.
+- "Add to Google Calendar" is a plain link opened by the user; there is no account linking, API call or sync. Shared event links carry the event in the URL hash, which browsers do not send to servers; outside http(s) (desktop/mobile shells) links use the GitHub Pages address.
+- .ics import keeps wall-clock times for TZID values and converts UTC (Z) times to Nepal time; events outside BS 2080-2089 are skipped and counted, never extrapolated.
+- The age calculator accepts birth dates only from BS 2080 because no data before it is bundled.
+
 ## 2026-12-28 — One Soft UI app for Windows, macOS, Android and iOS
 The maintainer asked for real installable apps on every platform with one identical Soft UI (neumorphic) design. The plain-JavaScript web app in `src/krb_nepali_patro/web` is now the single UI codebase, redesigned to the maintainer's Soft UI spec and driven by the bundled BS 2080-2089 data. This partly reverses the 2026-12-12 distribution simplification without restoring tray, Windows COM startup, PyInstaller, Inno Setup or any removed data.
 - Windows and macOS: Electron (MIT) shell in `desktop/`, built by electron-builder (MIT) in CI into a Windows installer and zip, and a macOS DMG. The web app is served from a private `app://` origin; no remote content is loaded.

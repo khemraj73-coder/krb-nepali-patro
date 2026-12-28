@@ -17,6 +17,7 @@ The project was deliberately simplified to avoid ambiguous data rights and unnec
 - [x] Previous GitHub Actions run 49029082005 passed on Python 3.12 and 3.15; package-smoke also passed after the accessibility cleanup. That run predates the BS 2080-2089 extension.
 - [x] Local Windows/Python 3.12 verification on 2026-12-20 after the extension: 48 tests passed; Ruff and all validators passed; Node syntax checks passed.
 - [ ] Soft UI redesign and installable apps (Electron Windows/macOS, Capacitor Android/iOS, GitHub Pages) added 2026-12-28; CI build and on-device checks pending.
+- [x] 2026-12-28 web feature set (dark mode, swipe, year view, AD numbers, calculators, upcoming, categories/edit/search, backup/restore, .ics import, share image/link, Google Calendar link, print, accent, large text, intro, native reminders via Capacitor) and the approved original app logo. Verified locally in headless Chromium at 420x860: 46 scripted checks, zero console errors; validators, pytest and Ruff pass. CI app builds and on-device checks pending.
 - [ ] Complete manual PWA/desktop checks on target devices (not possible to certify from hosted CI alone).
 - [ ] Review the public Git history caveat: old CC0 notice and removed historical data remain accessible in prior commits; current file edits do not erase history.
 

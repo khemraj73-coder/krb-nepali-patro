@@ -19,12 +19,62 @@
   "build": {
     "appId": "com.khemraj.krbnepalipatro",
     "productName": "KRB Nepali Patro",
-    "files": ["main.js", "web/**/*"],
-    "extraResources": [{ "from": "legal", "to": "legal", "filter": ["**/*"] }],
-    "directories": { "output": "release" },
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "zip", "arch": ["x64"] }] },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
-    "mac": { "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }], "category": "public.app-category.productivity", "identity": null },
-    "linux": { "target": ["AppImage"], "category": "Office" }
+    "files": [
+      "main.js",
+      "web/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "legal",
+        "to": "legal",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "identity": null
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office"
+    },
+    "icon": "build/icon.png"
   }
 }
