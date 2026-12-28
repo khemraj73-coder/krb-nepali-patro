@@ -88,6 +88,15 @@ const AT = {
 
 export const purnimantaMonth = (amanta, n) => n > 15 ? (amanta + 1) % 12 : amanta;
 
+/* Rahu Kaal: the daytime (sunrise to sunset) split into eight equal parts; the part depends on the weekday
+   (Sunday 8th, Monday 2nd, Tuesday 7th, Wednesday 5th, Thursday 6th, Friday 4th, Saturday 3rd). */
+const RAHU_PART = [7, 1, 6, 4, 5, 3, 2];
+export function rahuKaal(rise, set, dow) {
+  const part = (set - rise) / 8;
+  const start = Math.round(rise + RAHU_PART[dow] * part);
+  return { start, end: Math.round(start + part) };
+}
+
 const dayCache = new Map();
 /* Panchang for a Nepal civil date given as UTC-midnight ms. */
 export function dayInfo(dayUtcMs) {
@@ -100,6 +109,12 @@ export function dayInfo(dayUtcMs) {
   const jd = A.jdFromMs(rise);
   const nak = Math.floor(A.siderealMoon(jd) / (360 / 27)) % 27;
   const elong = A.elongation(jd);
+  const nakEnd = A.msFromJd(A.solve(A.siderealMoon, ((nak + 1) * 360 / 27) % 360, jd + (((nak + 1) * 360 / 27 - A.siderealMoon(jd) + 360) % 360) / 13.18, 13.18));
+  const yAng = A.yogaAngle(jd);
+  const yoga = Math.floor(yAng / (360 / 27)) % 27;
+  const yogaEnd = A.msFromJd(A.solve(A.yogaAngle, ((yoga + 1) * 360 / 27) % 360, jd + (((yoga + 1) * 360 / 27 - yAng + 360) % 360) / 14.17, 14.17));
+  const half = Math.min(59, Math.floor(elong / 6));
+  const karanaEnd = A.msFromJd(A.solve(A.elongation, ((half + 1) * 6) % 360, jd + (((half + 1) * 6 - elong + 360) % 360) / 12.19, 12.19));
   const nextRise = sunTimes(dayUtcMs + A.DAY_MS).rise;
   const next = tithiAt(nextRise);
   v = {
@@ -109,7 +124,10 @@ export function dayInfo(dayUtcMs) {
     kshayaNext: Boolean(next && next.n !== (t.n % 30) + 1 && next.n !== t.n),
     vriddhi: Boolean(next && next.n === t.n),
     amanta: L.month, adhik: L.adhik, month: purnimantaMonth(L.month, t.n),
-    nakshatra: nak, illumination: (1 - Math.cos(elong * Math.PI / 180)) / 2, elongation: elong
+    nakshatra: nak, nakshatraEnd: nakEnd, yoga, yogaEnd, karana: half, karanaEnd,
+    moonRashi: Math.floor(A.siderealMoon(jd) / 30) % 12, sunRashi: Math.floor(A.siderealSun(jd) / 30) % 12,
+    rahuKaal: rahuKaal(rise, set, new Date(dayUtcMs).getUTCDay()),
+    illumination: (1 - Math.cos(elong * Math.PI / 180)) / 2, elongation: elong
   };
   dayCache.set(dayUtcMs, v);
   return v;

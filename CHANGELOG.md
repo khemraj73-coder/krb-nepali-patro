@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.7.0] - 2026-12-29
+Version 0.7.0 in `_meta.py`, `pyproject.toml`, `desktop/package.json` and `CITATION.cff`. Download from https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.7.0.
+
+### Full panchang (पूरा पञ्चाङ्ग, computed on the device)
+- Date details now show all five limbs of the panchang: tithi, vaar, nakshatra, **yoga** and **karana**, each with the time it ends (Nepal time, "next day" when it runs past midnight). Yoga is the sum of the sidereal Sun and Moon in 27 parts of 13°20′; karana is half a tithi (6° of elongation), with the 7 movable and 4 fixed karanas.
+- **Moon sign (चन्द्र राशि)** and **Sun sign (सूर्य राशि)** from the sidereal longitudes (Lahiri), and **day length (दिनमान)**.
+- New helpers in `web/js/astro.js` (`yogaAngle`, exported `solve`, yoga/karana/rashi names) and fields in `dayInfo` (`yoga`, `yogaEnd`, `karana`, `karanaEnd`, `nakshatraEnd`, `moonRashi`, `sunRashi`, `rahuKaal`).
+
+### Rahu Kaal (राहु काल)
+- The daytime from sunrise to sunset is split into eight equal parts and the weekday's part is shown (Sunday 8th, Monday 2nd, Tuesday 7th, Wednesday 5th, Thursday 6th, Friday 4th, Saturday 3rd). A red "अहिले / now" badge appears while it is running.
+
+### Copy panchang
+- New copy button on the panchang card copies the date, the whole panchang, the day's computed festivals and the "computed, may differ by a day" note as plain text in the current language, ready to paste into a chat.
+
+### Tests
+- `tests/js/panchang_check.mjs` checks every day of BS 2080–2089 (3,654 days): yoga, karana and nakshatra end after sunrise within their expected span, karana follows the tithi, moon sign agrees with the nakshatra, Rahu Kaal is the weekday's eighth part inside daylight, Kathmandu day length stays between 10 h and 14 h. New pytest `test_full_panchang_is_self_consistent`. Festival check still 49/49. Service worker cache v8.
+
 ## [0.6.1] - 2026-12-28
 Version 0.6.1 in `_meta.py`, `pyproject.toml` and `desktop/package.json`. Download from https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.6.1.
 

@@ -83,9 +83,11 @@ export function ayanamsa(jd) {
 }
 export const siderealSun = (jd) => norm(sunLongitude(jd) - ayanamsa(jd));
 export const siderealMoon = (jd) => norm(moonLongitude(jd) - ayanamsa(jd));
+/* Yoga angle: sum of the sidereal longitudes of the Sun and the Moon (27 yogas of 13°20′). */
+export const yogaAngle = (jd) => norm(siderealSun(jd) + siderealMoon(jd));
 
 /* Solve f(jd) = target (degrees, circular) near a guess; f advances at ~rate °/day. */
-function solve(f, target, guess, rate) {
+export function solve(f, target, guess, rate) {
   let jd = guess;
   for (let i = 0; i < 40; i++) {
     const diff = wrap180(f(jd) - target);
@@ -155,6 +157,18 @@ export const LUNAR_MONTH_NE = ["चैत्र", "वैशाख", "ज्य�
 export const LUNAR_MONTH_EN = ["Chaitra", "Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun"];
 export const NAKSHATRA_NE = ["अश्विनी", "भरणी", "कृत्तिका", "रोहिणी", "मृगशिरा", "आर्द्रा", "पुनर्वसु", "पुष्य", "आश्लेषा", "मघा", "पूर्वफाल्गुनी", "उत्तरफाल्गुनी", "हस्त", "चित्रा", "स्वाती", "विशाखा", "अनुराधा", "ज्येष्ठा", "मूल", "पूर्वाषाढा", "उत्तराषाढा", "श्रवण", "धनिष्ठा", "शतभिषा", "पूर्वभाद्रपद", "उत्तरभाद्रपद", "रेवती"];
 export const NAKSHATRA_EN = ["Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"];
+
+/* Yogas, index 0 = Vishkambha (sum of sidereal Sun and Moon, 13°20′ each). */
+export const YOGA_NE = ["विष्कम्भ", "प्रीति", "आयुष्मान्", "सौभाग्य", "शोभन", "अतिगण्ड", "सुकर्मा", "धृति", "शूल", "गण्ड", "वृद्धि", "ध्रुव", "व्याघात", "हर्षण", "वज्र", "सिद्धि", "व्यतीपात", "वरीयान्", "परिघ", "शिव", "सिद्ध", "साध्य", "शुभ", "शुक्ल", "ब्रह्म", "ऐन्द्र", "वैधृति"];
+export const YOGA_EN = ["Vishkambha", "Priti", "Ayushman", "Saubhagya", "Shobhana", "Atiganda", "Sukarma", "Dhriti", "Shula", "Ganda", "Vriddhi", "Dhruva", "Vyaghata", "Harshana", "Vajra", "Siddhi", "Vyatipata", "Variyana", "Parigha", "Shiva", "Siddha", "Sadhya", "Shubha", "Shukla", "Brahma", "Indra", "Vaidhriti"];
+/* Karanas: 7 movable (repeating) then 4 fixed. */
+export const KARANA_NE = ["बव", "बालव", "कौलव", "तैतिल", "गर", "वणिज", "विष्टि", "शकुनि", "चतुष्पद", "नाग", "किंस्तुघ्न"];
+export const KARANA_EN = ["Bava", "Balava", "Kaulava", "Taitila", "Gara", "Vanija", "Vishti (Bhadra)", "Shakuni", "Chatushpada", "Naga", "Kimstughna"];
+/* Half-tithi number 0–59 (elongation / 6°) → index into KARANA_NE/EN. */
+export const karanaNameIndex = (k) => k === 0 ? 10 : k >= 57 ? 7 + (k - 57) : (k - 1) % 7;
+/* Sidereal signs (rashi), index 0 = Mesha. */
+export const RASHI_NE = ["मेष", "वृष", "मिथुन", "कर्कट", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुम्भ", "मीन"];
+export const RASHI_EN = ["Mesha (Aries)", "Vrisha (Taurus)", "Mithuna (Gemini)", "Karkata (Cancer)", "Simha (Leo)", "Kanya (Virgo)", "Tula (Libra)", "Vrishchika (Scorpio)", "Dhanu (Sagittarius)", "Makara (Capricorn)", "Kumbha (Aquarius)", "Meena (Pisces)"];
 
 /* Tithi number 1–30 (1–15 shukla, 16–29 krishna, 30 aunsi) → index into TITHI_NE/EN. */
 export const tithiNameIndex = (n) => n === 30 ? 15 : (n - 1) % 15;

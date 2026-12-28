@@ -37,6 +37,13 @@ def test_sankranti_mostly_matches_bundled_month_starts():
     assert result["withinOneDay"] / result["total"] >= 0.8
 
 
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_full_panchang_is_self_consistent():
+    result = _run()["fullPanchang"]
+    assert result["days"] >= 3650
+    assert result["errorCount"] == 0, result["errors"]
+
+
 def test_no_festival_dataset_is_bundled():
     web = ROOT / "src/krb_nepali_patro/web"
     assert not any(p.suffix == ".json" and p.name != "bs_calendar.json" for p in (web / "data").iterdir())

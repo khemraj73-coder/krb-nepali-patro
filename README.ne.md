@@ -50,11 +50,11 @@ PDF/PNG निर्यातका लागि:
 
 ## App install गर्ने तरिका
 
-आफ्नो device का लागि file [Releases पेज](https://github.com/khemraj73-coder/krb-nepali-patro/releases/latest) बाट डाउनलोड गर्नुहोस् (हालको संस्करण: [v0.6.1](https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.6.1))। Build हरू code-signed छैनन्।
+आफ्नो device का लागि file [Releases पेज](https://github.com/khemraj73-coder/krb-nepali-patro/releases/latest) बाट डाउनलोड गर्नुहोस् (हालको संस्करण: [v0.7.0](https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.7.0))। Build हरू code-signed छैनन्।
 
-- Windows: `KRB-Nepali-Patro-Setup-0.6.1.exe` installer चलाउनुहोस् (portable `.zip` पनि छ)। SmartScreen ले चेतावनी दिए More info, Run anyway रोज्नुहोस्। App tray मा बस्छ र GitHub Releases बाट आफैँ update हुन्छ।
-- macOS: `KRB-Nepali-Patro-0.6.1-arm64.dmg` (Apple silicon) वा `KRB-Nepali-Patro-0.6.1-x64.dmg` (Intel) खोली app लाई Applications मा तान्नुहोस्, पहिलो पटक right-click गरी Open।
-- Linux: `KRB-Nepali-Patro-0.6.1-x86_64.AppImage` वा `krb-nepali-patro_0.6.1_amd64.deb` (arm64 का लागि `KRB-Nepali-Patro-0.6.1-arm64.AppImage`, `krb-nepali-patro_0.6.1_arm64.deb`)। AppImage: `chmod +x KRB-Nepali-Patro-0.6.1-x86_64.AppImage` गरी चलाउनुहोस् (कुनै distribution मा `libfuse2` चाहिन्छ); यो GitHub Releases बाट आफैँ update हुन्छ। Debian/Ubuntu: `sudo apt install ./krb-nepali-patro_0.6.1_amd64.deb` गरी app menu (Office › Calendar) बाट "KRB Nepali Patro" खोल्नुहोस्।
+- Windows: `KRB-Nepali-Patro-Setup-0.7.0.exe` installer चलाउनुहोस् (portable `.zip` पनि छ)। SmartScreen ले चेतावनी दिए More info, Run anyway रोज्नुहोस्। App tray मा बस्छ र GitHub Releases बाट आफैँ update हुन्छ।
+- macOS: `KRB-Nepali-Patro-0.7.0-arm64.dmg` (Apple silicon) वा `KRB-Nepali-Patro-0.7.0-x64.dmg` (Intel) खोली app लाई Applications मा तान्नुहोस्, पहिलो पटक right-click गरी Open।
+- Linux: `KRB-Nepali-Patro-0.7.0-x86_64.AppImage` वा `krb-nepali-patro_0.7.0_amd64.deb` (arm64 का लागि `KRB-Nepali-Patro-0.7.0-arm64.AppImage`, `krb-nepali-patro_0.7.0_arm64.deb`)। AppImage: `chmod +x KRB-Nepali-Patro-0.7.0-x86_64.AppImage` गरी चलाउनुहोस् (कुनै distribution मा `libfuse2` चाहिन्छ); यो GitHub Releases बाट आफैँ update हुन्छ। Debian/Ubuntu: `sudo apt install ./krb-nepali-patro_0.7.0_amd64.deb` गरी app menu (Office › Calendar) बाट "KRB Nepali Patro" खोल्नुहोस्।
 - Android: `KRB-Nepali-Patro-Android.apk` डाउनलोड गरी install गर्नुहोस् (browser बाट install गर्न अनुमति दिनुहोस्)।
 - iPhone/iPad: `KRB-Nepali-Patro-iOS-unsigned.ipa` unsigned छ, त्यसैले आफ्नै Apple ID ले sign गरी sideload गर्नुपर्छ (जस्तै Sideloadly वा AltStore; free account मा ७ दिनमा फेरि sign)। वा तलको वेब एप Safari मा खोलेर Share › Add to Home Screen गर्नुहोस्।
 - वेब (जुनसुकै device): https://khemraj73-coder.github.io/krb-nepali-patro/ — browser मा खोलेर app (PWA) को रूपमा install गर्नुहोस्। GitHub Pages सक्रिय भएपछि उपलब्ध हुन्छ।
