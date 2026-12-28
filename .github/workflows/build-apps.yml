@@ -1,0 +1,101 @@
+name: Build apps (Windows, macOS, Android)
+# Builds installable apps from the existing desktop UI and offline PWA.
+# Runs on version tags (v*) and on demand. Tagged runs attach the files to the GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: [".github/workflows/build-apps.yml", "build_entry.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: KRB-Nepali-Patro-Windows-x64.zip
+          - os: macos-latest
+            artifact: KRB-Nepali-Patro-macOS-arm64.zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install app and build tool
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ".[desktop]" "pyinstaller>=6.11"
+      - name: Prepare licence notices
+        run: |
+          mkdir -p dist
+          python scripts/prepare_release_notices.py
+        shell: bash
+      - name: Build
+        run: >
+          pyinstaller --noconfirm --windowed --name "KRB-Nepali-Patro"
+          --collect-all customtkinter --collect-data krb_nepali_patro
+          --collect-submodules plyer --collect-submodules krb_nepali_patro
+          build_entry.py
+        shell: bash
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse dist/legal dist/KRB-Nepali-Patro/legal
+          Compress-Archive -Path dist/KRB-Nepali-Patro/* -DestinationPath ${{ matrix.artifact }}
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p pkg && cp -R "dist/KRB-Nepali-Patro.app" pkg/ && cp -R dist/legal pkg/legal
+          ditto -c -k --keepParent pkg ${{ matrix.artifact }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.artifact }}
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Wrap the PWA with Capacitor
+        run: |
+          mkdir android-shell && cd android-shell
+          npm init -y >/dev/null
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          cp -R ../src/krb_nepali_patro/web www
+          npx cap init "KRB Nepali Patro" com.khemraj.krbnepalipatro --web-dir www
+          npx cap add android
+          npx cap sync android
+      - name: Build debug APK
+        run: |
+          cd android-shell/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../KRB-Nepali-Patro-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KRB-Nepali-Patro-Android.apk
+          path: KRB-Nepali-Patro-Android.apk
+          if-no-files-found: error
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: KRB-Nepali-Patro-Android.apk

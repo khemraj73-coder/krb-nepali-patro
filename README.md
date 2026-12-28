@@ -44,7 +44,16 @@ Optional PDF/PNG export:
     krb-patro export-pdf 2083 1 --output baisakh.pdf
     krb-patro export-image 2083 1 --output baisakh.png
 
-The core has zero runtime dependencies. Desktop and export dependencies are optional. The project deliberately distributes source/PWA rather than frozen installers to avoid unnecessary build-time licence and installer obligations.
+The core has zero runtime dependencies. Desktop and export dependencies are optional. Installable apps are built in CI (see docs/DECISIONS.md, 2026-12-28).
+
+## Install the app
+
+| Platform | How |
+|---|---|
+| iPhone / iPad | Open the GitHub Pages link in Safari, tap Share, then Add to Home Screen. Works offline. |
+| Android | Download `KRB-Nepali-Patro-Android.apk` from the latest Release and install it, or add the GitHub Pages link to the home screen from Chrome. |
+| Windows | Download `KRB-Nepali-Patro-Windows-x64.zip` from the latest Release, unzip, run `KRB-Nepali-Patro.exe`. Choose More info, Run anyway if SmartScreen warns (the build is unsigned). |
+| macOS | Download `KRB-Nepali-Patro-macOS-arm64.zip`, unzip, right-click the app and choose Open the first time (the build is unsigned). |
 
 ## Personal events
 

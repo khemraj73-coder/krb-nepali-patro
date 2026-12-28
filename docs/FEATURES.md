@@ -20,7 +20,7 @@
 - No public holiday, tithi or festival dataset.
 - No government document transcription or commercial calendar data.
 - No scraped content, third-party artwork or bundled third-party fonts.
-- No tray/Windows COM startup integration or frozen installer build chain.
+- No tray or Windows COM startup integration. Frozen apps are built only in CI (see DECISIONS 2026-12-28).
 - No accounts, telemetry, advertising or remote event sync.
 
 ## Licence model

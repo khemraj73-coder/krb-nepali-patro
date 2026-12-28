@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Added `pages.yml` to publish the offline PWA on GitHub Pages so it installs on iPhone, iPad, Android and desktop browsers.
+- Added `build-apps.yml` to build an unsigned Windows app, an unsigned macOS app and an Android debug APK on version tags, attached to the GitHub Release.
+- Removed the stale `tray` command from `build_entry.py` (the tray module was removed in 0.3.0).
+- Recorded the distribution decision in docs/DECISIONS.md and extended the release validator.
+
 ## 0.4.0 — 2026-12-20
 - Extended bundled calendar coverage from BS 2083 only to BS 2080-2089 using the same pinned MIT-licensed NepDate dataset.
 - Cross-checked all ten month-length rows against the original RajuPrasai/NepDate CalendarOffsets.cs table, which covers BS 2001-2089; deliberately did not bundle later upstream extrapolations.

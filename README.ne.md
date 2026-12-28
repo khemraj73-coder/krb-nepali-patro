@@ -44,7 +44,13 @@ PDF/PNG निर्यातका लागि:
     krb-patro export-pdf 2083 1 --output baisakh.pdf
     krb-patro export-image 2083 1 --output baisakh.png
 
-मुख्य पुस्तकालयमा कुनै बाह्य runtime निर्भरता छैन। Desktop र export का निर्भरता चाहिएको सुविधा प्रयोग गर्दा मात्र स्थापना हुन्छ। अनावश्यक installer तथा binary-build लाइसेन्स झन्झट घटाउन परियोजना source र PWA वितरणमा केन्द्रित छ।
+मुख्य पुस्तकालयमा कुनै बाह्य runtime निर्भरता छैन। Desktop र export का निर्भरता चाहिएको सुविधा प्रयोग गर्दा मात्र स्थापना हुन्छ। Install गर्न मिल्ने app हरू CI मा बन्छन्।
+
+## App install गर्ने तरिका
+- iPhone/iPad: GitHub Pages link Safari मा खोल्नुहोस्, Share थिच्नुहोस्, Add to Home Screen।
+- Android: Release बाट `KRB-Nepali-Patro-Android.apk` डाउनलोड गरी install गर्नुहोस्।
+- Windows: Release बाट Windows zip डाउनलोड, unzip, `KRB-Nepali-Patro.exe` चलाउनुहोस् (unsigned भएकाले SmartScreen ले चेतावनी दिन सक्छ)।
+- macOS: macOS zip डाउनलोड, unzip, पहिलो पटक right-click गरी Open।
 
 ## व्यक्तिगत कार्यक्रम
 

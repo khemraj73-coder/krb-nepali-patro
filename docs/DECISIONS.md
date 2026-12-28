@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-12-28 — Installable apps for Windows, macOS, Android and iOS
+The maintainer asked for real installable apps on every platform. This partly reverses the 2026-12-12 distribution simplification, without restoring tray, Windows COM startup, Inno Setup or any removed data.
+- iPhone/iPad and any browser: the existing offline PWA is deployed to GitHub Pages (`pages.yml`) and installed with Add to Home Screen. No App Store build: that needs an Apple Developer Program membership and signing.
+- Windows and macOS: CI-only PyInstaller builds of the existing CustomTkinter UI (`build-apps.yml`), zipped with the licence notices from `scripts/prepare_release_notices.py`. PyInstaller is not added to package extras. PyInstaller is GPL-2.0 with a bootloader exception that permits distributing bundled apps under the project's own licence; this is a maintainer note, not legal approval. Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper will warn on first launch.
+- Android: the PWA is wrapped with Capacitor (MIT) into a debug APK in CI for side-loading. A signed Play Store release needs a Google Play developer account and a release keystore kept in repository secrets.
+- No new data, telemetry, accounts or network features are introduced.
+
 ## 2026-12-20 — Extend bundled coverage to BS 2080-2089
 Extend the bundled calendar from the single BS 2083 row to BS 2080-2089 from the same pinned MIT NepDate dataset. Stop at 2089 because the original RajuPrasai/NepDate CalendarOffsets.cs table covers BS 2001-2089; later upstream JSON rows are extrapolations and are not bundled. Document that BS 2084-2089 are future-year upstream projections that may change, and make coverage errors name the supported BS and AD ranges.
 

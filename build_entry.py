@@ -13,10 +13,7 @@ if sys.platform == "win32":
 
 def main():
     command = sys.argv[1] if len(sys.argv) > 1 else "desktop"
-    if command == "tray":
-        from krb_nepali_patro.ui.tray import launch_tray
-        launch_tray()
-    elif command == "widget":
+    if command == "widget":
         from krb_nepali_patro.ui.widget import launch_widget
         launch_widget()
     else:
