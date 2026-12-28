@@ -5,6 +5,7 @@ import { $, el, keyOf, toast, download } from "./util.js";
 import { t, digits, monthName, weekdayName, formatAd, formatBs, AD_MONTHS, WEEKDAYS_FULL_EN, WEEKDAYS_SHORT_EN, WEEKDAYS_TINY_NE, shortWeekdays } from "./i18n.js";
 import { bsToAd, monthLength, dateWords } from "./calendar.js";
 import { eventsOn } from "./events.js";
+import { panchangOn, festivalsOn, festName, tithiLine, tithiName } from "./parva.js";
 
 function wrapText(ctx, text, maxWidth) {
   const lines = [];
@@ -51,21 +52,36 @@ export function renderDateCanvas(bs) {
   ctx.fillText("KRB NEPALI-PATRO", W / 2, y + 120);
   ctx.fillStyle = dow === 6 ? css("--accent") : css("--text-primary");
   ctx.font = `500 62px ${font}`;
-  ctx.fillText(weekdayName(dow), W / 2, y + 250);
+  ctx.fillText(weekdayName(dow), W / 2, y + 225);
   ctx.fillStyle = css("--accent");
-  ctx.font = `300 330px ${font}`;
-  ctx.fillText(digits(bs.day), W / 2, y + 590);
+  ctx.font = `300 300px ${font}`;
+  ctx.fillText(digits(bs.day), W / 2, y + 535);
   ctx.fillStyle = css("--text-primary");
   ctx.font = `500 68px ${font}`;
-  ctx.fillText(`${monthName(bs.month)} ${digits(bs.year)}`, W / 2, y + 700);
+  ctx.fillText(`${monthName(bs.month)} ${digits(bs.year)}`, W / 2, y + 635);
   ctx.fillStyle = css("--text-secondary");
   ctx.font = `500 40px ${font}`;
-  ctx.fillText(`${WEEKDAYS_FULL_EN[dow]}, ${formatAd(ad)}`, W / 2, y + 770);
+  ctx.fillText(`${WEEKDAYS_FULL_EN[dow]}, ${formatAd(ad)}`, W / 2, y + 700);
+  const info = panchangOn(bs);
+  const fests = festivalsOn(bs, true);
+  let yy = y + 700;
+  if (info) {
+    yy += 66;
+    ctx.fillStyle = css("--text-primary");
+    ctx.font = `500 44px ${font}`;
+    ctx.fillText(tithiLine(info), W / 2, yy);
+  }
+  if (fests.length) {
+    yy += 62;
+    ctx.fillStyle = css("--holiday") || css("--accent");
+    ctx.font = `600 44px ${font}`;
+    wrapText(ctx, fests.slice(0, 2).map(festName).join(" · "), w - 140).slice(0, 1).forEach((line) => ctx.fillText(line, W / 2, yy));
+  }
   ctx.strokeStyle = css("--accent"); ctx.lineWidth = 5; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(W / 2 - 50, y + 830); ctx.lineTo(W / 2 + 50, y + 830); ctx.stroke();
-  ctx.fillStyle = css("--text-primary");
-  ctx.font = `500 38px ${font}`;
-  wrapText(ctx, dateWords(bs)[state.lang === "ne" ? "ne" : "en"], w - 140).slice(0, 3).forEach((line, i) => ctx.fillText(line, W / 2, y + 905 + i * 54));
+  ctx.beginPath(); ctx.moveTo(W / 2 - 50, yy + 48); ctx.lineTo(W / 2 + 50, yy + 48); ctx.stroke();
+  ctx.fillStyle = css("--text-secondary");
+  ctx.font = `500 34px ${font}`;
+  wrapText(ctx, dateWords(bs)[state.lang === "ne" ? "ne" : "en"], w - 160).slice(0, 2).forEach((line, i) => ctx.fillText(line, W / 2, yy + 112 + i * 48));
   ctx.fillStyle = css("--text-faint");
   ctx.font = `500 28px ${font}`;
   ctx.fillText("krb-nepali-patro", W / 2, y + h - 50);
@@ -105,9 +121,14 @@ function printMonthTable(ym, compact) {
           if (evs.length) td.classList.add("ev");
         } else {
           const ad = bsToAd(cell);
+          const info = panchangOn(cell);
+          const fests = festivalsOn(cell);
+          if (fests.some((f) => f.major)) td.classList.add("sat");
           td.append(
             el("span", { className: "p-ad", text: ad.getUTCDate() === 1 || day === 1 ? `${AD_MONTHS[ad.getUTCMonth()]} ${ad.getUTCDate()}` : String(ad.getUTCDate()) }),
             el("span", { className: "p-day", text: digits(day) }),
+            info && state.showTithi ? el("span", { className: "p-tithi", text: tithiName(info.tithi) }) : null,
+            ...fests.slice(0, 2).map((f) => el("span", { className: "p-ev p-fest", text: festName(f) })),
             ...evs.slice(0, 3).map((ev) => el("span", { className: "p-ev", text: `${ev.time ? digits(ev.time) + " " : ""}${ev.title}` }))
           );
         }

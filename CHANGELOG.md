@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.6.0] - 2026-12-28
+Version 0.6.0 in `_meta.py`, `pyproject.toml` and `desktop/package.json`. Download from https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.6.0.
+
+### Tithi and festivals (computed on the device)
+- Own panchang engine (`web/js/astro.js`, `web/js/panchang.js`): Sun and Moon longitudes (Meeus), sunrise/sunset at Kathmandu, tithi at sunrise with its end time, paksha, lunar month with adhik maas (purnimanta naming), nakshatra (Lahiri), moon phase and illumination. No network, no bundled tithi or festival table.
+- Festivals computed from tithi rules for BS 2080–2089: Dashain (Ghatasthapana, Fulpati, Maha Ashtami, Maha Navami, Vijaya Dashami, Kojagrat Purnima), Tihar (Kag, Kukur/Narak Chaturdashi, Laxmi Puja, Govardhan/Mha Puja, Bhai Tika), Chhath, Haritalika Teej, Ganesh Chaturthi, Rishi Panchami, Janai Purnima, Gai Jatra, Krishna Janmashtami, Kushe Aunsi, Indra Jatra, Maha Shivaratri, Fagu Purnima (hills and Terai), Buddha Jayanti/Ubhauli, Mata Tirtha Aunsi, Ram Navami, Chaite Dashain, Ghode Jatra, Akshaya Tritiya, Naag Panchami, Guru Purnima, Harishayani and Haribodhini Ekadashi, Bala Chaturdashi, Bibaha Panchami, Udhauli/Yomari Punhi, Sonam Lhosar, Shree Panchami; national days on fixed BS dates (New Year, Loktantra, Ganatantra, Constitution Day, Tamu Lhosar, Prithvi Jayanti, Maghe and Saune Sankranti, Martyrs' Day, Prajatantra Diwas) and Women's Day, Labour Day, Christmas.
+- Shown as "पर्व तथा दिवस (गणना गरिएको)" with a note that dates may differ by a day from the official panchang or government notice; not an official holiday list.
+- Validation: `tests/js/panchang_check.mjs` (also run by pytest and CI) — 49/49 festival dates from 2023–2025 match publicly reported dates; adhik Shrawan 2023 and adhik Jestha 2026 detected.
+
+### Calendar UI
+- Tithi under every day; festival names on the grid; Saturdays and major days in red; both switchable in Settings (included in backups).
+- Header panchang line with moon icon; date details show tithi (until when), paksha, lunar month, nakshatra, sunrise, sunset, moon illumination and the day's festivals.
+- Festivals screen (new top-bar button): countdown to the next major festival, All/Major filter, search in Nepali or English, tap to jump.
+- Festivals in search results, in the upcoming 30 days, in the event pill and day list, on the share card and in the month print.
+- Export festivals of the shown BS year as .ics (all-day events).
+- Tools: AD → BS converter with weekday and tithi, and quick jump.
+- Desktop keyboard shortcuts: T today, N new event, / search, F festivals, W/M/Y views, S settings, L language (listed in Settings › About).
+
+### Logo
+- New app logo: the owner's own artwork (supplied 2026-12-28) for the PWA (192/512, maskable 512, apple-touch 180, favicon 16/32/ico), splash, intro, Settings › About, Electron (`desktop/build/icon.png` 1024) and Capacitor (full-bleed icon, adaptive foreground/background, splash). The old `icon.svg` was removed. Service worker cache v6.
+
+### Other
+- Manifest declares PNG icons including a maskable icon; `validate_web.py` updated accordingly.
+- CI checks every web module with `node --check` and runs the festival check.
+
 ## [0.5.0] - 2026-12-28
 Version 0.5.0 in `_meta.py`, `pyproject.toml` and `desktop/package.json`. First release with installable apps for Windows (.exe installer), macOS (.dmg), Android (.apk) and iOS (unsigned .ipa), plus the web app on GitHub Pages. Download from https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.5.0.
 

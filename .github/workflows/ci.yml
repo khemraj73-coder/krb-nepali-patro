@@ -24,8 +24,8 @@ jobs:
       - run: python scripts/validate_data.py
       - run: python scripts/validate_web.py
       - run: python scripts/validate_release.py
-      - run: node --check src/krb_nepali_patro/web/app.js
-      - run: node --check src/krb_nepali_patro/web/sw.js
+      - run: for f in src/krb_nepali_patro/web/app.js src/krb_nepali_patro/web/sw.js src/krb_nepali_patro/web/js/*.js; do node --check "$f"; done
+      - run: node tests/js/panchang_check.mjs
 
   package-smoke:
     runs-on: ubuntu-latest

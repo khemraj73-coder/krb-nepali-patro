@@ -20,7 +20,9 @@ export const KEYS = {
   todos: "krb-patro-todos",
   diary: "krb-patro-diary",
   pin: "krb-patro-diary-pin",
-  money: "krb-patro-money"
+  money: "krb-patro-money",
+  festivals: "krb-patro-festivals",
+  tithi: "krb-patro-tithi"
 };
 
 export const CATEGORIES = ["personal", "birthday", "work", "renewal", "other"];
@@ -52,6 +54,8 @@ export const state = {
   adNumbers: readPref(KEYS.adNumbers, "0") === "1",
   coverArt: readPref(KEYS.coverArt, "1") === "1",
   haptics: readPref(KEYS.haptics, "1") === "1",
+  festivals: readPref(KEYS.festivals, "1") === "1",
+  showTithi: readPref(KEYS.tithi, "1") === "1",
   cursor: { year: 2083, month: 1 }, selected: null, today: null, installPrompt: null,
   events: null, editingId: null, settingsTab: "general", pendingImport: null, pendingShared: null, animating: false,
   moneyMonth: null, diaryUnlocked: false

@@ -8,4 +8,4 @@ Remaining work before the next release:
 - Review the public Git history caveat: the old CC0 notice and removed historical data remain visible in prior commits. Current file edits do not erase them.
 - Release 0.4.0 after review and tagging.
 
-Do not restore holiday, tithi, festival, tray, Windows COM startup or installer features without a new licence review and an explicit decision recorded in `docs/DECISIONS.md`.
+Do not restore copied holiday, tithi or festival data, or tray, Windows COM startup or installer features without a new licence review and an explicit decision recorded in `docs/DECISIONS.md`.
