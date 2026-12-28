@@ -50,7 +50,7 @@ The core has zero runtime dependencies. Desktop and export dependencies are opti
 
 | Platform | How |
 |---|---|
-| iPhone / iPad | Open the GitHub Pages link in Safari, tap Share, then Add to Home Screen. Works offline. |
+| iPhone / iPad | Native app: download `KRB-Nepali-Patro-iOS-unsigned.ipa` from the latest Release and sign it with your Apple ID using Sideloadly or AltStore (free accounts re-sign every 7 days). Or open the GitHub Pages link in Safari and Add to Home Screen. |
 | Android | Download `KRB-Nepali-Patro-Android.apk` from the latest Release and install it, or add the GitHub Pages link to the home screen from Chrome. |
 | Windows | Download `KRB-Nepali-Patro-Windows-x64.zip` from the latest Release, unzip, run `KRB-Nepali-Patro.exe`. Choose More info, Run anyway if SmartScreen warns (the build is unsigned). |
 | macOS | Download `KRB-Nepali-Patro-macOS-arm64.zip`, unzip, right-click the app and choose Open the first time (the build is unsigned). |

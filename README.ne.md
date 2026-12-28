@@ -47,7 +47,7 @@ PDF/PNG निर्यातका लागि:
 मुख्य पुस्तकालयमा कुनै बाह्य runtime निर्भरता छैन। Desktop र export का निर्भरता चाहिएको सुविधा प्रयोग गर्दा मात्र स्थापना हुन्छ। Install गर्न मिल्ने app हरू CI मा बन्छन्।
 
 ## App install गर्ने तरिका
-- iPhone/iPad: GitHub Pages link Safari मा खोल्नुहोस्, Share थिच्नुहोस्, Add to Home Screen।
+- iPhone/iPad: Release बाट `KRB-Nepali-Patro-iOS-unsigned.ipa` लिएर Sideloadly वा AltStore मा आफ्नो Apple ID ले sign गरी install गर्नुहोस् (free account मा ७ दिनमा फेरि sign)। वा Safari मा GitHub Pages link खोलेर Add to Home Screen।
 - Android: Release बाट `KRB-Nepali-Patro-Android.apk` डाउनलोड गरी install गर्नुहोस्।
 - Windows: Release बाट Windows zip डाउनलोड, unzip, `KRB-Nepali-Patro.exe` चलाउनुहोस् (unsigned भएकाले SmartScreen ले चेतावनी दिन सक्छ)।
 - macOS: macOS zip डाउनलोड, unzip, पहिलो पटक right-click गरी Open।
