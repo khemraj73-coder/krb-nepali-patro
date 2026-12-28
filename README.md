@@ -44,7 +44,19 @@ Optional PDF/PNG export:
     krb-patro export-pdf 2083 1 --output baisakh.pdf
     krb-patro export-image 2083 1 --output baisakh.png
 
-The core has zero runtime dependencies. Desktop and export dependencies are optional. The project deliberately distributes source/PWA rather than frozen installers to avoid unnecessary build-time licence and installer obligations.
+The core has zero runtime dependencies. Desktop and export dependencies are optional. Installable apps are built in CI (see docs/DECISIONS.md, 2026-12-28).
+
+## Install the app
+
+Download the files for your device from the [Releases page](https://github.com/khemraj73-coder/krb-nepali-patro/releases/latest) (current version: [v0.5.0](https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.5.0)). The builds are not code-signed.
+
+| Platform | File | How |
+|---|---|---|
+| Windows | `KRB-Nepali-Patro-Setup-0.5.0.exe` (installer; a portable `.zip` is also attached) | Run the installer. If SmartScreen warns, choose More info, Run anyway. The app sits in the tray and updates itself from GitHub Releases. |
+| macOS | `KRB-Nepali-Patro-0.5.0-arm64.dmg` (Apple silicon) or `KRB-Nepali-Patro-0.5.0-x64.dmg` (Intel) | Open the `.dmg`, drag the app to Applications, then right-click it and choose Open the first time. |
+| Android | `KRB-Nepali-Patro-Android.apk` | Download and open the APK, allowing installs from your browser when asked. |
+| iPhone / iPad | `KRB-Nepali-Patro-iOS-unsigned.ipa` | Unsigned: it must be signed and sideloaded with your own Apple ID (for example Sideloadly or AltStore; free accounts re-sign every 7 days). Or use the web app below and choose Share › Add to Home Screen in Safari. |
+| Web (any device) | https://khemraj73-coder.github.io/krb-nepali-patro/ | Open in a browser and install it as an app (PWA). Available once GitHub Pages is live. |
 
 ## Personal events
 

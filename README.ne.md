@@ -44,7 +44,17 @@ PDF/PNG निर्यातका लागि:
     krb-patro export-pdf 2083 1 --output baisakh.pdf
     krb-patro export-image 2083 1 --output baisakh.png
 
-मुख्य पुस्तकालयमा कुनै बाह्य runtime निर्भरता छैन। Desktop र export का निर्भरता चाहिएको सुविधा प्रयोग गर्दा मात्र स्थापना हुन्छ। अनावश्यक installer तथा binary-build लाइसेन्स झन्झट घटाउन परियोजना source र PWA वितरणमा केन्द्रित छ।
+मुख्य पुस्तकालयमा कुनै बाह्य runtime निर्भरता छैन। Desktop र export का निर्भरता चाहिएको सुविधा प्रयोग गर्दा मात्र स्थापना हुन्छ। Install गर्न मिल्ने app हरू CI मा बन्छन्।
+
+## App install गर्ने तरिका
+
+आफ्नो device का लागि file [Releases पेज](https://github.com/khemraj73-coder/krb-nepali-patro/releases/latest) बाट डाउनलोड गर्नुहोस् (हालको संस्करण: [v0.5.0](https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.5.0))। Build हरू code-signed छैनन्।
+
+- Windows: `KRB-Nepali-Patro-Setup-0.5.0.exe` installer चलाउनुहोस् (portable `.zip` पनि छ)। SmartScreen ले चेतावनी दिए More info, Run anyway रोज्नुहोस्। App tray मा बस्छ र GitHub Releases बाट आफैँ update हुन्छ।
+- macOS: `KRB-Nepali-Patro-0.5.0-arm64.dmg` (Apple silicon) वा `KRB-Nepali-Patro-0.5.0-x64.dmg` (Intel) खोली app लाई Applications मा तान्नुहोस्, पहिलो पटक right-click गरी Open।
+- Android: `KRB-Nepali-Patro-Android.apk` डाउनलोड गरी install गर्नुहोस् (browser बाट install गर्न अनुमति दिनुहोस्)।
+- iPhone/iPad: `KRB-Nepali-Patro-iOS-unsigned.ipa` unsigned छ, त्यसैले आफ्नै Apple ID ले sign गरी sideload गर्नुपर्छ (जस्तै Sideloadly वा AltStore; free account मा ७ दिनमा फेरि sign)। वा तलको वेब एप Safari मा खोलेर Share › Add to Home Screen गर्नुहोस्।
+- वेब (जुनसुकै device): https://khemraj73-coder.github.io/krb-nepali-patro/ — browser मा खोलेर app (PWA) को रूपमा install गर्नुहोस्। GitHub Pages सक्रिय भएपछि उपलब्ध हुन्छ।
 
 ## व्यक्तिगत कार्यक्रम
 

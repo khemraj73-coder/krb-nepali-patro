@@ -2,6 +2,8 @@
 # Copyright (c) 2026 Khemraj Bhattarai
 """Validate the offline PWA and its single canonical MIT-attributed data file."""
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 root = Path(__file__).parents[1] / "src/krb_nepali_patro"
@@ -26,6 +28,14 @@ script = (web / "sw.js").read_text(encoding="utf-8")
 for resource in ("index.html", "app.js", "styles.css", "data/bs_calendar.json"):
     if resource not in script:
         raise SystemExit(f"Service worker does not precache {resource}")
+modules = sorted(p.name for p in (web / "js").glob("*.js"))
+missing_modules = [name for name in modules if f"./js/{name}" not in script]
+if missing_modules:
+    raise SystemExit(f"Service worker does not precache modules: {missing_modules}")
+for icon in ("icon-192.png", "icon-512.png", "apple-touch-icon.png"):
+    if not (web / icon).is_file() or icon not in script:
+        raise SystemExit(f"PWA icon missing or not precached: {icon}")
+subprocess.run([sys.executable, str(Path(__file__).with_name("sync_web_meta.py")), "--check"], check=True)
 if "holidays" in script or (web / "data/holidays").exists():
     raise SystemExit("PWA must not bundle the removed holiday dataset.")
 print("PWA structure, manifest, service worker and MIT calendar data parity passed.")

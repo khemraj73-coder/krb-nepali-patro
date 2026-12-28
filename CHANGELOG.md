@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.5.0] - 2026-12-28
+Version 0.5.0 in `_meta.py`, `pyproject.toml` and `desktop/package.json`. First release with installable apps for Windows (.exe installer), macOS (.dmg), Android (.apk) and iOS (unsigned .ipa), plus the web app on GitHub Pages. Download from https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.5.0.
+
+### Phase 2
+- Recurrence: daily, weekly, monthly on the same BS day (clamped to shorter months) and yearly BS. Daily/weekly export as RRULE; BS monthly/yearly stay X-KRB properties.
+- Several reminders per event (at time, 10 min, 1 hour, 1 day, 1 week, 30 days) for both the web Notification path and Capacitor LocalNotifications; legacy single `reminder` values still work.
+- Planner (new top-bar button): date-linked to-do list with done checkboxes and markers on the grid; daily diary with an optional 4-digit PIN privacy screen (salted SHA-256 of the PIN; the diary text itself is not encrypted, as the UI says); income/expense tracker per BS month with categories, a canvas bar chart and CSV export; renewals list.
+- Renewal event category (insurance, vehicle tax, visa, licence, other) with an expiry date and 30/7/1-day advance reminders by default.
+- Dual clock shows a "good time to call Nepal" hint (07:00-22:00 Nepal time) in device time.
+- Monthly cover art: twelve original code-drawn seasonal Himalaya scenes behind the hero, toggleable.
+- Soft glow on today; light haptics on taps (Capacitor Haptics, otherwise `navigator.vibrate`), toggleable. `build-apps.yml` installs `@capacitor/haptics@7`.
+- Branding: launch splash (logo, app name, tagline, author) that fades after ~900 ms and is skipped with reduced motion; Settings › About & download (version, author, email, GitHub, licence, GitHub Releases link). Values come from `_meta.py` through the generated `web/js/meta.js` (`scripts/sync_web_meta.py`, checked by `validate_web.py`). Phone app name "Nepali Patro"; Capacitor splash generated from `assets/splash.png` on #e8eef2.
+- Desktop: tray / menu-bar item with today's BS date and Open/Quit (Electron Tray API); closing the window hides it to the tray. Auto-update through electron-updater from GitHub Releases in packaged builds, with an on/off switch in the tray menu; `latest.yml`, `latest-mac.yml` and blockmaps are attached to tagged releases. macOS also builds a zip (needed by the updater).
+- Desktop release files use space-free names (`KRB-Nepali-Patro-Setup-<version>.exe`, `KRB-Nepali-Patro-<version>-win.zip`, `KRB-Nepali-Patro-<version>-<arch>.dmg/.zip`) so the names GitHub stores match `latest.yml`/`latest-mac.yml` and auto-update can find them.
+- Web code split into plain ES modules under `web/js/` (no bundler); the service worker precaches each module (cache v5).
+- Backup format version 2 adds to-dos, diary notes and money entries; version 1 backups still restore.
+
+### Phase 1
+- Web app features (one UI for PWA, Electron and Capacitor): dark mode (Auto follows the system, or Light/Dark) with a dark neumorphic palette; accent colour (orange, blue, green); large-text setting; swipe (touch and mouse) and keyboard arrows to change month/week/year with a slide animation; year view (third toggle or tap the month label) with 12 mini months; optional AD day numbers under each BS day.
+- Tools: days between two BS dates with working days (Saturdays excluded), age from a BS birth date to today in Nepal time, live dual clock (Nepal time and device time), date written in words in Nepali and English with copy buttons, and a shareable date image (canvas; Web Share with files or PNG download).
+- Events: categories (Personal, Birthday, Work, Other) with coloured dots, edit existing events and change their date, search by title, upcoming list for the next 30 days including yearly events with a countdown, per-event "Add to Google Calendar" link (opened only on tap; no sync), share an event as a link (event encoded in the URL hash; opening it offers to add it).
+- Data: JSON backup of events and settings; restore with validation and a merge/replace choice; .ics import (DTSTART/SUMMARY, UTC converted to Nepal time, events outside BS 2080-2089 skipped with a count); print/PDF of the current month or year view through a print stylesheet.
+- Native reminders: when Capacitor LocalNotifications is present the app asks for permission and schedules up to 60 upcoming reminders, rescheduling on every change; the web Notification path is unchanged elsewhere. `build-apps.yml` installs `@capacitor/local-notifications@7`.
+- First-run intro (three swipeable cards, skippable, shown once; can be replayed from settings). Accessibility: focus moves into dialogs and back, Tab stays inside open dialogs, the main view is inert behind dialogs, arrow keys move between days, day cells announce weekday, AD date, today and event count, and month changes are announced.
+- App logo: original project artwork (Himalaya and sun) used as the PWA icon, favicon, apple-touch icon (PNG 192/512/180), Electron icon (`desktop/build/icon.png`) and Capacitor icon/splash (`assets/icon.png`, generated in CI by `@capacitor/assets@3`). Service worker cache bumped to v4 with the new icons precached.
+- Redesigned the web app in a Soft UI (neumorphic) style: week/month toggle, large selected-date hero, sliding selection, event dots, event pill, settings with BS↔AD converter across BS 2080-2089, CSV/.ics export, reminders and Nepali/English switch.
+- One UI on every platform: Electron desktop app (`desktop/`) for Windows and macOS, Capacitor Android APK and iOS IPA, all built by `build-apps.yml` on version tags and attached to the GitHub Release.
+- Added `pages.yml` to publish the web app on GitHub Pages.
+- Removed the stale `tray` command from `build_entry.py` (the tray module was removed in 0.3.0).
+- Recorded the distribution decision in docs/DECISIONS.md and extended the release validator.
+
 ## 0.4.0 — 2026-12-20
 - Extended bundled calendar coverage from BS 2083 only to BS 2080-2089 using the same pinned MIT-licensed NepDate dataset.
 - Cross-checked all ten month-length rows against the original RajuPrasai/NepDate CalendarOffsets.cs table, which covers BS 2001-2089; deliberately did not bundle later upstream extrapolations.

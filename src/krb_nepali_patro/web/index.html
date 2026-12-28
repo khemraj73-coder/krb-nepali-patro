@@ -1,20 +1,538 @@
 <!doctype html>
-<html lang="ne">
+<html lang="ne" data-theme="light" data-accent="orange">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0f766e"><meta name="description" content="स्थानीय रूपमा चल्ने नेपाली विक्रम संवत् पात्रो">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css"><title>KRB NEPALI-PATRO</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e8eef2">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="स्थानीय रूपमा चल्ने नेपाली विक्रम संवत् पात्रो">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="styles.css">
+<title>KRB NEPALI-PATRO</title>
 </head>
 <body>
-<header><div><p class="eyebrow">KRB NEPALI-PATRO</p><h1>नेपाली पात्रो</h1><p id="today-label" aria-live="polite"></p></div><div class="actions"><button id="language" type="button" aria-label="Switch language">नेपाली / EN</button><button id="notifications" type="button">सूचना खोल्नुहोस्</button><button id="install" type="button" hidden>Install</button></div></header>
-<main>
-<section class="toolbar" aria-label="Calendar navigation"><button id="prev" aria-label="अघिल्लो महिना">‹</button><h2 id="month-title" aria-live="polite"></h2><button id="next" aria-label="अर्को महिना">›</button><button id="today" class="secondary">आज</button></section>
-<section class="calendar" aria-label="मासिक पात्रो"><div id="weekdays" class="weekdays"></div><div id="days" class="days"></div></section>
-<section class="details" aria-live="polite"><h2 id="selected-title">मिति छान्नुहोस्</h2><p id="selected-ad"></p></section>
-<section class="tools"><h2>मिति रूपान्तरण</h2><form id="converter"><label>वि.सं. मिति <input id="bs-input" placeholder="2083-01-01" required pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"></label><button>ईस्वी मिति हेर्नुहोस्</button></form><p id="conversion-result" role="status"></p></section>
-<section class="tools"><h2>व्यक्तिगत सम्झना</h2><form id="event-form"><label>शीर्षक <input id="event-title" required maxlength="120"></label><label>वि.सं. मिति <input id="event-date" required placeholder="2083-01-01" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"></label><label>समय <input id="event-time" type="time" value="09:00"></label><label>पुनरावृत्ति <select id="event-recurrence"><option value="none">एकपटक</option><option value="yearly_bs">हरेक वर्ष (वि.सं.)</option></select></label><label>सम्झना (मिनेट अगाडि) <input id="event-reminder" type="number" min="0" max="10080" value="0"></label><button>सम्झना थप्नुहोस्</button></form><ul id="events-list"></ul></section>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-center">
+    <div class="splash-logo"><img src="icon.svg" alt="" width="150" height="150"></div>
+    <div class="splash-name" id="splashName">KRB NEPALI-PATRO</div>
+    <div class="splash-tagline" id="splashTagline"></div>
+  </div>
+  <div class="splash-credit" id="splashCredit"></div>
+</div>
+<main class="app-shell" id="appShell">
+  <section class="patro-card" aria-label="KRB Nepali Patro">
+    <header class="top-bar">
+      <div class="segmented-toggle" id="viewToggle" style="--seg-count:3" role="tablist" aria-label="Calendar view">
+        <div class="toggle-thumb" aria-hidden="true"></div>
+        <button type="button" class="toggle-btn" data-mode="week" role="tab" aria-selected="false">Week</button>
+        <button type="button" class="toggle-btn active" data-mode="month" role="tab" aria-selected="true">Month</button>
+        <button type="button" class="toggle-btn" data-mode="year" role="tab" aria-selected="false">Year</button>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="neu-circle-btn compact" id="searchBtn" aria-label="Search events">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><line x1="16" y1="16" x2="20.5" y2="20.5"></line></svg>
+        </button>
+        <button type="button" class="neu-circle-btn compact" id="plannerBtn" aria-haspopup="dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"></rect></svg>
+        </button>
+        <button type="button" class="neu-circle-btn compact" id="settingsBtn" aria-label="Settings and tools">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line><circle class="knob-fill" cx="9" cy="7" r="2"></circle>
+            <line x1="4" y1="12" x2="20" y2="12"></line><circle class="knob-fill" cx="15" cy="12" r="2"></circle>
+            <line x1="4" y1="17" x2="20" y2="17"></line><circle class="knob-fill" cx="10" cy="17" r="2"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero-date">
+      <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+      <button type="button" class="hero-number-wrap" id="jumpTodayBtn" aria-label="Jump to today">
+        <span class="hero-day-num" id="heroDayNum"></span>
+      </button>
+      <div class="hero-meta">
+        <button type="button" class="hero-weekday" id="heroWeekday" aria-haspopup="dialog">
+          <span id="heroWeekdayText"></span>
+          <span class="info-glyph" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><circle cx="12" cy="7.6" r="0.6" fill="currentColor"></circle></svg></span>
+        </button>
+        <div class="month-nav-inline">
+          <button type="button" class="month-arrow-btn" id="prevMonthBtn" aria-label="Previous month">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button type="button" class="month-label-btn" id="heroMonthYear" aria-haspopup="true"></button>
+          <button type="button" class="month-arrow-btn" id="nextMonthBtn" aria-label="Next month">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+        <div class="hero-ad-sub" id="heroAdSub"></div>
+      </div>
+    </section>
+
+    <section class="grid-shell" id="gridShell" aria-label="Calendar grid" aria-roledescription="calendar">
+      <div class="weekdays-row" id="weekdaysRow" aria-hidden="true"></div>
+      <div class="days-stage" id="daysStage">
+        <div class="selection-slider" id="selectionSlider" aria-hidden="true"></div>
+      </div>
+      <div class="year-stage" id="yearStage" hidden></div>
+    </section>
+
+    <footer class="bottom-bar">
+      <button type="button" class="event-pill" id="eventPillBtn" aria-haspopup="dialog">
+        <span class="event-empty"></span>
+      </button>
+      <button type="button" class="neu-circle-btn" id="upcomingBtn" aria-label="Upcoming events" aria-haspopup="dialog">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><polyline points="12 7.5 12 12 15 14"></polyline></svg>
+      </button>
+      <button type="button" class="neu-circle-btn accent" id="addEventBtn" aria-label="Add personal event" aria-haspopup="dialog">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+    </footer>
+  </section>
+
+  <div class="subtle-footer">
+    <span id="footerBrand">krb-nepali-patro</span>
+    <button type="button" id="quickLangBtn">English</button>
+  </div>
 </main>
-<footer>यो पात्रो MIT लाइसेन्स प्राप्त खुला स्रोत पात्रो डेटामा आधारित छ। व्यक्तिगत डेटा यही उपकरणमा सुरक्षित हुन्छ।</footer>
-<script src="app.js" defer></script>
-</body></html>
+
+<!-- Settings & tools -->
+<div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="settingsModalTitle">Settings &amp; Tools</h2>
+      <button type="button" class="modal-close" data-close="settingsModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="segmented-toggle wide" id="settingsTabs" style="--seg-count:3" role="tablist" aria-label="Settings sections">
+      <div class="toggle-thumb" aria-hidden="true"></div>
+      <button type="button" class="toggle-btn active" data-tab="general" role="tab" aria-selected="true" aria-controls="tabGeneral" id="tabBtnGeneral">General</button>
+      <button type="button" class="toggle-btn" data-tab="tools" role="tab" aria-selected="false" aria-controls="tabTools" id="tabBtnTools">Tools</button>
+      <button type="button" class="toggle-btn" data-tab="data" role="tab" aria-selected="false" aria-controls="tabData" id="tabBtnData">Data</button>
+    </div>
+
+    <div class="tab-panel" id="tabGeneral" role="tabpanel" aria-labelledby="tabBtnGeneral">
+      <div class="clock-box" aria-live="off">
+        <div class="clock-cell"><span class="clock-label" id="clockNepalLbl">Nepal time</span><span class="clock-time" id="clockNepal"></span><span class="clock-zone">Asia/Kathmandu</span></div>
+        <div class="clock-cell"><span class="clock-label" id="clockLocalLbl">This device</span><span class="clock-time" id="clockLocal"></span><span class="clock-zone" id="clockLocalZone"></span></div>
+        <p class="call-hint" id="callHint"></p>
+      </div>
+      <div class="setting-row">
+        <span id="langSettingLabel">Display Language</span>
+        <button type="button" class="neu-btn small" id="modalLangToggle">नेपाली / EN</button>
+      </div>
+      <div class="setting-row">
+        <span id="themeSettingLabel">Appearance</span>
+        <div class="chip-group" id="themeChips" role="radiogroup" aria-labelledby="themeSettingLabel">
+          <button type="button" class="chip" role="radio" data-theme-choice="auto">Auto</button>
+          <button type="button" class="chip" role="radio" data-theme-choice="light">Light</button>
+          <button type="button" class="chip" role="radio" data-theme-choice="dark">Dark</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span id="accentSettingLabel">Accent colour</span>
+        <div class="swatches" id="accentSwatches" role="radiogroup" aria-labelledby="accentSettingLabel">
+          <button type="button" class="swatch" role="radio" data-accent="orange" aria-label="Orange"></button>
+          <button type="button" class="swatch" role="radio" data-accent="blue" aria-label="Blue"></button>
+          <button type="button" class="swatch" role="radio" data-accent="green" aria-label="Green"></button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span id="largeTextLabel">Large text</span>
+        <button type="button" class="neu-switch" id="largeTextSwitch" role="switch" aria-checked="false" aria-labelledby="largeTextLabel"></button>
+      </div>
+      <div class="setting-row">
+        <span id="adNumbersLabel">Show AD day numbers</span>
+        <button type="button" class="neu-switch" id="adNumbersSwitch" role="switch" aria-checked="false" aria-labelledby="adNumbersLabel"></button>
+      </div>
+      <div class="setting-row">
+        <span id="coverArtLabel">Monthly cover art</span>
+        <button type="button" class="neu-switch" id="coverArtSwitch" role="switch" aria-checked="true" aria-labelledby="coverArtLabel"></button>
+      </div>
+      <div class="setting-row">
+        <span id="hapticsLabel">Vibration on tap</span>
+        <button type="button" class="neu-switch" id="hapticsSwitch" role="switch" aria-checked="true" aria-labelledby="hapticsLabel"></button>
+      </div>
+      <div class="setting-row">
+        <span id="notifySettingLabel">Reminders</span>
+        <button type="button" class="neu-btn small" id="notifyBtn">On</button>
+      </div>
+      <div class="setting-block">
+        <div class="setting-row flat">
+          <span id="pinSettingLabel">Diary PIN lock</span>
+          <button type="button" class="neu-btn small" id="pinSettingBtn">Set PIN</button>
+        </div>
+        <p class="muted-note" id="pinSettingNote"></p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="neu-btn" id="replayIntroBtn">Show intro</button>
+        <button type="button" class="neu-btn primary" id="modalTodayBtn">Jump to Today</button>
+      </div>
+      <button type="button" class="neu-btn" id="installBtn" hidden>Install app</button>
+      <p class="muted-note" id="coverageNote"></p>
+      <section class="about-box" aria-labelledby="aboutHeading">
+        <span class="section-heading" id="aboutHeading">About &amp; download</span>
+        <div class="about-logo"><img src="icon.svg" alt="" width="84" height="84"></div>
+        <div class="about-name" id="aboutName"></div>
+        <div class="about-version" id="aboutVersion"></div>
+        <div class="about-card">
+          <div><span id="aboutMadeByLbl">Made by</span>: <b id="aboutAuthor"></b></div>
+          <div><a id="aboutEmail" href="#"></a></div>
+          <div><a id="aboutGithub" href="#" target="_blank" rel="noopener noreferrer"></a></div>
+          <div class="about-gap" id="aboutTagline"></div>
+          <div id="aboutLicense"></div>
+        </div>
+        <a class="neu-btn link-like" id="aboutReleases" href="#" target="_blank" rel="noopener noreferrer">Download apps</a>
+        <p class="muted-note" id="aboutNote"></p>
+      </section>
+    </div>
+
+    <div class="tab-panel" id="tabTools" role="tabpanel" aria-labelledby="tabBtnTools" hidden>
+      <div class="converter-box">
+        <span class="section-heading" id="convHeading">BS ↔ AD Converter</span>
+        <div class="field-row three" id="convPicker"></div>
+        <div class="converter-result" id="convResult" role="status"></div>
+        <button type="button" class="neu-btn" id="convJumpBtn">Go to date</button>
+      </div>
+      <div class="tool-box">
+        <span class="section-heading" id="diffHeading">Days between dates</span>
+        <span class="field-label" id="diffFromLbl">From</span>
+        <div class="field-row three" id="diffFromPicker"></div>
+        <span class="field-label" id="diffToLbl">To</span>
+        <div class="field-row three" id="diffToPicker"></div>
+        <div class="tool-result" id="diffResult" role="status" aria-live="polite"></div>
+      </div>
+      <div class="tool-box">
+        <span class="section-heading" id="ageHeading">Age calculator</span>
+        <span class="field-label" id="ageBirthLbl">Birth date (BS)</span>
+        <div class="field-row three" id="agePicker"></div>
+        <div class="tool-result" id="ageResult" role="status" aria-live="polite"></div>
+        <p class="muted-note" id="ageNote"></p>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tabData" role="tabpanel" aria-labelledby="tabBtnData" hidden>
+      <span class="section-heading" id="exportHeading">Export Personal Events</span>
+      <div class="btn-row">
+        <button type="button" class="neu-btn" id="exportCsvBtn">Export CSV</button>
+        <button type="button" class="neu-btn" id="exportIcsBtn">Export .ics</button>
+      </div>
+      <button type="button" class="neu-btn" id="importIcsBtn">Import .ics</button>
+      <span class="section-heading" id="backupHeading">Backup</span>
+      <div class="btn-row">
+        <button type="button" class="neu-btn" id="backupBtn">Backup (JSON)</button>
+        <button type="button" class="neu-btn" id="restoreBtn">Restore</button>
+      </div>
+      <span class="section-heading" id="printHeading">Print</span>
+      <button type="button" class="neu-btn" id="printBtn">Print / PDF</button>
+      <p class="muted-note" id="dataNote"></p>
+      <input type="file" id="icsFileInput" accept=".ics,text/calendar" hidden>
+      <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</div>
+
+<!-- Add / edit event -->
+<div class="modal-backdrop" id="addEventModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="addEventTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="addEventTitle">Add Event</h2>
+      <button type="button" class="modal-close" data-close="addEventModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <form id="addEventForm" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="field-group">
+        <label class="field-label" for="evTitleInput" id="evTitleLbl">Title</label>
+        <input class="neu-input" id="evTitleInput" type="text" maxlength="120" required autocomplete="off">
+      </div>
+      <div class="field-group">
+        <span class="field-label" id="evDateLbl">Date (BS)</span>
+        <div class="field-row three" id="evDatePicker"></div>
+        <span class="muted-note" id="addEventDateLabel" style="padding-left:6px;"></span>
+      </div>
+      <div class="field-group">
+        <span class="field-label" id="evCatLbl">Category</span>
+        <div class="chip-group block three" id="evCategoryChips" role="radiogroup" aria-labelledby="evCatLbl"></div>
+      </div>
+      <div class="field-group" id="evRenewalRow" hidden>
+        <label class="field-label" for="evRenewalKind" id="evRenewalKindLbl">Renewal type</label>
+        <select class="neu-select" id="evRenewalKind">
+          <option value="insurance">Insurance</option><option value="vehicle_tax">Vehicle tax</option><option value="visa">Visa</option><option value="licence">Licence</option><option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="evTimeInput" id="evTimeLbl">Time</label>
+          <input class="neu-input" id="evTimeInput" type="time" value="09:00">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="evMetaInput" id="evMetaLbl">Duration / Place</label>
+          <input class="neu-input" id="evMetaInput" type="text" maxlength="60">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="evRepeatInput" id="evRepeatLbl">Repeat</label>
+        <select class="neu-select" id="evRepeatInput">
+          <option value="none">Once</option><option value="daily">Every day</option><option value="weekly">Every week</option><option value="monthly_bs">Every BS month</option><option value="yearly_bs">Every BS year</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <span class="field-label" id="evRemindersLbl">Remind me</span>
+        <div class="chip-group block three" id="evReminderChips" role="group" aria-labelledby="evRemindersLbl"></div>
+      </div>
+      <button type="submit" class="neu-btn primary" id="evSaveBtn" style="margin-top:4px;">Save Event</button>
+      <button type="button" class="neu-btn danger" id="evDeleteBtn" hidden>Delete</button>
+    </form>
+  </div>
+</div>
+
+<!-- Day events -->
+<div class="modal-backdrop" id="dayEventsModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dayEventsTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="dayEventsTitle">Events</h2>
+      <button type="button" class="modal-close" data-close="dayEventsModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="event-list" id="dayEventsList"></div>
+    <div class="btn-row">
+      <button type="button" class="neu-btn" id="dayTodoBtn">To-do</button>
+      <button type="button" class="neu-btn" id="dayDiaryBtn">Diary</button>
+    </div>
+    <button type="button" class="neu-btn primary" id="dayModalAddBtn">+ Add Event</button>
+    <button type="button" class="link-btn" id="dayModalUpcomingBtn">Upcoming</button>
+  </div>
+</div>
+
+<!-- Upcoming -->
+<div class="modal-backdrop" id="upcomingModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="upcomingTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="upcomingTitle">Next 30 days</h2>
+      <button type="button" class="modal-close" data-close="upcomingModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="event-list" id="upcomingList"></div>
+  </div>
+</div>
+
+<!-- Search -->
+<div class="modal-backdrop" id="searchModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="searchTitle">Search events</h2>
+      <button type="button" class="modal-close" data-close="searchModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <input class="neu-input" id="searchInput" type="search" autocomplete="off" aria-labelledby="searchTitle">
+    <div class="event-list" id="searchResults" role="list" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- Date details: words, copy, share image -->
+<div class="modal-backdrop" id="dateInfoModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dateInfoTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="dateInfoTitle">Date</h2>
+      <button type="button" class="modal-close" data-close="dateInfoModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="muted-note" id="dateInfoAd"></div>
+    <div class="words-card">
+      <p class="words-text"><span class="words-lang">नेपाली</span><span id="wordsNe"></span></p>
+      <button type="button" class="icon-btn" id="copyWordsNe" aria-label="Copy Nepali words">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"></rect><path d="M5 15V6a2 2 0 0 1 2-2h8"></path></svg>
+      </button>
+    </div>
+    <div class="words-card">
+      <p class="words-text"><span class="words-lang">English</span><span id="wordsEn"></span></p>
+      <button type="button" class="icon-btn" id="copyWordsEn" aria-label="Copy English words">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"></rect><path d="M5 15V6a2 2 0 0 1 2-2h8"></path></svg>
+      </button>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="neu-btn" id="shareDateBtn">Share image</button>
+      <button type="button" class="neu-btn" id="dateInfoPrintBtn">Print / PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="plannerModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="plannerTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="plannerTitle"></h2>
+      <button type="button" class="modal-close" data-close="plannerModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="planner-grid" id="plannerTiles"></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="todoModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="todoTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="todoTitle"></h2>
+      <button type="button" class="modal-close" data-close="todoModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="inline-add">
+      <input class="neu-input" id="todoInput" type="text" maxlength="200" autocomplete="off" aria-labelledby="todoTitle">
+      <button type="button" class="neu-btn primary small" id="todoAddBtn">Add</button>
+    </div>
+    <div class="event-list" id="todoList"></div>
+    <span class="section-heading" id="todoOtherHeading" hidden></span>
+    <div class="event-list" id="todoOtherList"></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="diaryModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="diaryTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="diaryTitle"></h2>
+      <button type="button" class="modal-close" data-close="diaryModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <textarea class="neu-input diary-text" id="diaryText" maxlength="5000" rows="10" aria-labelledby="diaryTitle"></textarea>
+    <p class="muted-note" id="diaryStatus" role="status"></p>
+    <button type="button" class="neu-btn" id="diaryLockBtn" hidden>Lock</button>
+  </div>
+</div>
+<div class="modal-backdrop top" id="pinModal" aria-hidden="true">
+  <div class="modal-card pin-card" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="pinTitle"></h2>
+      <button type="button" class="modal-close" data-close="pinModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <p class="pin-prompt" id="pinPrompt" role="status" aria-live="assertive"></p>
+    <div class="pin-dots" id="pinDots" aria-hidden="true"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
+    <div class="pin-pad" id="pinPad"><button type="button" class="pin-key" data-key="1" id="pinKey1">1</button><button type="button" class="pin-key" data-key="2" id="pinKey2">2</button><button type="button" class="pin-key" data-key="3" id="pinKey3">3</button><button type="button" class="pin-key" data-key="4" id="pinKey4">4</button><button type="button" class="pin-key" data-key="5" id="pinKey5">5</button><button type="button" class="pin-key" data-key="6" id="pinKey6">6</button><button type="button" class="pin-key" data-key="7" id="pinKey7">7</button><button type="button" class="pin-key" data-key="8" id="pinKey8">8</button><button type="button" class="pin-key" data-key="9" id="pinKey9">9</button><span></span><button type="button" class="pin-key" data-key="0" id="pinKey0">0</button><button type="button" class="pin-key" data-key="back" id="pinBackKey">⌫</button></div>
+    <p class="muted-note" id="pinDisclaimer"></p>
+    <button type="button" class="link-btn" id="pinForgotBtn"></button>
+  </div>
+</div>
+<div class="modal-backdrop" id="moneyModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="moneyTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="moneyTitle"></h2>
+      <button type="button" class="modal-close" data-close="moneyModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="money-nav">
+      <button type="button" class="month-arrow-btn" id="moneyPrev" aria-label="Previous month"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+      <span id="moneyMonthLabel" aria-live="polite"></span>
+      <button type="button" class="month-arrow-btn" id="moneyNext" aria-label="Next month"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+    </div>
+    <div class="money-summary">
+      <div class="clock-cell"><span class="clock-label" id="moneyIncomeLbl"></span><span class="money-value income" id="moneyIncome"></span></div>
+      <div class="clock-cell"><span class="clock-label" id="moneyExpenseLbl"></span><span class="money-value expense" id="moneyExpense"></span></div>
+      <div class="clock-cell"><span class="clock-label" id="moneyBalanceLbl"></span><span class="money-value" id="moneyBalance"></span></div>
+    </div>
+    <div class="tool-box">
+      <span class="section-heading" id="moneyChartHeading"></span>
+      <canvas class="money-chart" id="moneyChart" role="img"></canvas>
+    </div>
+    <div class="tool-box">
+      <div class="chip-group" id="moneyTypeChips" role="radiogroup"><button type="button" class="chip" role="radio" data-type="expense">Expense</button><button type="button" class="chip" role="radio" data-type="income">Income</button></div>
+      <div class="field-row">
+        <div class="field-group"><label class="field-label" for="moneyAmount" id="moneyAmountLbl"></label><input class="neu-input" id="moneyAmount" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        <div class="field-group"><label class="field-label" for="moneyCategory" id="moneyCategoryLbl"></label><select class="neu-select" id="moneyCategory"></select></div>
+      </div>
+      <span class="field-label" id="moneyDateLbl"></span>
+      <div class="field-row three" id="moneyDatePicker"></div>
+      <label class="field-label" for="moneyNote" id="moneyNoteLbl"></label>
+      <input class="neu-input" id="moneyNote" type="text" maxlength="120" autocomplete="off">
+      <button type="button" class="neu-btn primary" id="moneyAddBtn"></button>
+    </div>
+    <div class="event-list" id="moneyList"></div>
+    <button type="button" class="neu-btn" id="moneyExportBtn"></button>
+    <p class="muted-note" id="moneyNoteText"></p>
+  </div>
+</div>
+<div class="modal-backdrop" id="renewalsModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="renewalsTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="renewalsTitle"></h2>
+      <button type="button" class="modal-close" data-close="renewalsModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="event-list" id="renewalsList"></div>
+  </div>
+</div>
+
+<!-- Import choice (merge / replace) -->
+<div class="modal-backdrop top" id="importChoiceModal" aria-hidden="true">
+  <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="importChoiceTitle" aria-describedby="importChoiceText">
+    <h2 class="modal-title" id="importChoiceTitle">Restore backup</h2>
+    <p class="muted-note" id="importChoiceText"></p>
+    <div class="btn-row">
+      <button type="button" class="neu-btn primary" id="importMergeBtn">Merge</button>
+      <button type="button" class="neu-btn danger" id="importReplaceBtn">Replace</button>
+    </div>
+    <button type="button" class="link-btn" data-close="importChoiceModal" id="importCancelBtn">Cancel</button>
+  </div>
+</div>
+
+<!-- Shared event offer -->
+<div class="modal-backdrop top" id="sharedEventModal" aria-hidden="true">
+  <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="sharedEventTitle" aria-describedby="sharedEventText">
+    <h2 class="modal-title" id="sharedEventTitle">Shared event</h2>
+    <div class="event-list-item"><span class="event-accent-bar" id="sharedEventBar"></span><div class="event-list-info"><div class="event-list-title" id="sharedEventName"></div><div class="event-list-sub" id="sharedEventText"></div></div></div>
+    <div class="btn-row">
+      <button type="button" class="neu-btn" data-close="sharedEventModal" id="sharedDismissBtn">Dismiss</button>
+      <button type="button" class="neu-btn primary" id="sharedAddBtn">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- First-run intro -->
+<div class="modal-backdrop top" id="introModal" aria-hidden="true">
+  <div class="modal-card intro-card" role="dialog" aria-modal="true" aria-labelledby="introHeading">
+    <h2 class="sr-only" id="introHeading">Welcome</h2>
+    <div class="intro-track" id="introTrack">
+      <section class="intro-slide" aria-roledescription="slide">
+        <div class="intro-art"><img src="icon.svg" alt=""></div>
+        <h3 class="intro-title" id="intro1Title"></h3>
+        <p class="intro-text" id="intro1Text"></p>
+      </section>
+      <section class="intro-slide" aria-roledescription="slide">
+        <div class="intro-art"><svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 8 4 12 8 16"></polyline><polyline points="16 8 20 12 16 16"></polyline><line x1="4" y1="12" x2="20" y2="12"></line></svg></div>
+        <h3 class="intro-title" id="intro2Title"></h3>
+        <p class="intro-text" id="intro2Text"></p>
+      </section>
+      <section class="intro-slide" aria-roledescription="slide">
+        <div class="intro-art"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></div>
+        <h3 class="intro-title" id="intro3Title"></h3>
+        <p class="intro-text" id="intro3Text"></p>
+      </section>
+    </div>
+    <div class="intro-dots" id="introDots" aria-hidden="true"><span class="intro-dot active"></span><span class="intro-dot"></span><span class="intro-dot"></span></div>
+    <div class="intro-actions">
+      <button type="button" class="neu-btn" id="introSkipBtn">Skip</button>
+      <button type="button" class="neu-btn primary" id="introNextBtn">Next</button>
+    </div>
+  </div>
+</div>
+
+<div id="printArea" aria-hidden="true"></div>
+<div class="sr-only" id="srLive" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

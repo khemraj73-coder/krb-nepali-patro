@@ -1,0 +1,149 @@
+name: Build apps (Windows, macOS, Android, iOS)
+# Builds installable apps from the existing desktop UI and offline PWA.
+# Runs on version tags (v*) and on demand. Tagged runs attach the files to the GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: [".github/workflows/build-apps.yml", "desktop/**", "src/krb_nepali_patro/web/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Prepare licence notices
+        shell: bash
+        run: |
+          mkdir -p dist
+          python scripts/prepare_release_notices.py
+          cp -R dist/legal desktop/legal
+      - name: Build desktop app (Electron)
+        shell: bash
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist
+      - name: Collect files
+        shell: bash
+        run: |
+          mkdir -p out
+          cp desktop/release/*.exe desktop/release/*.zip desktop/release/*.dmg out/ 2>/dev/null || true
+          # Auto-update metadata for electron-updater (attached to the release on tags).
+          cp desktop/release/latest.yml desktop/release/latest-mac.yml desktop/release/*.blockmap out/ 2>/dev/null || true
+          ls -la out
+          test -n "$(ls out)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: out/*
+          if-no-files-found: error
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Wrap the PWA with Capacitor
+        run: |
+          mkdir android-shell && cd android-shell
+          npm init -y >/dev/null
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor/haptics@7 @capacitor/assets@3
+          cp -R ../src/krb_nepali_patro/web www
+          npx cap init "Nepali Patro" com.khemraj.krbnepalipatro --web-dir www
+          npx cap add android
+          # App icon and splash from the project logo (original artwork, assets/icon.png 1024x1024).
+          mkdir -p assets
+          cp ../assets/icon.png assets/icon-only.png
+          cp ../assets/icon.png assets/icon-foreground.png
+          cp ../assets/icon-background.png assets/icon-background.png
+          cp ../assets/splash.png assets/splash.png
+          cp ../assets/splash.png assets/splash-dark.png
+          npx capacitor-assets generate --iconBackgroundColor '#e8eef2' --splashBackgroundColor '#e8eef2' --android
+          npx cap sync android
+      - name: Build debug APK
+        run: |
+          cd android-shell/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../KRB-Nepali-Patro-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KRB-Nepali-Patro-Android.apk
+          path: KRB-Nepali-Patro-Android.apk
+          if-no-files-found: error
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: KRB-Nepali-Patro-Android.apk
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Wrap the app with Capacitor iOS
+        run: |
+          mkdir ios-shell && cd ios-shell
+          npm init -y >/dev/null
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7 @capacitor/local-notifications@7 @capacitor/haptics@7 @capacitor/assets@3
+          cp -R ../src/krb_nepali_patro/web www
+          npx cap init "Nepali Patro" com.khemraj.krbnepalipatro --web-dir www
+          npx cap add ios
+          # App icon and splash from the project logo (original artwork, assets/icon.png 1024x1024).
+          mkdir -p assets
+          cp ../assets/icon.png assets/icon-only.png
+          cp ../assets/icon.png assets/icon-foreground.png
+          cp ../assets/icon-background.png assets/icon-background.png
+          cp ../assets/splash.png assets/splash.png
+          cp ../assets/splash.png assets/splash-dark.png
+          npx capacitor-assets generate --iconBackgroundColor '#e8eef2' --splashBackgroundColor '#e8eef2' --ios
+          npx cap sync ios
+          cd ios/App && (test -d App.xcworkspace || pod install)
+      - name: Build unsigned IPA
+        run: |
+          cd ios-shell/ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr ../../../KRB-Nepali-Patro-iOS-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KRB-Nepali-Patro-iOS-unsigned.ipa
+          path: KRB-Nepali-Patro-iOS-unsigned.ipa
+          if-no-files-found: error
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: KRB-Nepali-Patro-iOS-unsigned.ipa

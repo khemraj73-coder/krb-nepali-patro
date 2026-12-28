@@ -1,223 +1,1014 @@
 /* SPDX-License-Identifier: MIT */
-"use strict";
+/* KRB NEPALI-PATRO — Soft UI calendar. Plain JavaScript ES modules, offline, no network after first load. */
+import { state, KEYS, CATEGORIES, RENEWAL_KINDS, RECURRENCES, REMINDER_PRESETS, ACCENTS, THEMES, RELEASES_URL, GITHUB_PROFILE, readPref, writePref } from "./js/state.js";
+import { META } from "./js/meta.js";
+import { $, el, keyOf, parseKey, sameDay, newId, toast, announce, download, copyText, csvEscape, haptic } from "./js/util.js";
+import { t, digits, monthName, weekdayName, shortWeekdays, formatAd, formatBs, AD_MONTHS, WEEKDAYS_FULL_EN, loadErrorText } from "./js/i18n.js";
+import { bsToAd, adToBs, monthLength, inRange, isValidBs, addDays, dayDiff, shiftMonth, nepalParts, nepalTodayAd, dateWords } from "./js/calendar.js";
+import { readEvents, saveEvents, onEventsChanged, categoryOf, eventsOn, normalizeEvent, mergeEvents, reminderOffsets, googleCalendarUrl, eventShareUrl, decodeSharedHash, eventsToIcs, icsToEvents } from "./js/events.js";
+import { scheduleNativeSoon, checkWebReminders, notifyStatus, requestNotify } from "./js/reminders.js";
+import { openModal, closeModal, onModalOpen, onModalClose, anyModalOpen, modalKeydown, iconButton, ICONS, makePicker, pickers, listRow } from "./js/ui.js";
+import { initPlanner, openTodosOn, hasDiary, readTodos, saveTodos, normalizeTodo, readDiary, saveDiary, readMoney, saveMoney, normalizeMoney, pinEnabled, openPin, openDiary, renderTodo } from "./js/planner.js";
+import { coverArtSvg } from "./js/art.js";
+import { shareDateImage, printCurrentView } from "./js/share.js";
 
-const state = { calendar: null, year: 2083, month: 1, selected: null, locale: "ne", installPrompt: null };
-const $ = (id) => document.getElementById(id);
-const NE = ["वैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज", "कार्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत"];
-const EN = ["Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"];
-const WD = ["सोम", "मङ्गल", "बुध", "बिही", "शुक्र", "शनि", "आइत"];
-const num = (n) => state.locale === "ne" ? String(n).replace(/[0-9]/g, d => "०१२३४५६७८९"[Number(d)]) : String(n);
+const root = document.documentElement;
+const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+const reducedMotion = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const catColor = (ev) => `var(--cat-${categoryOf(ev)})`;
 
-function parse(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) throw new Error("मिति YYYY-MM-DD ढाँचामा लेख्नुहोस्।");
-  return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
+/* ---------------- grid ---------------- */
+function monthCells(ym) {
+  const len = monthLength(ym.year, ym.month);
+  const startDow = bsToAd({ year: ym.year, month: ym.month, day: 1 }).getUTCDay();
+  const cells = [];
+  const prev = shiftMonth(ym, -1);
+  const prevLen = inRange(prev.year) ? monthLength(prev.year, prev.month) : 0;
+  for (let i = startDow - 1; i >= 0; i--) cells.push(prevLen ? { year: prev.year, month: prev.month, day: prevLen - i, faded: true } : { faded: true, blank: true });
+  for (let d = 1; d <= len; d++) cells.push({ year: ym.year, month: ym.month, day: d, faded: false });
+  const next = shiftMonth(ym, 1);
+  const nextOk = inRange(next.year);
+  for (let d = 1; cells.length % 7 !== 0; d++) cells.push(nextOk ? { year: next.year, month: next.month, day: d, faded: true } : { faded: true, blank: true });
+  return cells;
+}
+function visibleCells() {
+  const cells = monthCells(state.cursor);
+  if (state.view !== "week") return cells;
+  let idx = cells.findIndex((c) => !c.faded && sameDay(c, state.selected));
+  if (idx < 0) idx = cells.findIndex((c) => !c.faded);
+  const start = Math.floor(idx / 7) * 7;
+  return cells.slice(start, start + 7);
 }
 
-function coverageLabel() {
-  if (!state.calendar) return "";
-  const years = state.calendar.years.map(row => row.year).sort((a, b) => a - b);
-  if (!years.length) return "";
-  return ` उपलब्ध वर्ष: वि.सं. ${years[0]}-${years[years.length - 1]}।`;
+const daysStage = $("daysStage");
+const yearStage = $("yearStage");
+const slider = $("selectionSlider");
+const activeStage = () => state.view === "year" ? yearStage : daysStage;
+
+function updateSlider() {
+  const cell = daysStage.querySelector(".day-cell.selected");
+  if (!cell || state.view === "year") { slider.style.opacity = "0"; return; }
+  const stage = daysStage.getBoundingClientRect();
+  const rect = cell.getBoundingClientRect();
+  const size = Math.min(rect.width, rect.height, 46);
+  slider.style.width = `${size}px`;
+  slider.style.height = `${size}px`;
+  slider.style.transform = `translate(${rect.left - stage.left + (rect.width - size) / 2}px, ${rect.top - stage.top + (rect.height - size) / 2}px)`;
+  slider.style.opacity = "1";
 }
 
-function bsToAd(value) {
-  const row = state.calendar.years.find(item => item.year === value.year);
-  if (!row || value.month < 1 || value.month > 12 || value.day < 1 || value.day > row.month_lengths[value.month - 1]) {
-    throw new Error("यो वि.सं. मितिको रूपान्तरण उपलब्ध छैन।" + coverageLabel());
-  }
-  const offset = row.month_lengths.slice(0, value.month - 1).reduce((sum, days) => sum + days, 0) + value.day - 1;
-  const result = new Date(row.ad_start + "T00:00:00Z");
-  result.setUTCDate(result.getUTCDate() + offset);
-  return result;
+function setSegmented(node, attr, value) {
+  const buttons = [...node.querySelectorAll(".toggle-btn")];
+  const idx = Math.max(0, buttons.findIndex((b) => b.dataset[attr] === value));
+  node.style.setProperty("--seg-index", String(idx));
+  buttons.forEach((b, i) => { b.classList.toggle("active", i === idx); b.setAttribute("aria-selected", String(i === idx)); b.tabIndex = i === idx ? 0 : -1; });
 }
 
-function adToBs(ad) {
-  for (const row of state.calendar.years) {
-    const start = new Date(row.ad_start + "T00:00:00Z");
-    const offset = Math.round((ad - start) / 86400000);
-    if (offset >= 0 && offset < row.days_in_year) {
-      let remaining = offset;
-      for (let month = 0; month < 12; month++) {
-        if (remaining < row.month_lengths[month]) return { year: row.year, month: month + 1, day: remaining + 1 };
-        remaining -= row.month_lengths[month];
-      }
+/* ---------------- labels ---------------- */
+function renderLabels() {
+  const tr = t();
+  root.lang = state.lang;
+  setSegmented($("viewToggle"), "mode", state.view);
+  $("viewToggle").querySelectorAll(".toggle-btn").forEach((btn) => { btn.textContent = tr[btn.dataset.mode]; });
+  setSegmented($("settingsTabs"), "tab", state.settingsTab);
+  $("quickLangBtn").textContent = tr.switchBtn;
+  $("footerBrand").textContent = `krb-nepali-patro • ${tr.bs} ${digits(state.cursor.year)}`;
+  const text = {
+    settingsModalTitle: tr.settingsTitle, tabBtnGeneral: tr.tabGeneral, tabBtnTools: tr.tabTools, tabBtnData: tr.tabData,
+    clockNepalLbl: tr.clockNepal, clockLocalLbl: tr.clockLocal,
+    langSettingLabel: tr.langSetting, themeSettingLabel: tr.themeSetting, accentSettingLabel: tr.accentSetting,
+    largeTextLabel: tr.largeText, adNumbersLabel: tr.adNumbers, coverArtLabel: tr.coverArt, hapticsLabel: tr.hapticsLbl,
+    notifySettingLabel: tr.notifySetting, pinSettingLabel: tr.pinSetting, pinSettingNote: tr.pinDisclaimer,
+    replayIntroBtn: tr.replayIntro, installBtn: tr.install, modalTodayBtn: tr.jumpToday,
+    aboutHeading: tr.aboutHeading, aboutVersion: tr.versionLbl(digits(META.version)), aboutMadeByLbl: tr.madeBy,
+    aboutLicense: tr.license(digits(META.year)), aboutReleases: tr.releasesLink, aboutNote: tr.aboutNote,
+    convHeading: tr.convHeading, convJumpBtn: tr.goToDate, diffHeading: tr.diffHeading, diffFromLbl: tr.from, diffToLbl: tr.to,
+    ageHeading: tr.ageHeading, ageBirthLbl: tr.ageBirth, ageNote: tr.ageNote,
+    exportHeading: tr.exportHeading, exportCsvBtn: tr.exportCsv, exportIcsBtn: tr.exportIcs, importIcsBtn: tr.importIcs,
+    backupHeading: tr.backupHeading, backupBtn: tr.backup, restoreBtn: tr.restore, printHeading: tr.printHeading, printBtn: tr.print,
+    dataNote: tr.dataNote, evTitleLbl: tr.titleLbl, evCatLbl: tr.catLbl, evRenewalKindLbl: tr.renewalKindLbl, evTimeLbl: tr.timeLbl, evMetaLbl: tr.metaLbl,
+    evRepeatLbl: tr.repeatLbl, evRemindersLbl: tr.remindersLbl, evSaveBtn: tr.saveEvent, evDeleteBtn: tr.deleteEvent, dayModalAddBtn: `+ ${tr.addEvent}`,
+    dayModalUpcomingBtn: tr.upcoming, dayTodoBtn: tr.todo, dayDiaryBtn: tr.diary, upcomingTitle: tr.upcomingTitle(digits(30)), searchTitle: tr.searchTitle,
+    shareDateBtn: tr.shareImage, dateInfoPrintBtn: tr.print, importChoiceTitle: tr.importTitle, importMergeBtn: tr.merge,
+    importReplaceBtn: tr.replace, importCancelBtn: tr.cancel, sharedEventTitle: tr.sharedTitle, sharedAddBtn: tr.add,
+    sharedDismissBtn: tr.dismiss, introSkipBtn: tr.skip, introHeading: tr.welcome, todoAddBtn: tr.addTask
+  };
+  Object.entries(text).forEach(([id, value]) => { const n = $(id); if (n) n.textContent = value; });
+  $("evDateLbl").textContent = formCategory === "renewal" ? tr.expiryLbl : tr.dateLbl;
+  tr.intro.forEach(([title, body], i) => { $(`intro${i + 1}Title`).textContent = title; $(`intro${i + 1}Text`).textContent = body; });
+  document.querySelectorAll("[data-theme-choice]").forEach((b) => {
+    const v = b.dataset.themeChoice;
+    b.textContent = v === "auto" ? tr.themeAuto : v === "light" ? tr.themeLight : tr.themeDark;
+    b.setAttribute("aria-checked", String(state.theme === v));
+  });
+  document.querySelectorAll("#accentSwatches .swatch").forEach((b) => {
+    b.setAttribute("aria-label", tr.accentNames[b.dataset.accent]);
+    b.setAttribute("aria-checked", String(state.accent === b.dataset.accent));
+  });
+  [["largeTextSwitch", state.textSize === "large"], ["adNumbersSwitch", state.adNumbers], ["coverArtSwitch", state.coverArt], ["hapticsSwitch", state.haptics]]
+    .forEach(([id, on]) => $(id).setAttribute("aria-checked", String(on)));
+  $("pinSettingBtn").textContent = pinEnabled() ? tr.removePin : tr.setPin;
+  [...$("evRepeatInput").options].forEach((o) => { o.textContent = tr.repeat[o.value]; });
+  [...$("evRenewalKind").options].forEach((o) => { o.textContent = tr.renewalKinds[o.value]; });
+  $("evTitleInput").placeholder = tr.titlePlaceholder;
+  $("evMetaInput").placeholder = tr.metaPlaceholder;
+  $("searchInput").placeholder = tr.searchPlaceholder;
+  $("todoInput").placeholder = tr.todoPlaceholder;
+  const aria = { jumpTodayBtn: tr.jumpTodayAria, searchBtn: tr.searchAria, settingsBtn: tr.settingsAria, plannerBtn: tr.plannerAria, upcomingBtn: tr.upcomingAria,
+    addEventBtn: tr.addAria, copyWordsNe: tr.copyNe, copyWordsEn: tr.copyEn, pinBackKey: tr.backspace };
+  Object.entries(aria).forEach(([id, value]) => $(id).setAttribute("aria-label", value));
+  document.querySelectorAll(".modal-close").forEach((b) => b.setAttribute("aria-label", tr.close));
+  document.querySelectorAll("#pinPad [data-key]").forEach((b) => { if (/^\d$/.test(b.dataset.key)) b.textContent = digits(b.dataset.key); });
+  renderCategoryChips();
+  renderReminderChips();
+  $("coverageNote").textContent = tr.coverage(digits(state.years[0]), digits(state.years[state.years.length - 1]));
+  renderNotifyButton();
+  Object.values(pickers).forEach((p) => p.render());
+}
+
+function renderAbout() {
+  $("aboutName").textContent = META.appName;
+  $("aboutTagline").textContent = META.tagline;
+  $("aboutAuthor").textContent = META.author;
+  $("aboutEmail").textContent = META.email;
+  $("aboutEmail").href = `mailto:${META.email}`;
+  $("aboutGithub").textContent = GITHUB_PROFILE.replace(/^https:\/\//, "");
+  $("aboutGithub").href = GITHUB_PROFILE;
+  $("aboutReleases").href = RELEASES_URL;
+}
+
+function renderHero() {
+  const tr = t();
+  const sel = state.selected;
+  const ad = bsToAd(sel);
+  const dow = ad.getUTCDay();
+  $("heroDayNum").textContent = digits(sel.day);
+  $("heroWeekdayText").textContent = weekdayName(dow);
+  $("heroWeekday").classList.toggle("weekend", dow === 6);
+  $("heroWeekday").setAttribute("aria-label", `${weekdayName(dow)}, ${formatBs(sel)} — ${tr.dateDetails}`);
+  $("heroMonthYear").textContent = state.view === "year" ? `${tr.bs} ${digits(state.cursor.year)}` : `${monthName(state.cursor.month)} ${digits(state.cursor.year)}`;
+  $("heroMonthYear").setAttribute("aria-label", `${$("heroMonthYear").textContent} — ${tr.openYear}`);
+  $("heroAdSub").textContent = formatAd(ad);
+  $("prevMonthBtn").disabled = !canNavigate(-1);
+  $("nextMonthBtn").disabled = !canNavigate(1);
+  $("prevMonthBtn").setAttribute("aria-label", tr.prev[state.view]);
+  $("nextMonthBtn").setAttribute("aria-label", tr.nextNav[state.view]);
+  renderCoverArt();
+}
+
+let artMonth = 0;
+function renderCoverArt() {
+  const art = $("heroArt");
+  art.hidden = !state.coverArt;
+  if (!state.coverArt) return;
+  const m = state.cursor.month;
+  if (artMonth === m) return;
+  artMonth = m;
+  art.innerHTML = coverArtSvg(m);
+}
+
+function renderWeekdays() {
+  $("weekdaysRow").replaceChildren(...shortWeekdays().map((label, i) => el("span", { className: "weekday-label" + (i === 6 ? " weekend" : ""), text: label })));
+}
+
+function renderGrid() {
+  const isYear = state.view === "year";
+  $("weekdaysRow").hidden = isYear;
+  daysStage.hidden = isYear;
+  yearStage.hidden = !isYear;
+  $("gridShell").classList.toggle("with-ad", state.adNumbers);
+  if (isYear) { renderYear(); return; }
+  daysStage.querySelectorAll(".day-cell").forEach((n) => n.remove());
+  const tr = t();
+  daysStage.setAttribute("aria-label", `${monthName(state.cursor.month)} ${digits(state.cursor.year)}`);
+  visibleCells().forEach((cell, idx) => {
+    const btn = el("button", { type: "button" });
+    const classes = ["day-cell"];
+    if (cell.faded) classes.push("faded");
+    if (idx % 7 === 6) classes.push("weekend");
+    const isSel = !cell.blank && sameDay(cell, state.selected);
+    const isToday = !cell.blank && sameDay(cell, state.today);
+    if (isSel) classes.push("selected");
+    if (isToday) classes.push("is-today");
+    btn.className = classes.join(" ");
+    if (cell.blank) { btn.disabled = true; btn.setAttribute("aria-hidden", "true"); btn.tabIndex = -1; daysStage.appendChild(btn); return; }
+    const ad = bsToAd(cell);
+    const evs = eventsOn(cell);
+    const todos = openTodosOn(cell);
+    const label = [weekdayName(ad.getUTCDay()), formatBs(cell), formatAd(ad)];
+    if (isToday) label.push(tr.todayWord);
+    if (evs.length) label.push(tr.eventsCount(digits(evs.length)));
+    if (todos) label.push(tr.tasksCount(digits(todos)));
+    btn.setAttribute("aria-label", label.join(", "));
+    btn.setAttribute("aria-pressed", String(Boolean(isSel)));
+    if (isToday) btn.setAttribute("aria-current", "date");
+    btn.tabIndex = isSel ? 0 : -1;
+    btn.appendChild(el("span", { className: "day-num", text: digits(cell.day) }));
+    if (state.adNumbers) btn.appendChild(el("span", { className: "day-ad", text: ad.getUTCDate() === 1 ? `${AD_MONTHS[ad.getUTCMonth()]} 1` : String(ad.getUTCDate()) }));
+    const dots = el("span", { className: "event-dots", "aria-hidden": "true" });
+    evs.slice(0, 3).forEach((ev) => dots.appendChild(el("span", { className: "event-dot", style: `background:${catColor(ev)}` })));
+    if (todos) dots.appendChild(el("span", { className: "todo-dot" }));
+    btn.appendChild(dots);
+    btn.addEventListener("click", () => { haptic(state.haptics); selectDate({ year: cell.year, month: cell.month, day: cell.day }, btn); });
+    daysStage.appendChild(btn);
+  });
+  requestAnimationFrame(updateSlider);
+}
+
+function renderYear() {
+  const y = state.cursor.year;
+  const nodes = [];
+  for (let m = 1; m <= 12; m++) {
+    const btn = el("button", { type: "button", className: "mini-month" + (m === state.cursor.month ? " current" : ""), "aria-label": `${monthName(m)} ${digits(y)}` });
+    if (m === state.cursor.month) btn.setAttribute("aria-current", "true");
+    const grid = el("span", { className: "mini-grid", "aria-hidden": "true" });
+    const startDow = bsToAd({ year: y, month: m, day: 1 }).getUTCDay();
+    for (let i = 0; i < startDow; i++) grid.appendChild(el("span"));
+    const len = monthLength(y, m);
+    for (let d = 1; d <= len; d++) {
+      const cell = { year: y, month: m, day: d };
+      const cls = [];
+      if ((startDow + d - 1) % 7 === 6) cls.push("sat");
+      if (eventsOn(cell).length) cls.push("has-event");
+      if (sameDay(cell, state.today)) cls.push("today");
+      grid.appendChild(el("span", { className: cls.join(" "), text: digits(d) }));
     }
+    btn.append(el("span", { className: "mini-title", text: monthName(m) }), grid);
+    btn.addEventListener("click", () => {
+      haptic(state.haptics);
+      state.view = "month";
+      writePref(KEYS.view, state.view);
+      state.cursor = { year: y, month: m };
+      state.selected = state.today && state.today.year === y && state.today.month === m ? { ...state.today } : { year: y, month: m, day: Math.min(state.selected.day, len) };
+      renderAll();
+      announce($("heroMonthYear").textContent);
+    });
+    nodes.push(btn);
   }
-  throw new Error("यो ईस्वी मितिको वि.सं. रूपान्तरण उपलब्ध छैन।" + coverageLabel());
+  yearStage.setAttribute("aria-label", `${t().bs} ${digits(y)}`);
+  yearStage.replaceChildren(...nodes);
 }
 
-function render() {
-  const names = state.locale === "ne" ? NE : EN;
-  const weekdays = state.locale === "ne" ? WD : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  $("month-title").textContent = names[state.month - 1] + " " + num(state.year);
-  $("weekdays").replaceChildren(...weekdays.map((label, index) => {
-    const item = document.createElement("div");
-    item.textContent = label;
-    if (index === 5) item.className = "saturday";
-    return item;
+function selectDate(bs, btn) {
+  state.selected = bs;
+  if (bs.year !== state.cursor.year || bs.month !== state.cursor.month) {
+    state.cursor = { year: bs.year, month: bs.month };
+    renderAll();
+    return;
+  }
+  daysStage.querySelectorAll(".day-cell.selected").forEach((n) => { n.classList.remove("selected"); n.setAttribute("aria-pressed", "false"); n.tabIndex = -1; });
+  if (btn) { btn.classList.add("selected"); btn.setAttribute("aria-pressed", "true"); btn.tabIndex = 0; }
+  renderHero();
+  renderEventPill();
+  if (state.view === "week") renderGrid(); else requestAnimationFrame(updateSlider);
+}
+
+function renderEventPill() {
+  const tr = t();
+  const pill = $("eventPillBtn");
+  const list = eventsOn(state.selected);
+  const todos = openTodosOn(state.selected);
+  pill.replaceChildren();
+  pill.setAttribute("aria-label", `${formatBs(state.selected)}: ${list.length ? tr.eventsCount(digits(list.length)) : tr.nothingPlanned}${todos ? ", " + tr.tasksCount(digits(todos)) : ""}`);
+  if (!list.length) {
+    pill.appendChild(el("span", { className: "event-empty", text: todos ? tr.tasksCount(digits(todos)) : tr.nothingPlanned }));
+    return;
+  }
+  const first = list[0];
+  const extra = list.length - 1 + (todos ? 1 : 0);
+  pill.append(
+    el("span", { className: "event-accent-bar", style: `background:${catColor(first)}` }),
+    el("div", { className: "event-preview-row" },
+      first.time ? el("span", { className: "event-time", text: digits(first.time) }) : null,
+      el("span", { className: "event-title", text: first.title }),
+      el("span", { className: "event-meta", text: extra > 0 ? `+${digits(extra)} ${tr.more}` : (first.meta || "") }))
+  );
+}
+
+function eventSubline(ev) {
+  const tr = t();
+  return [ev.time ? digits(ev.time) : "", tr.cats[categoryOf(ev)], ev.renewal_kind ? tr.renewalKinds[ev.renewal_kind] : "", ev.meta, tr.repeatShort[ev.recurrence] || ""].filter(Boolean).join(" • ");
+}
+
+function renderDayEvents() {
+  const tr = t();
+  const list = eventsOn(state.selected);
+  $("dayEventsTitle").textContent = formatBs(state.selected);
+  const todos = openTodosOn(state.selected);
+  $("dayTodoBtn").textContent = todos ? `${tr.todo} (${digits(todos)})` : tr.todo;
+  $("dayDiaryBtn").textContent = hasDiary(state.selected) && !(pinEnabled() && !state.diaryUnlocked) ? `${tr.diary} ✓` : tr.diary;
+  const wrap = $("dayEventsList");
+  if (!list.length) { wrap.replaceChildren(el("p", { className: "muted-note", text: tr.noEventsYet })); return; }
+  wrap.replaceChildren(...list.map((ev) => {
+    const gcal = el("a", { className: "icon-btn", href: googleCalendarUrl(ev, state.selected), target: "_blank", rel: "noopener noreferrer", "aria-label": tr.gcal, title: tr.gcal, html: ICONS.gcal });
+    return listRow({
+      color: catColor(ev), title: ev.title, sub: eventSubline(ev),
+      trailing: [el("div", { className: "event-actions" },
+        iconButton("edit", tr.edit, () => { closeModal("dayEventsModal"); openEventForm(ev); }),
+        gcal,
+        iconButton("share", tr.shareLink, () => shareEventLink(ev)),
+        iconButton("del", tr.del, () => deleteEvent(ev.id, renderDayEvents)))]
+    });
   }));
+}
 
-  const row = state.calendar.years.find(item => item.year === state.year);
-  const length = row.month_lengths[state.month - 1];
-  const firstWeekday = bsToAd({ year: state.year, month: state.month, day: 1 }).getUTCDay();
-  const padding = (firstWeekday + 6) % 7;
-  const days = $("days");
-  days.replaceChildren();
-  for (let index = 0; index < padding; index++) {
-    const blank = document.createElement("button");
-    blank.disabled = true;
-    blank.setAttribute("aria-hidden", "true");
-    days.append(blank);
+function deleteEvent(id, after) {
+  saveEvents(readEvents().filter((x) => x.id !== id));
+  if (after) after();
+  toast(t().deletedMsg);
+}
+
+function renderAll() {
+  renderLabels();
+  renderHero();
+  renderWeekdays();
+  renderGrid();
+  renderEventPill();
+}
+const refresh = () => { renderGrid(); renderEventPill(); };
+
+/* ---------------- tools ---------------- */
+function renderConverter() {
+  const bs = pickers.conv.get();
+  const ad = bsToAd(bs);
+  $("convResult").textContent = `${formatBs(bs)} → ${WEEKDAYS_FULL_EN[ad.getUTCDay()].slice(0, 3)}, ${formatAd(ad)}`;
+}
+function workingDays(a, b) {
+  const [start, end] = dayDiff(a, b) >= 0 ? [a, b] : [b, a];
+  const total = dayDiff(start, end) + 1;
+  const startDow = bsToAd(start).getUTCDay();
+  let count = 0;
+  for (let i = 0; i < total; i++) if ((startDow + i) % 7 !== 6) count++;
+  return count;
+}
+function renderDiff() {
+  const tr = t();
+  const a = pickers.diffFrom.get(), b = pickers.diffTo.get();
+  $("diffResult").replaceChildren(tr.diffResult(digits(Math.abs(dayDiff(a, b))), digits(workingDays(a, b))), el("span", { className: "sub", text: tr.diffSub }));
+}
+function ageBetween(birth, today) {
+  let y = today.year - birth.year, m = today.month - birth.month, d = today.day - birth.day;
+  if (d < 0) { m -= 1; const prev = shiftMonth(today, -1); d += inRange(prev.year) ? monthLength(prev.year, prev.month) : 30; }
+  if (m < 0) { y -= 1; m += 12; }
+  return { y, m, d };
+}
+function renderAge() {
+  const tr = t();
+  const birth = pickers.age.get();
+  const out = $("ageResult");
+  if (!state.today) { out.replaceChildren(); return; }
+  if (dayDiff(birth, state.today) < 0) { out.textContent = tr.ageFuture; return; }
+  const { y, m, d } = ageBetween(birth, state.today);
+  out.replaceChildren(tr.ageResult(digits(y), digits(m), digits(d)), el("span", { className: "sub", text: tr.ageTotal(digits(dayDiff(birth, state.today))) }));
+}
+const renderTools = () => { renderConverter(); renderDiff(); renderAge(); };
+
+/* ---------------- event form ---------------- */
+let formCategory = "personal";
+let formReminders = [0];
+let remindersTouched = false;
+function renderCategoryChips() {
+  const tr = t();
+  $("evCategoryChips").replaceChildren(...CATEGORIES.map((c) => el("button", {
+    type: "button", className: "chip", role: "radio", "aria-checked": String(c === formCategory),
+    onclick: () => {
+      formCategory = c;
+      if (c === "renewal" && !remindersTouched) formReminders = [43200, 10080, 1440];
+      renderCategoryChips(); renderReminderChips(); updateRenewalFields();
+    }
+  }, el("span", { className: `cat-dot cat-${c}` }), tr.cats[c])));
+}
+function renderReminderChips() {
+  const tr = t();
+  $("evReminderChips").replaceChildren(...REMINDER_PRESETS.map((min) => el("button", {
+    type: "button", className: "chip", role: "checkbox", "aria-checked": String(formReminders.includes(min)),
+    text: tr.reminderPreset(min).replace(/\d+/g, (n) => digits(n)),
+    onclick: () => {
+      remindersTouched = true;
+      formReminders = formReminders.includes(min) ? formReminders.filter((x) => x !== min) : [...formReminders, min];
+      renderReminderChips();
+    }
+  })));
+}
+function updateRenewalFields() {
+  const isRenewal = formCategory === "renewal";
+  $("evRenewalRow").hidden = !isRenewal;
+  $("evDateLbl").textContent = isRenewal ? t().expiryLbl : t().dateLbl;
+}
+function updateFormDateLabel() {
+  const bs = pickers.evDate.get();
+  $("addEventDateLabel").textContent = `${weekdayName(bsToAd(bs).getUTCDay())} · ${formatAd(bsToAd(bs))}`;
+}
+function openEventForm(ev) {
+  const tr = t();
+  state.editingId = ev ? ev.id : null;
+  $("addEventForm").reset();
+  $("addEventTitle").textContent = ev ? tr.editEvent : tr.addEvent;
+  $("evDeleteBtn").hidden = !ev;
+  pickers.evDate.set(ev ? (parseKey(ev.date) || state.selected) : state.selected);
+  $("evTitleInput").value = ev ? ev.title || "" : "";
+  $("evTimeInput").value = ev ? ev.time || "" : "09:00";
+  $("evMetaInput").value = ev ? ev.meta || "" : "";
+  $("evRepeatInput").value = ev && RECURRENCES.includes(ev.recurrence) ? ev.recurrence : "none";
+  $("evRenewalKind").value = ev && RENEWAL_KINDS.includes(ev.renewal_kind) ? ev.renewal_kind : "insurance";
+  formCategory = ev ? categoryOf(ev) : "personal";
+  formReminders = ev ? reminderOffsets(ev) : [0];
+  remindersTouched = Boolean(ev);
+  renderCategoryChips();
+  renderReminderChips();
+  updateRenewalFields();
+  updateFormDateLabel();
+  openModal("addEventModal", "evTitleInput");
+}
+function submitEventForm(e) {
+  e.preventDefault();
+  const tr = t();
+  const title = $("evTitleInput").value.trim();
+  if (!title) return;
+  const bs = pickers.evDate.get();
+  const reminders = [...new Set(formReminders)].sort((a, b) => b - a);
+  const fields = {
+    title, date: keyOf(bs), time: $("evTimeInput").value || "",
+    meta: $("evMetaInput").value.trim(), recurrence: RECURRENCES.includes($("evRepeatInput").value) ? $("evRepeatInput").value : "none",
+    reminders, reminder: reminders.length ? Math.min(...reminders) : 0, category: formCategory
+  };
+  if (formCategory === "renewal") fields.renewal_kind = $("evRenewalKind").value;
+  const items = readEvents().slice();
+  const idx = state.editingId !== null ? items.findIndex((x) => x.id === state.editingId) : -1;
+  if (idx >= 0) {
+    const merged = { ...items[idx], ...fields };
+    if (formCategory !== "renewal") delete merged.renewal_kind;
+    items[idx] = merged;
+  } else items.push({ id: newId(), ...fields });
+  state.editingId = null;
+  closeModal("addEventModal");
+  state.selected = bs;
+  state.cursor = { year: bs.year, month: bs.month };
+  saveEvents(items);
+  renderAll();
+  toast(idx >= 0 ? tr.updatedMsg : tr.savedMsg);
+}
+
+/* ---------------- upcoming, search, sharing ---------------- */
+function renderUpcoming() {
+  const tr = t();
+  const start = state.today || state.selected;
+  const rows = [];
+  for (let i = 0; i < 30; i++) {
+    const bs = addDays(start, i);
+    if (!bs) break;
+    eventsOn(bs).forEach((ev) => rows.push(listRow({
+      tag: "button", color: catColor(ev), title: ev.title, sub: [formatBs(bs), eventSubline(ev)].filter(Boolean).join(" • "),
+      trailing: [el("span", { className: "countdown-badge", text: (categoryOf(ev) === "renewal" ? tr.expiresIn(i) : tr.countdown(i)).replace(/\d+/g, (n) => digits(n)) })],
+      onClick: () => { closeModal("upcomingModal"); goTo(bs); }
+    })));
   }
-  for (let day = 1; day <= length; day++) {
-    const bs = { year: state.year, month: state.month, day };
-    const ad = bsToAd(bs);
-    const button = document.createElement("button");
-    button.type = "button";
-    const isSelected = Boolean(state.selected && state.selected.year === state.year &&
-      state.selected.month === state.month && state.selected.day === day);
-    button.setAttribute("aria-label", `${day} ${names[state.month - 1]} ${state.year}, Gregorian ${ad.toISOString().slice(0, 10)}`);
-    button.setAttribute("aria-pressed", String(isSelected));
-    const bsLabel = document.createElement("span");
-    bsLabel.textContent = num(day);
-    const adLabel = document.createElement("small");
-    adLabel.textContent = String(ad.getUTCDate());
-    button.replaceChildren(bsLabel, adLabel);
-    if (ad.getUTCDay() === 6) button.classList.add("saturday");
-    if (state.selected && state.selected.day === day && state.selected.month === state.month) button.classList.add("selected");
-    button.addEventListener("click", () => { state.selected = bs; render(); });
-    days.append(button);
-  }
-
-  const selected = state.selected || { year: state.year, month: state.month, day: 1 };
-  const ad = bsToAd(selected);
-  $("selected-title").textContent = `${num(selected.day)} ${names[selected.month - 1]} ${num(selected.year)}`;
-  $("selected-ad").textContent = "ईस्वी मिति: " + ad.toISOString().slice(0, 10);
+  $("upcomingList").replaceChildren(...(rows.length ? rows : [el("p", { className: "muted-note", text: tr.noUpcoming })]));
 }
 
-function shiftMonth(delta) {
-  let month = state.month + delta;
-  let year = state.year;
-  if (month < 1) { month = 12; year--; }
-  if (month > 12) { month = 1; year++; }
-  if (!state.calendar.years.some(row => row.year === year)) return;
-  state.month = month;
-  state.year = year;
-  state.selected = { year, month, day: 1 };
-  render();
-}
-
-function readEvents() {
-  try { return JSON.parse(localStorage.getItem("krb-patro-events") || "[]"); }
-  catch { return []; }
-}
-function saveEvents(items) { localStorage.setItem("krb-patro-events", JSON.stringify(items)); }
-function renderEvents() {
-  $("events-list").replaceChildren(...readEvents().map(event => {
-    const item = document.createElement("li");
-    item.textContent = `${event.date} · ${event.time} · ${event.title}`;
-    return item;
+function renderSearch() {
+  const tr = t();
+  const q = $("searchInput").value.trim().toLocaleLowerCase();
+  const wrap = $("searchResults");
+  if (!q) { wrap.replaceChildren(); return; }
+  const hits = readEvents().filter((ev) => String(ev.title || "").toLocaleLowerCase().includes(q)).sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 50);
+  if (!hits.length) { wrap.replaceChildren(el("p", { className: "muted-note", text: tr.noResults })); return; }
+  wrap.replaceChildren(...hits.map((ev) => {
+    const bs = parseKey(ev.date);
+    const row = listRow({ tag: "button", color: catColor(ev), title: ev.title, sub: [isValidBs(bs) ? formatBs(bs) : ev.date, eventSubline(ev)].filter(Boolean).join(" • "),
+      onClick: () => { if (isValidBs(bs)) { closeModal("searchModal"); goTo(bs); } } });
+    row.setAttribute("role", "listitem");
+    return row;
   }));
 }
 
-function nepalNow() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kathmandu", year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-  }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-  const ad = new Date(`${values.year}-${values.month}-${values.day}T00:00:00Z`);
-  return { ad: `${values.year}-${values.month}-${values.day}`, bs: adToBs(ad) };
+function goTo(bs) {
+  state.selected = { ...bs };
+  state.cursor = { year: bs.year, month: bs.month };
+  if (state.view === "year") { state.view = "month"; writePref(KEYS.view, state.view); }
+  renderAll();
 }
 
-function checkReminders() {
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
-  let now;
-  try { now = nepalNow(); } catch { return; }
-  const sent = JSON.parse(localStorage.getItem("krb-patro-notified") || "[]");
-  for (const event of readEvents()) {
-    let date = event.date;
-    if (event.recurrence === "yearly_bs") {
-      const original = parse(event.date);
-      date = `${now.bs.year}-${String(original.month).padStart(2, "0")}-${String(original.day).padStart(2, "0")}`;
-    }
-    let ad;
-    try { ad = bsToAd(parse(date)); } catch { continue; }
-    const target = new Date(`${ad.toISOString().slice(0, 10)}T${event.time}:00+05:45`);
-    const reminderAt = target.getTime() - Number(event.reminder || 0) * 60000;
-    const key = event.id + "-" + date;
-    if (Date.now() >= reminderAt && Date.now() < reminderAt + 60000 && !sent.includes(key)) {
-      new Notification("KRB NEPALI-PATRO", { body: event.title + " · " + date });
-      sent.push(key);
-    }
+async function shareEventLink(ev) {
+  const url = eventShareUrl(ev);
+  if (navigator.share) {
+    try { await navigator.share({ title: ev.title, text: `${ev.title} — ${formatBs(parseKey(ev.date))}`, url }); return; } catch (err) { if (err && err.name === "AbortError") return; }
   }
-  localStorage.setItem("krb-patro-notified", JSON.stringify(sent.slice(-300)));
+  if (await copyText(url)) toast(t().linkCopied);
+}
+function checkSharedHash() {
+  const ev = decodeSharedHash(location.hash);
+  if (ev === undefined) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!ev) { toast(t().sharedInvalid); return; }
+  state.pendingShared = ev;
+  const bs = parseKey(ev.date);
+  $("sharedEventName").textContent = ev.title;
+  $("sharedEventText").textContent = [formatBs(bs), formatAd(bsToAd(bs)), eventSubline(ev)].filter(Boolean).join(" • ");
+  $("sharedEventBar").style.background = catColor(ev);
+  openModal("sharedEventModal", "sharedAddBtn");
+}
+
+function openDateInfo() {
+  const sel = state.selected;
+  const ad = bsToAd(sel);
+  const words = dateWords(sel);
+  $("dateInfoTitle").textContent = `${weekdayName(ad.getUTCDay())}, ${formatBs(sel)}`;
+  $("dateInfoAd").textContent = `${WEEKDAYS_FULL_EN[ad.getUTCDay()]}, ${formatAd(ad)} · ${t().bs} ${digits(keyOf(sel))}`;
+  $("wordsNe").textContent = words.ne;
+  $("wordsEn").textContent = words.en;
+  openModal("dateInfoModal");
+}
+
+/* ---------------- backup / restore / import ---------------- */
+function currentSettings() {
+  return { lang: state.lang, view: state.view, theme: state.theme, accent: state.accent, textSize: state.textSize, adNumbers: state.adNumbers, coverArt: state.coverArt, haptics: state.haptics };
+}
+function exportBackup() {
+  const data = { format: "krb-nepali-patro-backup", version: 2, exported_at: new Date().toISOString(), events: readEvents(), todos: readTodos(), diary: readDiary(), money: readMoney(), settings: currentSettings() };
+  download(`krb-nepali-patro-backup-${keyOf(state.today || state.selected)}.json`, JSON.stringify(data, null, 2), "application/json");
+  toast(t().backupSaved);
+}
+function validateSettings(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const out = {};
+  if (["ne", "en"].includes(raw.lang)) out.lang = raw.lang;
+  if (["week", "month", "year"].includes(raw.view)) out.view = raw.view;
+  if (THEMES.includes(raw.theme)) out.theme = raw.theme;
+  if (ACCENTS.includes(raw.accent)) out.accent = raw.accent;
+  if (["normal", "large"].includes(raw.textSize)) out.textSize = raw.textSize;
+  ["adNumbers", "coverArt", "haptics"].forEach((k) => { if (typeof raw[k] === "boolean") out[k] = raw[k]; });
+  return Object.keys(out).length ? out : null;
+}
+function parseBackup(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { return null; }
+  const list = Array.isArray(data) ? data : data && Array.isArray(data.events) ? data.events : null;
+  if (!list) return null;
+  if (!Array.isArray(data) && data.format && data.format !== "krb-nepali-patro-backup") return null;
+  const events = [];
+  let invalid = 0;
+  list.forEach((raw) => { const ev = normalizeEvent(raw); if (ev) events.push(ev); else invalid++; });
+  const obj = Array.isArray(data) ? {} : data;
+  const todos = Array.isArray(obj.todos) ? obj.todos.map(normalizeTodo).filter(Boolean) : [];
+  const money = Array.isArray(obj.money) ? obj.money.map(normalizeMoney).filter(Boolean) : [];
+  const diary = {};
+  if (obj.diary && typeof obj.diary === "object" && !Array.isArray(obj.diary)) {
+    Object.entries(obj.diary).forEach(([k, v]) => { if (isValidBs(parseKey(k)) && typeof v === "string" && v.trim()) diary[k] = v.slice(0, 5000); });
+  }
+  return { events, invalid, todos, money, diary, settings: validateSettings(obj.settings) };
+}
+function applySettings(s) {
+  if (!s) return;
+  const map = { lang: KEYS.lang, view: KEYS.view, theme: KEYS.theme, accent: KEYS.accent, textSize: KEYS.text };
+  Object.entries(map).forEach(([k, key]) => { if (s[k]) { state[k] = s[k]; writePref(key, s[k]); } });
+  [["adNumbers", KEYS.adNumbers], ["coverArt", KEYS.coverArt], ["haptics", KEYS.haptics]].forEach(([k, key]) => {
+    if (typeof s[k] === "boolean") { state[k] = s[k]; writePref(key, s[k] ? "1" : "0"); }
+  });
+  artMonth = 0;
+  applyAppearance();
+}
+function mergeById(current, incoming) {
+  const ids = new Set(current.map((x) => String(x.id)));
+  return [...current, ...incoming.filter((x) => !ids.has(String(x.id)))];
+}
+function finishRestore(mode) {
+  const p = state.pendingImport;
+  if (!p) return;
+  let count;
+  if (mode === "replace") {
+    saveEvents(p.events.map((e) => ({ ...e })));
+    saveTodos(p.todos); saveMoney(p.money); saveDiary(p.diary);
+    count = p.events.length;
+  } else {
+    count = mergeEvents(p.events).added;
+    saveTodos(mergeById(readTodos(), p.todos));
+    saveMoney(mergeById(readMoney(), p.money));
+    saveDiary({ ...p.diary, ...readDiary() });
+  }
+  applySettings(p.settings);
+  closeModal("importChoiceModal");
+  closeModal("settingsModal");
+  renderAll();
+  toast(t().restoredMsg(digits(count)));
+}
+
+/* ---------------- reminders button ---------------- */
+async function renderNotifyButton() {
+  const tr = t();
+  const btn = $("notifyBtn");
+  const status = await notifyStatus();
+  btn.disabled = status === "unsupported";
+  btn.textContent = status === "granted" ? tr.notifyOn : status === "denied" ? tr.notifyDenied : status === "unsupported" ? tr.notifyUnsupported : tr.notifyOff;
+}
+
+/* ---------------- clock with call-Nepal hint ---------------- */
+let clockTimer = null;
+const localTime = (d) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+function tickClock() {
+  const tr = t();
+  const now = new Date();
+  const np = nepalParts(now);
+  $("clockNepal").textContent = digits(`${np.hour}:${np.minute}:${np.second}`);
+  $("clockLocal").textContent = digits(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(now));
+  $("clockLocalZone").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  /* Good calling hours in Nepal: 07:00-22:00 Nepal time. */
+  const h = Number(np.hour), m = Number(np.minute), s = Number(np.second);
+  const nowMin = h * 60 + m;
+  const hint = $("callHint");
+  if (h >= 7 && h < 22) {
+    const until = new Date(now.getTime() + ((22 * 60 - nowMin) * 60 - s) * 1000);
+    hint.textContent = tr.callGood(digits(localTime(until)));
+    hint.classList.remove("waiting");
+  } else {
+    const minsTo7 = ((7 * 60 - nowMin) + 1440) % 1440;
+    const at = new Date(now.getTime() + (minsTo7 * 60 - s) * 1000);
+    hint.textContent = tr.callWait(digits(localTime(at)), tr.hm(digits(Math.floor(minsTo7 / 60)), digits(minsTo7 % 60)));
+    hint.classList.add("waiting");
+  }
+}
+function startClock() { tickClock(); clearInterval(clockTimer); clockTimer = setInterval(tickClock, 1000); }
+function stopClock() { clearInterval(clockTimer); clockTimer = null; }
+
+/* ---------------- appearance ---------------- */
+function applyAppearance() {
+  const dark = state.theme === "dark" || (state.theme === "auto" && darkQuery && darkQuery.matches);
+  root.dataset.theme = dark ? "dark" : "light";
+  root.dataset.accent = state.accent;
+  root.dataset.text = state.textSize;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", dark ? "#23272d" : "#e8eef2");
+  if (state.calendar) requestAnimationFrame(updateSlider);
+}
+
+/* ---------------- navigation ---------------- */
+function canNavigate(delta) {
+  if (!state.calendar || !state.selected) return false;
+  if (state.view === "year") return inRange(state.cursor.year + delta);
+  if (state.view === "week") return Boolean(addDays(state.selected, 7 * delta));
+  return inRange(shiftMonth(state.cursor, delta).year);
+}
+function applyNav(delta) {
+  if (state.view === "year") {
+    const y = state.cursor.year + delta;
+    state.cursor = { year: y, month: state.cursor.month };
+    state.selected = { year: y, month: state.selected.month, day: Math.min(state.selected.day, monthLength(y, state.selected.month)) };
+  } else if (state.view === "week") {
+    const bs = addDays(state.selected, 7 * delta);
+    state.selected = bs;
+    state.cursor = { year: bs.year, month: bs.month };
+  } else {
+    const next = shiftMonth(state.cursor, delta);
+    state.cursor = next;
+    state.selected = { year: next.year, month: next.month, day: Math.min(state.selected.day, monthLength(next.year, next.month)) };
+  }
+  renderAll();
+  announce($("heroMonthYear").textContent);
+}
+function navigate(delta, fromOffset) {
+  const stage = activeStage();
+  const offset = fromOffset || 0;
+  const settle = () => { stage.style.transform = ""; stage.style.opacity = ""; };
+  if (!canNavigate(delta)) {
+    if (offset && stage.animate) stage.animate([{ transform: `translateX(${offset}px)` }, { transform: "translateX(0)" }], { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    settle();
+    return;
+  }
+  haptic(state.haptics);
+  if (reducedMotion() || !stage.animate) { settle(); applyNav(delta); return; }
+  if (state.animating) return;
+  state.animating = true;
+  const guard = setTimeout(() => { state.animating = false; }, 900);
+  const startOpacity = stage.style.opacity || "1";
+  settle();
+  const out = stage.animate([{ transform: `translateX(${offset}px)`, opacity: startOpacity }, { transform: `translateX(${-delta * 64}px)`, opacity: 0 }], { duration: 150, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
+  out.onfinish = () => {
+    applyNav(delta);
+    const inAnim = stage.animate([{ transform: `translateX(${delta * 64}px)`, opacity: 0 }, { transform: "translateX(0)", opacity: 1 }], { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    out.cancel();
+    inAnim.onfinish = () => { clearTimeout(guard); state.animating = false; updateSlider(); };
+  };
+}
+
+function setupSwipe() {
+  const shell = $("gridShell");
+  let drag = null;
+  let suppressClick = false;
+  shell.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, dx: 0, active: false };
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.active) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { drag.active = true; shell.classList.add("dragging"); }
+      else if (Math.abs(dy) > 14) { drag = null; return; }
+      else return;
+    }
+    drag.dx = dx;
+    const stage = activeStage();
+    stage.style.transform = `translateX(${dx * 0.45}px)`;
+    stage.style.opacity = String(1 - Math.min(Math.abs(dx) / 700, 0.35));
+  });
+  window.addEventListener("pointerup", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    shell.classList.remove("dragging");
+    if (!d.active) return;
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 80);
+    const offset = d.dx * 0.45;
+    if (Math.abs(d.dx) > 50) navigate(d.dx < 0 ? 1 : -1, offset);
+    else {
+      const stage = activeStage();
+      stage.style.transform = ""; stage.style.opacity = "";
+      if (stage.animate) stage.animate([{ transform: `translateX(${offset}px)` }, { transform: "translateX(0)" }], { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    }
+  });
+  window.addEventListener("pointercancel", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    shell.classList.remove("dragging");
+    const stage = activeStage();
+    stage.style.transform = ""; stage.style.opacity = "";
+  });
+  shell.addEventListener("click", (e) => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+
+function onKeydown(e) {
+  if (modalKeydown(e) || anyModalOpen() || !state.calendar) return;
+  const tag = (e.target && e.target.tagName) || "";
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(tag) || e.altKey || e.ctrlKey || e.metaKey) return;
+  const inGrid = daysStage.contains(document.activeElement) && state.view !== "year";
+  if (inGrid && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
+    e.preventDefault();
+    let bs;
+    if (e.key === "Home") bs = { ...state.selected, day: 1 };
+    else if (e.key === "End") bs = { ...state.selected, day: monthLength(state.selected.year, state.selected.month) };
+    else bs = addDays(state.selected, { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]);
+    if (!bs) return;
+    selectDate(bs, null);
+    if (state.view === "month") renderGrid();
+    const cell = daysStage.querySelector(".day-cell.selected");
+    if (cell) cell.focus();
+    announce(cell ? cell.getAttribute("aria-label") : formatBs(bs));
+    return;
+  }
+  if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); navigate(-1); }
+  else if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); navigate(1); }
+}
+
+/* ---------------- intro & splash ---------------- */
+let introIndex = 0;
+function updateIntro() {
+  const track = $("introTrack");
+  introIndex = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  $("introDots").querySelectorAll(".intro-dot").forEach((d, i) => d.classList.toggle("active", i === introIndex));
+  $("introNextBtn").textContent = introIndex >= 2 ? t().start : t().next;
+}
+function openIntro() {
+  openModal("introModal", "introNextBtn");
+  $("introTrack").scrollTo({ left: 0, behavior: "auto" });
+  introIndex = 0;
+  updateIntro();
+}
+
+function showSplash() {
+  const splash = $("splash");
+  $("splashName").textContent = META.appName;
+  $("splashTagline").textContent = state.lang === "ne" ? t().taglineNe : META.tagline;
+  $("splashCredit").textContent = `${META.author} © ${META.year}`;
+  return new Promise((resolve) => {
+    if (reducedMotion()) { splash.remove(); resolve(); return; }
+    setTimeout(() => {
+      splash.classList.add("leaving");
+      setTimeout(() => { splash.remove(); resolve(); }, 520);
+    }, 900);
+  });
+}
+
+/* ---------------- wiring ---------------- */
+function goToday() {
+  if (!state.today) return;
+  state.selected = { ...state.today };
+  state.cursor = { year: state.today.year, month: state.today.month };
+  if (state.view === "year") { state.view = "month"; writePref(KEYS.view, state.view); }
+  renderAll();
+}
+function setView(mode) {
+  if (state.view === mode) return;
+  haptic(state.haptics);
+  state.view = mode;
+  writePref(KEYS.view, mode);
+  renderAll();
+}
+function toggleLanguage() {
+  state.lang = state.lang === "en" ? "ne" : "en";
+  writePref(KEYS.lang, state.lang);
+  renderAll();
+  if ($("settingsModal").classList.contains("open")) { renderTools(); tickClock(); }
+  if ($("introModal").classList.contains("open")) updateIntro();
+}
+function setSettingsTab(tab) {
+  state.settingsTab = tab;
+  setSegmented($("settingsTabs"), "tab", tab);
+  $("tabGeneral").hidden = tab !== "general";
+  $("tabTools").hidden = tab !== "tools";
+  $("tabData").hidden = tab !== "data";
+  if (tab === "tools") renderTools();
+}
+function readFile(input, handler) {
+  const file = input.files && input.files[0];
+  input.value = "";
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { toast(t().invalidFile); return; }
+  file.text().then(handler).catch(() => toast(t().invalidFile));
+}
+function toggleSwitch(id, key, prop, after) {
+  $(id).addEventListener("click", () => {
+    state[prop] = !state[prop];
+    writePref(key, state[prop] ? "1" : "0");
+    renderLabels();
+    if (after) after();
+  });
+}
+
+function wire() {
+  $("viewToggle").querySelectorAll(".toggle-btn").forEach((btn) => btn.addEventListener("click", () => setView(btn.dataset.mode)));
+  $("viewToggle").addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault(); e.stopPropagation();
+    const modes = ["week", "month", "year"];
+    const next = modes[(modes.indexOf(state.view) + (e.key === "ArrowRight" ? 1 : 2)) % 3];
+    setView(next);
+    $("viewToggle").querySelector(`[data-mode="${next}"]`).focus();
+  });
+  $("prevMonthBtn").addEventListener("click", () => navigate(-1));
+  $("nextMonthBtn").addEventListener("click", () => navigate(1));
+  $("heroMonthYear").addEventListener("click", () => setView(state.view === "year" ? "month" : "year"));
+  $("heroWeekday").addEventListener("click", openDateInfo);
+  $("jumpTodayBtn").addEventListener("click", goToday);
+  $("modalTodayBtn").addEventListener("click", () => { closeModal("settingsModal"); goToday(); });
+  $("quickLangBtn").addEventListener("click", toggleLanguage);
+  $("modalLangToggle").addEventListener("click", toggleLanguage);
+  $("settingsBtn").addEventListener("click", () => { pickers.conv.set(state.selected); setSettingsTab(state.settingsTab); openModal("settingsModal"); });
+  onModalOpen("settingsModal", startClock);
+  onModalClose("settingsModal", stopClock);
+  onModalClose("importChoiceModal", () => { state.pendingImport = null; });
+  onModalClose("sharedEventModal", () => { state.pendingShared = null; });
+  $("settingsTabs").querySelectorAll(".toggle-btn").forEach((b) => b.addEventListener("click", () => setSettingsTab(b.dataset.tab)));
+  document.querySelectorAll("[data-theme-choice]").forEach((b) => b.addEventListener("click", () => { state.theme = b.dataset.themeChoice; writePref(KEYS.theme, state.theme); applyAppearance(); renderLabels(); }));
+  document.querySelectorAll("#accentSwatches .swatch").forEach((b) => b.addEventListener("click", () => { state.accent = b.dataset.accent; writePref(KEYS.accent, state.accent); applyAppearance(); renderLabels(); }));
+  $("largeTextSwitch").addEventListener("click", () => { state.textSize = state.textSize === "large" ? "normal" : "large"; writePref(KEYS.text, state.textSize); applyAppearance(); renderLabels(); });
+  toggleSwitch("adNumbersSwitch", KEYS.adNumbers, "adNumbers", renderGrid);
+  toggleSwitch("coverArtSwitch", KEYS.coverArt, "coverArt", () => { artMonth = 0; renderCoverArt(); });
+  toggleSwitch("hapticsSwitch", KEYS.haptics, "haptics", () => haptic(state.haptics));
+  $("pinSettingBtn").addEventListener("click", () => openPin(pinEnabled() ? "remove" : "set"));
+  if (darkQuery) {
+    const onScheme = () => { if (state.theme === "auto") applyAppearance(); };
+    if (darkQuery.addEventListener) darkQuery.addEventListener("change", onScheme); else if (darkQuery.addListener) darkQuery.addListener(onScheme);
+  }
+  $("replayIntroBtn").addEventListener("click", () => { closeModal("settingsModal"); openIntro(); });
+  $("convJumpBtn").addEventListener("click", () => { closeModal("settingsModal"); goTo(pickers.conv.get()); });
+
+  $("addEventBtn").addEventListener("click", () => openEventForm(null));
+  $("plannerBtn").addEventListener("click", () => openModal("plannerModal"));
+  $("dayModalAddBtn").addEventListener("click", () => { closeModal("dayEventsModal"); openEventForm(null); });
+  $("dayModalUpcomingBtn").addEventListener("click", () => { closeModal("dayEventsModal"); renderUpcoming(); openModal("upcomingModal"); });
+  $("dayTodoBtn").addEventListener("click", () => { closeModal("dayEventsModal"); renderTodo(); openModal("todoModal", "todoInput"); });
+  $("dayDiaryBtn").addEventListener("click", () => { closeModal("dayEventsModal"); openDiary(); });
+  $("eventPillBtn").addEventListener("click", () => { renderDayEvents(); openModal("dayEventsModal"); });
+  $("upcomingBtn").addEventListener("click", () => { renderUpcoming(); openModal("upcomingModal"); });
+  $("searchBtn").addEventListener("click", () => { renderSearch(); openModal("searchModal", "searchInput"); });
+  $("searchInput").addEventListener("input", renderSearch);
+  $("addEventForm").addEventListener("submit", submitEventForm);
+  $("evDeleteBtn").addEventListener("click", () => {
+    if (state.editingId === null) return;
+    const id = state.editingId;
+    state.editingId = null;
+    closeModal("addEventModal");
+    deleteEvent(id);
+  });
+
+  $("copyWordsNe").addEventListener("click", async () => { if (await copyText($("wordsNe").textContent)) toast(t().copied); });
+  $("copyWordsEn").addEventListener("click", async () => { if (await copyText($("wordsEn").textContent)) toast(t().copied); });
+  $("shareDateBtn").addEventListener("click", () => { shareDateImage().catch(() => {}); });
+  $("dateInfoPrintBtn").addEventListener("click", () => { closeModal("dateInfoModal"); printCurrentView(); });
+  $("printBtn").addEventListener("click", () => { closeModal("settingsModal"); printCurrentView(); });
+
+  $("notifyBtn").addEventListener("click", async () => { await requestNotify(); renderNotifyButton(); });
+  $("exportCsvBtn").addEventListener("click", () => {
+    const rows = [["BS_Date", "AD_Date", "Time", "Title", "Note", "Repeat", "Category", "Reminders_min_before"].join(",")];
+    readEvents().slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).forEach((ev) => {
+      const ad = bsToAd(parseKey(ev.date));
+      rows.push([ev.date, ad ? ad.toISOString().slice(0, 10) : "", csvEscape(ev.time), csvEscape(ev.title), csvEscape(ev.meta), csvEscape(ev.recurrence), csvEscape(categoryOf(ev)), csvEscape(reminderOffsets(ev).join(" "))].join(","));
+    });
+    download("krb-nepali-patro-events.csv", "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8");
+    toast(t().exportedCsv);
+  });
+  $("exportIcsBtn").addEventListener("click", () => {
+    download("krb-nepali-patro-events.ics", eventsToIcs(readEvents()), "text/calendar;charset=utf-8");
+    toast(t().exportedIcs);
+  });
+  $("importIcsBtn").addEventListener("click", () => $("icsFileInput").click());
+  $("icsFileInput").addEventListener("change", () => readFile($("icsFileInput"), (text) => {
+    const r = icsToEvents(text);
+    if (!r.total) { toast(t().icsInvalid); return; }
+    const { added, dup } = mergeEvents(r.events);
+    renderAll();
+    toast(t().icsImported(digits(added), digits(r.skipped), digits(dup)));
+  }));
+  $("backupBtn").addEventListener("click", exportBackup);
+  $("restoreBtn").addEventListener("click", () => $("backupFileInput").click());
+  $("backupFileInput").addEventListener("change", () => readFile($("backupFileInput"), (text) => {
+    const parsed = parseBackup(text);
+    if (!parsed) { toast(t().invalidFile); return; }
+    state.pendingImport = parsed;
+    const tr = t();
+    const extra = tr.extraParts(parsed.todos.length && digits(parsed.todos.length), Object.keys(parsed.diary).length && digits(Object.keys(parsed.diary).length), parsed.money.length && digits(parsed.money.length), Boolean(parsed.settings));
+    $("importChoiceText").textContent = tr.importSummary(digits(parsed.events.length), parsed.invalid ? digits(parsed.invalid) : 0, extra);
+    openModal("importChoiceModal", "importMergeBtn");
+  }));
+  $("importMergeBtn").addEventListener("click", () => finishRestore("merge"));
+  $("importReplaceBtn").addEventListener("click", () => finishRestore("replace"));
+  $("sharedAddBtn").addEventListener("click", () => {
+    const ev = state.pendingShared;
+    if (!ev) return;
+    mergeEvents([ev]);
+    closeModal("sharedEventModal");
+    goTo(parseKey(ev.date));
+    toast(t().savedMsg);
+  });
+
+  $("introTrack").addEventListener("scroll", () => requestAnimationFrame(updateIntro), { passive: true });
+  $("introNextBtn").addEventListener("click", () => {
+    if (introIndex >= 2) { closeModal("introModal"); return; }
+    const track = $("introTrack");
+    track.scrollTo({ left: (introIndex + 1) * track.clientWidth, behavior: "smooth" });
+  });
+  $("introSkipBtn").addEventListener("click", () => closeModal("introModal"));
+
+  $("installBtn").addEventListener("click", async () => {
+    if (!state.installPrompt) return;
+    state.installPrompt.prompt();
+    await state.installPrompt.userChoice;
+    state.installPrompt = null;
+    $("installBtn").hidden = true;
+  });
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); state.installPrompt = e; $("installBtn").hidden = false; });
+  document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => closeModal(btn.dataset.close)));
+  document.querySelectorAll(".modal-backdrop").forEach((bd) => bd.addEventListener("click", (e) => { if (e.target === bd) closeModal(bd.id); }));
+  document.addEventListener("keydown", onKeydown);
+  window.addEventListener("resize", () => requestAnimationFrame(updateSlider));
+  window.addEventListener("hashchange", checkSharedHash);
+  window.addEventListener("storage", (e) => { if (e.key === KEYS.events) { state.events = null; refresh(); } });
+  onEventsChanged(() => { refresh(); scheduleNativeSoon(); });
+  setupSwipe();
 }
 
 async function init() {
-  state.calendar = await fetch("data/bs_calendar.json").then(response => {
-    if (!response.ok) throw new Error("पात्रो डेटा लोड हुन सकेन।");
-    return response.json();
-  });
-  try {
-    state.selected = nepalNow().bs;
-    state.year = state.selected.year;
-    state.month = state.selected.month;
-  } catch {
-    state.selected = { year: 2083, month: 1, day: 1 };
-  }
-  $("today-label").textContent = "नेपाल समय अनुसार आज: " + state.selected.year + "-" +
-    String(state.selected.month).padStart(2, "0") + "-" + String(state.selected.day).padStart(2, "0");
-  render();
-  renderEvents();
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-  checkReminders();
-  setInterval(checkReminders, 30000);
+  applyAppearance();
+  const splashDone = showSplash();
+  const res = await fetch("data/bs_calendar.json");
+  if (!res.ok) throw new Error(t().loadError);
+  state.calendar = await res.json();
+  state.years = state.calendar.years.map((r) => r.year).sort((a, b) => a - b);
+  state.today = adToBs(nepalTodayAd());
+  const start = state.today || { year: state.years[0], month: 1, day: 1 };
+  state.selected = { ...start };
+  state.cursor = { year: start.year, month: start.month };
+  makePicker("conv", "convPicker", renderConverter);
+  makePicker("diffFrom", "diffFromPicker", renderDiff);
+  makePicker("diffTo", "diffToPicker", renderDiff);
+  makePicker("age", "agePicker", renderAge);
+  makePicker("evDate", "evDatePicker", updateFormDateLabel);
+  initPlanner({ goTo, refresh, openEventForm, refreshSettings: renderLabels });
+  pickers.conv.set(start);
+  pickers.diffFrom.set(start);
+  pickers.diffTo.set(addDays(start, 30) || start);
+  pickers.age.set({ year: state.years[0], month: 1, day: 1 });
+  pickers.evDate.set(start);
+  pickers.moneyDate.set(start);
+  renderAbout();
+  wire();
+  renderAll();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  await splashDone;
+  if (readPref(KEYS.intro, "") !== "1" && !/^#add=/.test(location.hash)) openIntro();
+  checkSharedHash();
+  checkWebReminders();
+  setInterval(checkWebReminders, 30000);
+  setInterval(() => {
+    const today = adToBs(nepalTodayAd());
+    if (today && !sameDay(today, state.today)) { state.today = today; renderGrid(); }
+  }, 60000);
+  scheduleNativeSoon();
 }
 
-$("prev").addEventListener("click", () => shiftMonth(-1));
-$("next").addEventListener("click", () => shiftMonth(1));
-$("today").addEventListener("click", () => {
-  try { state.selected = nepalNow().bs; state.year = state.selected.year; state.month = state.selected.month; render(); }
-  catch (error) { $("conversion-result").textContent = error.message; }
+init().catch((err) => {
+  const splash = $("splash");
+  if (splash) splash.remove();
+  $("heroMonthYear").textContent = (err && err.message) || loadErrorText();
 });
-$("language").addEventListener("click", () => { state.locale = state.locale === "ne" ? "en" : "ne"; render(); });
-$("converter").addEventListener("submit", event => {
-  event.preventDefault();
-  try { $("conversion-result").textContent = bsToAd(parse($("bs-input").value)).toISOString().slice(0, 10); }
-  catch (error) { $("conversion-result").textContent = error.message; }
-});
-$("event-form").addEventListener("submit", event => {
-  event.preventDefault();
-  const item = {
-    id: Date.now(), title: $("event-title").value.trim(), date: $("event-date").value,
-    time: $("event-time").value, recurrence: $("event-recurrence").value,
-    reminder: Number($("event-reminder").value)
-  };
-  try { bsToAd(parse(item.date)); }
-  catch (error) { $("events-list").textContent = error.message; return; }
-  const items = readEvents();
-  items.push(item);
-  saveEvents(items);
-  renderEvents();
-  event.target.reset();
-});
-$("notifications").addEventListener("click", async () => {
-  if (!("Notification" in window)) { $("conversion-result").textContent = "यस ब्राउजरमा सूचना उपलब्ध छैन।"; return; }
-  const permission = await Notification.requestPermission();
-  $("notifications").textContent = permission === "granted" ? "सूचना सक्रिय भयो" : "सूचना अनुमति दिइएन";
-});
-$("install").addEventListener("click", async () => {
-  if (!state.installPrompt) return;
-  state.installPrompt.prompt();
-  await state.installPrompt.userChoice;
-  state.installPrompt = null;
-  $("install").hidden = true;
-});
-window.addEventListener("beforeinstallprompt", event => {
-  event.preventDefault();
-  state.installPrompt = event;
-  $("install").hidden = false;
-});
-init().catch(error => { $("month-title").textContent = error.message; });
