@@ -20,10 +20,11 @@
 - Week, month and year views; swipe or arrow keys to move; tap the month label for the year.
 - Dark mode (Auto/Light/Dark), accent colour (orange/blue/green), large text, optional AD day numbers.
 - Event categories (Personal, Birthday, Work, Other), edit, search, upcoming 30 days with countdown.
-- Tools: BS↔AD converter, days between dates and working days (Saturdays excluded), age calculator (birth dates from BS 2080, the bundled range), live Nepal/device clock, date in words (Nepali and English) with copy.
+- Tools: BS↔AD converter, days between dates and working days (Saturdays and Sundays excluded), age calculator (birth dates from BS 2080, the bundled range), live Nepal/device clock, date in words (Nepali and English) with copy.
 - Share: date card image (Web Share or PNG download), event link (URL hash, offered for adding when opened), "Add to Google Calendar" link on tap (no account linking, no sync).
 - Data: CSV/.ics export, .ics import, JSON backup and validated restore (merge or replace), print/PDF of month or year.
 - First-run intro shown once. All UI text in Nepali and English, Nepali digits in Nepali mode.
+- 0.6.1: Linux desktop app (AppImage and .deb, x64 and arm64). Saturday and Sunday both shown in red (weekday header, week/month/year views, print, share card); working days leave out both.
 - 0.6.0: tithi under every day (toggle), festival names on the grid with Saturdays and major days in red (toggle), panchang line and moon icon in the header, full panchang in date details, festivals screen with countdown to the next major festival, All/Major filter and search, festivals in search results, the upcoming 30 days and an .ics export, AD → BS converter with quick jump, share card with tithi and festival, keyboard shortcuts (T, N, /, F, W/M/Y, S, L), new logo.
 
 - Recurrence: once, daily, weekly, monthly (same BS day, clamped), yearly (BS). Several reminders per event.

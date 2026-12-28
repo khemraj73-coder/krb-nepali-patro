@@ -1,11 +1,12 @@
 {
   "name": "krb-nepali-patro-desktop",
   "productName": "KRB Nepali Patro",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "KRB NEPALI-PATRO desktop app (Soft UI), wrapping the offline web app",
   "main": "main.js",
   "author": "Khemraj Bhattarai",
   "license": "MIT",
+  "homepage": "https://github.com/khemraj73-coder/krb-nepali-patro",
   "private": true,
   "scripts": {
     "prepare-web": "node -e \"require('fs').cpSync('../src/krb_nepali_patro/web','web',{recursive:true})\"",
@@ -81,9 +82,34 @@
     },
     "linux": {
       "target": [
-        "AppImage"
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
       ],
-      "category": "Office"
+      "category": "Office;Calendar",
+      "icon": "build/icon.png",
+      "executableName": "krb-nepali-patro",
+      "maintainer": "Khemraj Bhattarai <Khemraj73@gmail.com>",
+      "vendor": "Khemraj Bhattarai",
+      "synopsis": "Nepali (Bikram Sambat) calendar with tithi and festivals",
+      "description": "KRB Nepali Patro: offline Nepali BS calendar with computed tithi, festivals, events and reminders."
+    },
+    "appImage": {
+      "artifactName": "KRB-Nepali-Patro-${version}-${arch}.${ext}"
+    },
+    "deb": {
+      "artifactName": "krb-nepali-patro_${version}_${arch}.${ext}"
     },
     "icon": "build/icon.png",
     "publish": [

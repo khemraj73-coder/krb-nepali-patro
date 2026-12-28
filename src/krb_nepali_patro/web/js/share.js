@@ -5,7 +5,7 @@ import { $, el, keyOf, toast, download } from "./util.js";
 import { t, digits, monthName, weekdayName, formatAd, formatBs, AD_MONTHS, WEEKDAYS_FULL_EN, WEEKDAYS_SHORT_EN, WEEKDAYS_TINY_NE, shortWeekdays } from "./i18n.js";
 import { bsToAd, monthLength, dateWords } from "./calendar.js";
 import { eventsOn } from "./events.js";
-import { panchangOn, festivalsOn, festName, tithiLine, tithiName } from "./parva.js";
+import { panchangOn, festivalsOn, festName, tithiLine, tithiName, isWeekendDow, isMajorDay } from "./parva.js";
 
 function wrapText(ctx, text, maxWidth) {
   const lines = [];
@@ -50,7 +50,7 @@ export function renderDateCanvas(bs) {
   ctx.fillStyle = css("--text-secondary");
   ctx.font = `600 34px ${font}`;
   ctx.fillText("KRB NEPALI-PATRO", W / 2, y + 120);
-  ctx.fillStyle = dow === 6 ? css("--accent") : css("--text-primary");
+  ctx.fillStyle = isWeekendDow(dow) || isMajorDay(bs) ? (css("--holiday") || css("--accent")) : css("--text-primary");
   ctx.font = `500 62px ${font}`;
   ctx.fillText(weekdayName(dow), W / 2, y + 225);
   ctx.fillStyle = css("--accent");
@@ -104,7 +104,7 @@ export async function shareDateImage() {
 function printMonthTable(ym, compact) {
   const table = el("table", { className: "print-month" });
   const labels = compact ? (state.lang === "ne" ? WEEKDAYS_TINY_NE : WEEKDAYS_SHORT_EN) : shortWeekdays();
-  table.appendChild(el("tr", null, ...labels.map((w) => el("th", { text: w }))));
+  table.appendChild(el("tr", null, ...labels.map((w, i) => el("th", { className: isWeekendDow(i) ? "sat" : "", text: w }))));
   const len = monthLength(ym.year, ym.month);
   const startDow = bsToAd({ year: ym.year, month: ym.month, day: 1 }).getUTCDay();
   const cells = [...Array(startDow).fill(null), ...Array.from({ length: len }, (_, i) => i + 1)];
@@ -112,7 +112,7 @@ function printMonthTable(ym, compact) {
   for (let r = 0; r < cells.length; r += 7) {
     const row = el("tr");
     cells.slice(r, r + 7).forEach((day, i) => {
-      const td = el("td", { className: i === 6 ? "sat" : "" });
+      const td = el("td", { className: isWeekendDow(i) ? "sat" : "" });
       if (day) {
         const cell = { year: ym.year, month: ym.month, day };
         const evs = eventsOn(cell);

@@ -5,6 +5,6 @@ export const META = Object.freeze({
   "author": "Khemraj Bhattarai",
   "email": "Khemraj73@gmail.com",
   "year": 2026,
-  "version": "0.6.0",
+  "version": "0.6.1",
   "tagline": "A beautiful, accurate Nepali calendar"
 });
