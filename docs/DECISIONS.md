@@ -1,5 +1,16 @@
 # Decisions
 
+## 2026-12-28 — Phase 2: planner, branding, desktop tray and updates
+- Languages stay Nepali (default) and English only; no placeholders for other languages (maintainer decision).
+- Web code is split into plain ES modules in `web/js/` with no bundler. `index.html` loads `app.js` as a module; Electron's `app://` scheme and Capacitor serve `.js` with a JavaScript MIME type, so modules work offline.
+- Branding values (name, author, email, year, version, English tagline) are read from `_meta.py`; `scripts/sync_web_meta.py` generates `web/js/meta.js` and `validate_web.py` fails if it is stale. The Nepali tagline lives in the Nepali UI text. Version 0.5.0 approved.
+- Diary PIN: stored as a salted SHA-256 hash; it is a privacy screen only. Diary text, to-dos and money entries are plain localStorage and appear in JSON backups. No encryption is claimed.
+- Money tracker stores amounts without a currency; totals assume one currency per month.
+- Desktop tray uses the Electron Tray API (no extra dependency). The removed Python pystray tray, pywin32 startup and PyInstaller stay removed.
+- Desktop auto-update uses electron-updater (MIT) with the GitHub provider (owner khemraj73-coder, repo krb-nepali-patro). It runs only in packaged builds, can be switched off from the tray menu, and contacts GitHub Releases only to check for and download updates. PR and CI builds still use `--publish never`; tagged builds attach `latest.yml`/`latest-mac.yml`. Unsigned macOS builds cannot install updates automatically (Squirrel.Mac needs code signing); Windows NSIS can.
+- Monthly cover art is original, code-drawn SVG in `web/js/art.js`; no third-party artwork.
+- Phone app name "Nepali Patro" (Capacitor `cap init`); desktop productName "KRB Nepali Patro".
+
 ## 2026-12-28 — Web feature set, app logo and native reminders
 - The approved logo (`web/icon.svg`, Himalaya and sun, no text) is original artwork made for this project and is MIT-licensed with the code. It is the single logo for the PWA, favicon, Electron and Capacitor builds; PNG sizes are rendered from the SVG and committed (`web/icon-*.png`, `web/apple-touch-icon.png`, `desktop/build/icon.png`, `assets/icon.png`).
 - Capacitor `@capacitor/local-notifications@7` (MIT) and `@capacitor/assets@3` (MIT) are installed only in CI. The web code uses the plugin only when `window.Capacitor.Plugins.LocalNotifications` exists; browsers keep the foreground Notification path.

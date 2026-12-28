@@ -6,7 +6,7 @@
 - core/export.py: RFC 5545 iCalendar, CSV, HTML and optional PDF/PNG.
 - core/paths.py: per-user and portable data locations.
 - ui/: optional CustomTkinter desktop and compact widget.
-- web/: plain-JavaScript offline PWA, localStorage events, service worker and install manifest.
+- web/: plain-JavaScript offline PWA (ES modules in web/js/: state, i18n, calendar, events, reminders, planner, art, share, ui), localStorage data, service worker and install manifest. web/js/meta.js is generated from _meta.py.
 - data/: canonical MIT-attributed BS 2080-2089 calendar rows and their upstream NOTICE.
 - web/data/: byte-identical mirror of canonical calendar JSON, verified by CI.
 - locales/ and themes/: project-owned Nepali-first language resources and palettes.

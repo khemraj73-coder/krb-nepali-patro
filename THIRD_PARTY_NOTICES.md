@@ -30,7 +30,8 @@ Package metadata is a starting point, not a substitute for preserving the exact 
 
 - Electron (MIT) and electron-builder (MIT): Windows and macOS desktop shell in `desktop/`, fetched by CI only.
 - Capacitor core, CLI, Android and iOS (MIT): Android and iOS shells generated in CI only.
-- Capacitor Local Notifications and Capacitor Assets (MIT): native reminders and icon/splash generation, installed in CI only.
+- Capacitor Local Notifications, Capacitor Haptics and Capacitor Assets (MIT): native reminders, tap feedback and icon/splash generation, installed in CI only.
+- electron-updater (MIT): desktop auto-update from GitHub Releases, bundled in the desktop app.
 Their licence texts ship inside the built apps by those tools.
 
 ## App logo

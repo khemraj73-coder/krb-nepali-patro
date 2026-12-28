@@ -35,6 +35,7 @@ jobs:
         working-directory: desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           npm install --no-audit --no-fund
           npm run dist
@@ -43,6 +44,8 @@ jobs:
         run: |
           mkdir -p out
           cp desktop/release/*.exe desktop/release/*.zip desktop/release/*.dmg out/ 2>/dev/null || true
+          # Auto-update metadata for electron-updater (attached to the release on tags).
+          cp desktop/release/latest.yml desktop/release/latest-mac.yml desktop/release/*.blockmap out/ 2>/dev/null || true
           ls -la out
           test -n "$(ls out)"
       - uses: actions/upload-artifact@v4
@@ -71,15 +74,17 @@ jobs:
         run: |
           mkdir android-shell && cd android-shell
           npm init -y >/dev/null
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor/assets@3
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor/haptics@7 @capacitor/assets@3
           cp -R ../src/krb_nepali_patro/web www
-          npx cap init "KRB Nepali Patro" com.khemraj.krbnepalipatro --web-dir www
+          npx cap init "Nepali Patro" com.khemraj.krbnepalipatro --web-dir www
           npx cap add android
           # App icon and splash from the project logo (original artwork, assets/icon.png 1024x1024).
           mkdir -p assets
           cp ../assets/icon.png assets/icon-only.png
           cp ../assets/icon.png assets/icon-foreground.png
           cp ../assets/icon-background.png assets/icon-background.png
+          cp ../assets/splash.png assets/splash.png
+          cp ../assets/splash.png assets/splash-dark.png
           npx capacitor-assets generate --iconBackgroundColor '#e8eef2' --splashBackgroundColor '#e8eef2' --android
           npx cap sync android
       - name: Build debug APK
@@ -110,15 +115,17 @@ jobs:
         run: |
           mkdir ios-shell && cd ios-shell
           npm init -y >/dev/null
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7 @capacitor/local-notifications@7 @capacitor/assets@3
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7 @capacitor/local-notifications@7 @capacitor/haptics@7 @capacitor/assets@3
           cp -R ../src/krb_nepali_patro/web www
-          npx cap init "KRB Nepali Patro" com.khemraj.krbnepalipatro --web-dir www
+          npx cap init "Nepali Patro" com.khemraj.krbnepalipatro --web-dir www
           npx cap add ios
           # App icon and splash from the project logo (original artwork, assets/icon.png 1024x1024).
           mkdir -p assets
           cp ../assets/icon.png assets/icon-only.png
           cp ../assets/icon.png assets/icon-foreground.png
           cp ../assets/icon-background.png assets/icon-background.png
+          cp ../assets/splash.png assets/splash.png
+          cp ../assets/splash.png assets/splash-dark.png
           npx capacitor-assets generate --iconBackgroundColor '#e8eef2' --splashBackgroundColor '#e8eef2' --ios
           npx cap sync ios
           cd ios/App && (test -d App.xcworkspace || pod install)

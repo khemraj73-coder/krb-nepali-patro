@@ -18,6 +18,7 @@ The project was deliberately simplified to avoid ambiguous data rights and unnec
 - [x] Local Windows/Python 3.12 verification on 2026-12-20 after the extension: 48 tests passed; Ruff and all validators passed; Node syntax checks passed.
 - [ ] Soft UI redesign and installable apps (Electron Windows/macOS, Capacitor Android/iOS, GitHub Pages) added 2026-12-28; CI build and on-device checks pending.
 - [x] 2026-12-28 web feature set (dark mode, swipe, year view, AD numbers, calculators, upcoming, categories/edit/search, backup/restore, .ics import, share image/link, Google Calendar link, print, accent, large text, intro, native reminders via Capacitor) and the approved original app logo. Verified locally in headless Chromium at 420x860: 46 scripted checks, zero console errors; validators, pytest and Ruff pass. CI app builds and on-device checks pending.
+- [x] 2026-12-28 phase 2 (recurrence, multiple reminders, planner with to-do/diary/money/renewals, call hint, cover art, haptics, splash and About, desktop tray and auto-update, ES modules). Verified locally in headless Chromium at 420x860: 65 scripted checks, zero console errors; validators, pytest and Ruff pass. Electron tray/updater and Capacitor haptics/notifications are code-reviewed only and need CI builds and device checks.
 - [ ] Complete manual PWA/desktop checks on target devices (not possible to certify from hosted CI alone).
 - [ ] Review the public Git history caveat: old CC0 notice and removed historical data remain accessible in prior commits; current file edits do not erase history.
 
