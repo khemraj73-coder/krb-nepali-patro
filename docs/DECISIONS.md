@@ -1,11 +1,12 @@
 # Decisions
 
-## 2026-12-28 — Installable apps for Windows, macOS, Android and iOS
-The maintainer asked for real installable apps on every platform. This partly reverses the 2026-12-12 distribution simplification, without restoring tray, Windows COM startup, Inno Setup or any removed data.
-- iPhone/iPad: a native Capacitor (MIT) iOS app is built in CI as an unsigned IPA. It installs on a real device only after signing: side-load with the user's own Apple ID (for example Sideloadly or AltStore, re-signed every 7 days with a free account) or ship through TestFlight/App Store with an Apple Developer Program membership. The offline PWA is also deployed to GitHub Pages (`pages.yml`).
-- Windows and macOS: CI-only PyInstaller builds of the existing CustomTkinter UI (`build-apps.yml`), zipped with the licence notices from `scripts/prepare_release_notices.py`. PyInstaller is not added to package extras. PyInstaller is GPL-2.0 with a bootloader exception that permits distributing bundled apps under the project's own licence; this is a maintainer note, not legal approval. Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper will warn on first launch.
-- Android: the PWA is wrapped with Capacitor (MIT) into a debug APK in CI for side-loading. A signed Play Store release needs a Google Play developer account and a release keystore kept in repository secrets.
-- No new data, telemetry, accounts or network features are introduced.
+## 2026-12-28 — One Soft UI app for Windows, macOS, Android and iOS
+The maintainer asked for real installable apps on every platform with one identical Soft UI (neumorphic) design. The plain-JavaScript web app in `src/krb_nepali_patro/web` is now the single UI codebase, redesigned to the maintainer's Soft UI spec and driven by the bundled BS 2080-2089 data. This partly reverses the 2026-12-12 distribution simplification without restoring tray, Windows COM startup, PyInstaller, Inno Setup or any removed data.
+- Windows and macOS: Electron (MIT) shell in `desktop/`, built by electron-builder (MIT) in CI into a Windows installer and zip, and a macOS DMG. The web app is served from a private `app://` origin; no remote content is loaded.
+- Android: Capacitor (MIT) wraps the web app into a debug APK for side-loading. A signed Play Store build needs a Google Play developer account and a release keystore in repository secrets.
+- iPhone/iPad: Capacitor builds a native iOS app as an unsigned IPA. It installs on a device only after signing with the user's own Apple ID (Sideloadly or AltStore, re-signed every 7 days on a free account) or through TestFlight/App Store with an Apple Developer Program membership. The PWA is also deployed to GitHub Pages (`pages.yml`).
+- The Python package, CLI and optional CustomTkinter UI remain for source installs. Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper warn on first launch.
+- No new data, telemetry, accounts or network features. Personal events keep the existing `krb-patro-events` local-storage format.
 
 ## 2026-12-20 — Extend bundled coverage to BS 2080-2089
 Extend the bundled calendar from the single BS 2083 row to BS 2080-2089 from the same pinned MIT NepDate dataset. Stop at 2089 because the original RajuPrasai/NepDate CalendarOffsets.cs table covers BS 2001-2089; later upstream JSON rows are extrapolations and are not bundled. Document that BS 2084-2089 are future-year upstream projections that may change, and make coverage errors name the supported BS and AD ranges.

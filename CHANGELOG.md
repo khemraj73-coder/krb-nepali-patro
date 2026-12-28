@@ -1,8 +1,9 @@
 # Changelog
 
 ## Unreleased
-- Added `pages.yml` to publish the offline PWA on GitHub Pages so it installs on iPhone, iPad, Android and desktop browsers.
-- Added `build-apps.yml` to build an unsigned Windows app, an unsigned macOS app, an Android debug APK and an unsigned iOS IPA (Capacitor) on version tags, attached to the GitHub Release.
+- Redesigned the web app in a Soft UI (neumorphic) style: week/month toggle, large selected-date hero, sliding selection, event dots, event pill, settings with BS↔AD converter across BS 2080-2089, CSV/.ics export, reminders and Nepali/English switch.
+- One UI on every platform: Electron desktop app (`desktop/`) for Windows and macOS, Capacitor Android APK and iOS IPA, all built by `build-apps.yml` on version tags and attached to the GitHub Release.
+- Added `pages.yml` to publish the web app on GitHub Pages.
 - Removed the stale `tray` command from `build_entry.py` (the tray module was removed in 0.3.0).
 - Recorded the distribution decision in docs/DECISIONS.md and extended the release validator.
 

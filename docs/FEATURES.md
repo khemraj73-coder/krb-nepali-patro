@@ -13,14 +13,14 @@
 
 ## Desktop and web
 - Optional CustomTkinter desktop calendar and compact widget.
-- Plain JavaScript installable PWA with offline app-shell caching.
+- Plain JavaScript Soft UI web app, installable as a PWA and packaged for Windows, macOS, Android and iOS.
 - Browser-local events and foreground reminders after explicit notification permission.
 
 ## Deliberately excluded
 - No public holiday, tithi or festival dataset.
 - No government document transcription or commercial calendar data.
 - No scraped content, third-party artwork or bundled third-party fonts.
-- No tray or Windows COM startup integration. Frozen apps are built only in CI (see DECISIONS 2026-12-28).
+- No tray or Windows COM startup integration. Installable apps (Electron, Capacitor) are built only in CI from the web app (see DECISIONS 2026-12-28).
 - No accounts, telemetry, advertising or remote event sync.
 
 ## Licence model

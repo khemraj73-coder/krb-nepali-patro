@@ -1,20 +1,177 @@
 <!doctype html>
 <html lang="ne">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0f766e"><meta name="description" content="स्थानीय रूपमा चल्ने नेपाली विक्रम संवत् पात्रो">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css"><title>KRB NEPALI-PATRO</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e8eef2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="स्थानीय रूपमा चल्ने नेपाली विक्रम संवत् पात्रो">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+<title>KRB NEPALI-PATRO</title>
 </head>
 <body>
-<header><div><p class="eyebrow">KRB NEPALI-PATRO</p><h1>नेपाली पात्रो</h1><p id="today-label" aria-live="polite"></p></div><div class="actions"><button id="language" type="button" aria-label="Switch language">नेपाली / EN</button><button id="notifications" type="button">सूचना खोल्नुहोस्</button><button id="install" type="button" hidden>Install</button></div></header>
-<main>
-<section class="toolbar" aria-label="Calendar navigation"><button id="prev" aria-label="अघिल्लो महिना">‹</button><h2 id="month-title" aria-live="polite"></h2><button id="next" aria-label="अर्को महिना">›</button><button id="today" class="secondary">आज</button></section>
-<section class="calendar" aria-label="मासिक पात्रो"><div id="weekdays" class="weekdays"></div><div id="days" class="days"></div></section>
-<section class="details" aria-live="polite"><h2 id="selected-title">मिति छान्नुहोस्</h2><p id="selected-ad"></p></section>
-<section class="tools"><h2>मिति रूपान्तरण</h2><form id="converter"><label>वि.सं. मिति <input id="bs-input" placeholder="2083-01-01" required pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"></label><button>ईस्वी मिति हेर्नुहोस्</button></form><p id="conversion-result" role="status"></p></section>
-<section class="tools"><h2>व्यक्तिगत सम्झना</h2><form id="event-form"><label>शीर्षक <input id="event-title" required maxlength="120"></label><label>वि.सं. मिति <input id="event-date" required placeholder="2083-01-01" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"></label><label>समय <input id="event-time" type="time" value="09:00"></label><label>पुनरावृत्ति <select id="event-recurrence"><option value="none">एकपटक</option><option value="yearly_bs">हरेक वर्ष (वि.सं.)</option></select></label><label>सम्झना (मिनेट अगाडि) <input id="event-reminder" type="number" min="0" max="10080" value="0"></label><button>सम्झना थप्नुहोस्</button></form><ul id="events-list"></ul></section>
+<main class="app-shell">
+  <section class="patro-card" aria-label="KRB Nepali Patro">
+    <header class="top-bar">
+      <div class="segmented-toggle" id="viewToggle" data-view="month" role="tablist" aria-label="Calendar view">
+        <div class="toggle-thumb" aria-hidden="true"></div>
+        <button type="button" class="toggle-btn" data-mode="week" role="tab" aria-selected="false">Week</button>
+        <button type="button" class="toggle-btn active" data-mode="month" role="tab" aria-selected="true">Month</button>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="neu-circle-btn" id="settingsBtn" aria-label="Settings and date converter">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line><circle cx="9" cy="7" r="2" fill="#e8eef2"></circle>
+            <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2" fill="#e8eef2"></circle>
+            <line x1="4" y1="17" x2="20" y2="17"></line><circle cx="10" cy="17" r="2" fill="#e8eef2"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero-date">
+      <button type="button" class="hero-number-wrap" id="jumpTodayBtn" aria-label="Jump to today">
+        <span class="hero-day-num" id="heroDayNum"></span>
+      </button>
+      <div class="hero-meta">
+        <div class="hero-weekday" id="heroWeekday" aria-live="polite"></div>
+        <div class="month-nav-inline">
+          <button type="button" class="month-arrow-btn" id="prevMonthBtn" aria-label="Previous month">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <span id="heroMonthYear" aria-live="polite"></span>
+          <button type="button" class="month-arrow-btn" id="nextMonthBtn" aria-label="Next month">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+        <div class="hero-ad-sub" id="heroAdSub"></div>
+      </div>
+    </section>
+
+    <section class="grid-shell" aria-label="Calendar grid">
+      <div class="weekdays-row" id="weekdaysRow"></div>
+      <div class="days-stage" id="daysStage">
+        <div class="selection-slider" id="selectionSlider" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <footer class="bottom-bar">
+      <button type="button" class="event-pill" id="eventPillBtn" aria-label="View selected day events">
+        <span class="event-empty"></span>
+      </button>
+      <button type="button" class="neu-circle-btn accent" id="addEventBtn" aria-label="Add personal event">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+    </footer>
+  </section>
+
+  <div class="subtle-footer">
+    <span id="footerBrand">krb-nepali-patro</span>
+    <button type="button" id="quickLangBtn">English</button>
+  </div>
 </main>
-<footer>यो पात्रो MIT लाइसेन्स प्राप्त खुला स्रोत पात्रो डेटामा आधारित छ। व्यक्तिगत डेटा यही उपकरणमा सुरक्षित हुन्छ।</footer>
+
+<div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="settingsModalTitle">Settings &amp; Tools</h2>
+      <button type="button" class="modal-close" data-close="settingsModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="setting-row">
+      <span id="langSettingLabel">Display Language</span>
+      <button type="button" class="neu-btn small" id="modalLangToggle">नेपाली / EN</button>
+    </div>
+    <div class="setting-row">
+      <span id="notifySettingLabel">Reminders</span>
+      <button type="button" class="neu-btn small" id="notifyBtn">On</button>
+    </div>
+    <div class="converter-box">
+      <span class="field-label" id="convHeading" style="padding-left:0;">BS ↔ AD Converter</span>
+      <div class="field-row three">
+        <select class="neu-select" id="convYear" aria-label="BS year"></select>
+        <select class="neu-select" id="convMonth" aria-label="BS month"></select>
+        <select class="neu-select" id="convDay" aria-label="BS day"></select>
+      </div>
+      <div class="converter-result" id="convResult" role="status"></div>
+      <button type="button" class="neu-btn" id="convJumpBtn">Go to date</button>
+    </div>
+    <div class="field-group">
+      <span class="field-label" id="exportHeading">Export Personal Events</span>
+      <div class="field-row">
+        <button type="button" class="neu-btn" id="exportCsvBtn">Export CSV</button>
+        <button type="button" class="neu-btn" id="exportIcsBtn">Export .ics</button>
+      </div>
+    </div>
+    <button type="button" class="neu-btn" id="installBtn" hidden>Install app</button>
+    <button type="button" class="neu-btn primary" id="modalTodayBtn">Jump to Today</button>
+    <p class="muted-note" id="coverageNote"></p>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="addEventModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="addEventTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="addEventTitle">Add Event</h2>
+      <button type="button" class="modal-close" data-close="addEventModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div style="font-size:12.5px;color:var(--text-secondary);" id="addEventDateLabel"></div>
+    <form id="addEventForm" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="field-group">
+        <label class="field-label" for="evTitleInput" id="evTitleLbl">Title</label>
+        <input class="neu-input" id="evTitleInput" type="text" maxlength="120" required>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="evTimeInput" id="evTimeLbl">Time</label>
+          <input class="neu-input" id="evTimeInput" type="time" value="09:00">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="evMetaInput" id="evMetaLbl">Duration / Place</label>
+          <input class="neu-input" id="evMetaInput" type="text" maxlength="24">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="evRepeatInput" id="evRepeatLbl">Repeat</label>
+          <select class="neu-select" id="evRepeatInput">
+            <option value="none" id="evRepeatNone">Once</option>
+            <option value="yearly_bs" id="evRepeatYearly">Every BS year</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="evReminderInput" id="evReminderLbl">Remind (min before)</label>
+          <input class="neu-input" id="evReminderInput" type="number" min="0" max="10080" value="0">
+        </div>
+      </div>
+      <button type="submit" class="neu-btn primary" id="evSaveBtn" style="margin-top:4px;">Save Event</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="dayEventsModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dayEventsTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="dayEventsTitle">Events</h2>
+      <button type="button" class="modal-close" data-close="dayEventsModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="event-list" id="dayEventsList"></div>
+    <button type="button" class="neu-btn primary" id="dayModalAddBtn">+ Add Event</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app.js" defer></script>
-</body></html>
+</body>
+</html>
