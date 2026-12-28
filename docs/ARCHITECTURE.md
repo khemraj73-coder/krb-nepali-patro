@@ -17,4 +17,4 @@ The PWA uses browser local storage and cache; it is not synchronized with native
 
 BS recurrence is defined in Bikram Sambat. Since month lengths vary, it is not falsely exported as a Gregorian yearly RRULE. iCalendar exports the original occurrence and preserves recurrence intent in an application-specific property.
 
-The current release deliberately contains no public-holiday, tithi or festival dataset.
+The current release deliberately contains no public-holiday, tithi or festival dataset. Since 0.6.0 the web app computes tithi, lunar month, nakshatra, sunrise/sunset and festival dates on the device (`web/js/astro.js` for Sun/Moon positions and rise/set, `web/js/panchang.js` for tithi, lunations and festival rules, `web/js/parva.js` for UI glue); see docs/HOLIDAYS.md and docs/DECISIONS.md.

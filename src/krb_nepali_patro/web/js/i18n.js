@@ -59,7 +59,7 @@ const I18N = {
     countdown: (n) => n === 0 ? "Today" : n === 1 ? "Tomorrow" : `in ${n} days`,
     expiresIn: (n) => n === 0 ? "Expires today" : n === 1 ? "Expires tomorrow" : `Expires in ${n} days`,
     renewalsTitle: "Renewals due (120 days)", noRenewals: "No renewals in the next 120 days.",
-    searchTitle: "Search events", searchPlaceholder: "Type part of a title", noResults: "No matching events.",
+    searchTitle: "Search events & festivals", searchPlaceholder: "Event title or festival name", noResults: "No matching events.",
     dateDetails: "Date details", copied: "Copied", shareImage: "Share image", imageSaved: "Image saved",
     gcal: "Add to Google Calendar", shareLink: "Share as link", linkCopied: "Link copied", edit: "Edit", del: "Delete",
     sharedTitle: "Add this shared event?", add: "Add", dismiss: "Dismiss", sharedInvalid: "This shared link is not valid or is outside BS 2080–2089.",
@@ -71,7 +71,7 @@ const I18N = {
     icsImported: (a, s, d) => `Imported ${a}` + (s ? ` · ${s} outside BS 2080–2089 skipped` : "") + (d ? ` · ${d} duplicates` : ""),
     icsInvalid: "No events found in this .ics file.",
     intro: [
-      ["Your Nepali calendar", "Bikram Sambat dates for BS 2080–2089, with the AD date alongside."],
+      ["Your Nepali calendar", "Bikram Sambat dates for BS 2080–2089 with tithi, festivals and the AD date alongside."],
       ["Swipe to move", "Swipe the grid left or right to change month. Tap the month name to see the whole year."],
       ["Private by design", "Your events, tasks, diary and money notes stay on this device. No account, no tracking, works offline."]
     ],
@@ -98,7 +98,23 @@ const I18N = {
     moneyEmpty: "No entries this month.", byCategory: "Expenses by category", invalidAmount: "Enter an amount above zero",
     moneyCats: { food: "Food", transport: "Transport", housing: "Housing", bills: "Bills", health: "Health", education: "Education", shopping: "Shopping", salary: "Salary", business: "Business", gift: "Gift", other: "Other" },
     moneyExport: "Export CSV", entrySaved: "Entry saved", entryDeleted: "Entry removed", typeLbl: "Type",
-    moneyNote: "Amounts have no currency attached; use one currency per month for meaningful totals."
+    moneyNote: "Amounts have no currency attached; use one currency per month for meaningful totals.",
+    paksha: { shukla: "Shukla", krishna: "Krishna" }, adhik: "Adhik",
+    panchangHeading: "Panchang · Kathmandu", tithiLbl: "Tithi", pakshaLbl: "Paksha", lunarMonthLbl: "Lunar month", nakshatraLbl: "Nakshatra",
+    sunriseLbl: "Sunrise", sunsetLbl: "Sunset", moonLbl: "Moon", illumination: (p) => `${p}% lit`,
+    tithiUntil: (time) => `until ${time}`, tithiNextDay: (time) => `until ${time} next day`, kshayaNote: "The next tithi is skipped (kshaya) before the next sunrise.",
+    festivalsTitle: "Festivals & national days (computed)", festivalsShort: "Festivals", festivalsAria: "Festivals and national days",
+    festivalsSetting: "Show festivals", tithiSetting: "Show tithi in the calendar",
+    festivalNote: "Tithi and festival dates are calculated on this device from the positions of the Sun and Moon for Kathmandu (tithi at sunrise). They may differ by a day from the official panchang or the government holiday notice. This is not an official holiday list.",
+    noFestivals: "No festivals found.", festSearchPlaceholder: "Search festivals (e.g. Dashain, तिहार)",
+    nextBig: (name, n) => n === 0 ? `${name} is today` : n === 1 ? `${name} is tomorrow` : `${name} in ${n} days`,
+    festFilterAll: "All", festFilterMajor: "Major",
+    exportFestIcs: "Export festivals .ics", festIcsSaved: "Festival calendar exported",
+    sankranti: "Sankranti", festivalTag: "Festival", nationalTag: "National day",
+    adToBsHeading: "AD → BS", adInputLbl: "AD date", adOutOfRange: "This date is outside BS 2080–2089.",
+    shortcutsHeading: "Keyboard shortcuts",
+    shortcuts: [["T", "Today"], ["N", "New event"], ["/", "Search"], ["F", "Festivals"], ["W / M / Y", "Week, month, year view"], ["← →", "Previous / next"], ["S", "Settings"], ["L", "Language"]],
+    shareToday: "Share today's card"
   },
   ne: {
     week: "हप्ता", month: "महिना", year: "वर्ष", nothingPlanned: "कुनै कार्यक्रम छैन",
@@ -146,7 +162,7 @@ const I18N = {
     countdown: (n) => n === 0 ? "आज" : n === 1 ? "भोलि" : `${n} दिनपछि`,
     expiresIn: (n) => n === 0 ? "आज म्याद सकिन्छ" : n === 1 ? "भोलि म्याद सकिन्छ" : `${n} दिनमा म्याद सकिन्छ`,
     renewalsTitle: "नवीकरण गर्नुपर्ने (१२० दिन)", noRenewals: "आगामी १२० दिनमा कुनै नवीकरण छैन।",
-    searchTitle: "कार्यक्रम खोज्नुहोस्", searchPlaceholder: "शीर्षकको केही भाग लेख्नुहोस्", noResults: "मिल्ने कार्यक्रम भेटिएन।",
+    searchTitle: "कार्यक्रम र पर्व खोज्नुहोस्", searchPlaceholder: "कार्यक्रमको शीर्षक वा पर्वको नाम", noResults: "मिल्ने कार्यक्रम भेटिएन।",
     dateDetails: "मिति विवरण", copied: "कपी भयो", shareImage: "तस्बिर सेयर", imageSaved: "तस्बिर सेभ भयो",
     gcal: "Google Calendar मा थप्नुहोस्", shareLink: "लिंकको रूपमा सेयर", linkCopied: "लिंक कपी भयो", edit: "सम्पादन", del: "मेटाउनुहोस्",
     sharedTitle: "सेयर गरिएको कार्यक्रम थप्ने?", add: "थप्नुहोस्", dismiss: "रद्द", sharedInvalid: "यो सेयर लिंक मान्य छैन वा वि.सं. २०८०–२०८९ बाहिर छ।",
@@ -158,7 +174,7 @@ const I18N = {
     icsImported: (a, s, d) => `${a} इम्पोर्ट भयो` + (s ? ` · वि.सं. २०८०–२०८९ बाहिरका ${s} छोडियो` : "") + (d ? ` · ${d} दोहोरिएका` : ""),
     icsInvalid: "यो .ics फाइलमा कुनै कार्यक्रम भेटिएन।",
     intro: [
-      ["तपाईंको नेपाली पात्रो", "वि.सं. २०८०–२०८९ का मितिहरू, साथमा ई.सं. मिति।"],
+      ["तपाईंको नेपाली पात्रो", "वि.सं. २०८०–२०८९ का मितिहरू, तिथि, पर्व र साथमा ई.सं. मिति।"],
       ["स्वाइप गरेर सार्नुहोस्", "महिना बदल्न ग्रिडलाई दायाँ वा बायाँ स्वाइप गर्नुहोस्। पूरा वर्ष हेर्न महिनाको नाममा थिच्नुहोस्।"],
       ["गोपनीयता पहिलो", "कार्यक्रम, काम, डायरी र आम्दानी-खर्च यही उपकरणमा रहन्छन्। खाता छैन, ट्र्याकिङ छैन, अफलाइनमा पनि चल्छ।"]
     ],
@@ -185,7 +201,23 @@ const I18N = {
     moneyEmpty: "यो महिना कुनै प्रविष्टि छैन।", byCategory: "वर्ग अनुसार खर्च", invalidAmount: "शून्यभन्दा बढी रकम हाल्नुहोस्",
     moneyCats: { food: "खाना", transport: "यातायात", housing: "घरभाडा", bills: "बिल", health: "स्वास्थ्य", education: "शिक्षा", shopping: "किनमेल", salary: "तलब", business: "व्यापार", gift: "उपहार", other: "अन्य" },
     moneyExport: "CSV एक्सपोर्ट", entrySaved: "प्रविष्टि सेभ भयो", entryDeleted: "प्रविष्टि हटाइयो", typeLbl: "प्रकार",
-    moneyNote: "रकममा मुद्रा जोडिँदैन; सही जोडका लागि एक महिनामा एउटै मुद्रा प्रयोग गर्नुहोस्।"
+    moneyNote: "रकममा मुद्रा जोडिँदैन; सही जोडका लागि एक महिनामा एउटै मुद्रा प्रयोग गर्नुहोस्।",
+    paksha: { shukla: "शुक्ल", krishna: "कृष्ण" }, adhik: "अधिक",
+    panchangHeading: "पञ्चाङ्ग · काठमाडौं", tithiLbl: "तिथि", pakshaLbl: "पक्ष", lunarMonthLbl: "चान्द्र मास", nakshatraLbl: "नक्षत्र",
+    sunriseLbl: "सूर्योदय", sunsetLbl: "सूर्यास्त", moonLbl: "चन्द्रमा", illumination: (p) => `${p}% उज्यालो`,
+    tithiUntil: (time) => `${time} सम्म`, tithiNextDay: (time) => `भोलि ${time} सम्म`, kshayaNote: "अर्को सूर्योदयअघि अर्को तिथि क्षय हुन्छ।",
+    festivalsTitle: "पर्व तथा दिवस (गणना गरिएको)", festivalsShort: "पर्व", festivalsAria: "पर्व तथा दिवस",
+    festivalsSetting: "पर्व देखाउनुहोस्", tithiSetting: "पात्रोमा तिथि देखाउनुहोस्",
+    festivalNote: "तिथि र पर्वका मिति काठमाडौंको सूर्य–चन्द्रमाको स्थितिबाट यही उपकरणमा गणना गरिएका हुन् (सूर्योदयको तिथि)। आधिकारिक पञ्चाङ्ग वा सरकारी बिदा सूचनासँग एक दिन फरक पर्न सक्छ। यो आधिकारिक बिदा सूची होइन।",
+    noFestivals: "कुनै पर्व भेटिएन।", festSearchPlaceholder: "पर्व खोज्नुहोस् (जस्तै दशैं, Tihar)",
+    nextBig: (name, n) => n === 0 ? `आज ${name}` : n === 1 ? `भोलि ${name}` : `${name} आउन ${n} दिन`,
+    festFilterAll: "सबै", festFilterMajor: "प्रमुख",
+    exportFestIcs: "पर्व .ics एक्सपोर्ट", festIcsSaved: "पर्व पात्रो एक्सपोर्ट भयो",
+    sankranti: "संक्रान्ति", festivalTag: "पर्व", nationalTag: "दिवस",
+    adToBsHeading: "ई.सं. → वि.सं.", adInputLbl: "ई.सं. मिति", adOutOfRange: "यो मिति वि.सं. २०८०–२०८९ भन्दा बाहिर छ।",
+    shortcutsHeading: "किबोर्ड सर्टकट",
+    shortcuts: [["T", "आज"], ["N", "नयाँ कार्यक्रम"], ["/", "खोज"], ["F", "पर्व"], ["W / M / Y", "हप्ता, महिना, वर्ष दृश्य"], ["← →", "अघिल्लो / अर्को"], ["S", "सेटिङ"], ["L", "भाषा"]],
+    shareToday: "आजको कार्ड सेयर"
   }
 };
 

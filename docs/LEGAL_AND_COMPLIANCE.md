@@ -8,7 +8,7 @@ This document is a practical project-maintainer record, not legal advice or a wa
 
 - Original project code: MIT, in the root [LICENSE](../LICENSE).
 - Bundled BS 2080-2089 calendar rows: upstream MIT data, with its original copyright and permission notice reproduced in [data/NOTICE](../src/krb_nepali_patro/data/NOTICE).
-- No other third-party calendar, holiday, tithi, festival, image, font or branding dataset is bundled.
+- No other third-party calendar, holiday, tithi, festival, image, font or branding dataset is bundled. Tithi and festival dates shown since 0.6.0 are computed by the app (own implementation of published astronomical formulas; Moon term table from MIT-licensed astronomia, see THIRD_PARTY_NOTICES.md) and labelled as computed, not official.
 - The exact upstream revision and data-source chain are recorded in [DATA_SOURCES.md](DATA_SOURCES.md).
 
 ## 2. Removed content

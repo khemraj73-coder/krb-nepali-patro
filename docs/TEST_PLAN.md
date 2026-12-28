@@ -17,4 +17,4 @@
 - PDF/PNG output on a machine with optional export dependencies.
 
 ## Data scope
-Only the pinned MIT-attributed BS 2080-2089 rows are bundled. The app must not show holiday, tithi or festival dates. Unsupported years must raise coverage errors rather than extrapolate.
+Only the pinned MIT-attributed BS 2080-2089 rows are bundled. The app must not show copied holiday, tithi or festival data; computed tithi/festival dates are checked by `tests/js/panchang_check.mjs` (run by `tests/test_panchang.py` and CI) against publicly reported dates. Unsupported years must raise coverage errors rather than extrapolate.

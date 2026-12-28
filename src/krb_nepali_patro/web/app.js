@@ -11,11 +11,14 @@ import { openModal, closeModal, onModalOpen, onModalClose, anyModalOpen, modalKe
 import { initPlanner, openTodosOn, hasDiary, readTodos, saveTodos, normalizeTodo, readDiary, saveDiary, readMoney, saveMoney, normalizeMoney, pinEnabled, openPin, openDiary, renderTodo } from "./js/planner.js";
 import { coverArtSvg } from "./js/art.js";
 import { shareDateImage, printCurrentView } from "./js/share.js";
+import { initParva, panchangOn, festivalsOn, isMajorDay, festName, tithiName, tithiLine, lunarMonthName, nakshatraName, pakshaName, clock, moonSvg, upcomingFestivals, searchFestivals, festivalsIcs } from "./js/parva.js";
 
 const root = document.documentElement;
 const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 const reducedMotion = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const catColor = (ev) => `var(--cat-${categoryOf(ev)})`;
+const FEST_COLOR = "var(--holiday)";
+const festColor = (f) => f.major ? FEST_COLOR : "var(--fest-minor)";
 
 /* ---------------- grid ---------------- */
 function monthCells(ym) {
@@ -91,7 +94,11 @@ function renderLabels() {
     dayModalUpcomingBtn: tr.upcoming, dayTodoBtn: tr.todo, dayDiaryBtn: tr.diary, upcomingTitle: tr.upcomingTitle(digits(30)), searchTitle: tr.searchTitle,
     shareDateBtn: tr.shareImage, dateInfoPrintBtn: tr.print, importChoiceTitle: tr.importTitle, importMergeBtn: tr.merge,
     importReplaceBtn: tr.replace, importCancelBtn: tr.cancel, sharedEventTitle: tr.sharedTitle, sharedAddBtn: tr.add,
-    sharedDismissBtn: tr.dismiss, introSkipBtn: tr.skip, introHeading: tr.welcome, todoAddBtn: tr.addTask
+    sharedDismissBtn: tr.dismiss, introSkipBtn: tr.skip, introHeading: tr.welcome, todoAddBtn: tr.addTask,
+    festivalsSettingLabel: tr.festivalsSetting, tithiSettingLabel: tr.tithiSetting, aboutFestHeading: tr.festivalsTitle, aboutFestNote: tr.festivalNote,
+    shortcutsHeading: tr.shortcutsHeading, adToBsHeading: tr.adToBsHeading, adInputLbl: tr.adInputLbl, adJumpBtn: tr.goToDate,
+    exportFestIcsBtn: tr.exportFestIcs, parvaTitle: tr.festivalsTitle, parvaFilterAll: tr.festFilterAll, parvaFilterMajor: tr.festFilterMajor,
+    parvaNote: tr.festivalNote, panchangHeading: tr.panchangHeading
   };
   Object.entries(text).forEach(([id, value]) => { const n = $(id); if (n) n.textContent = value; });
   $("evDateLbl").textContent = formCategory === "renewal" ? tr.expiryLbl : tr.dateLbl;
@@ -105,7 +112,7 @@ function renderLabels() {
     b.setAttribute("aria-label", tr.accentNames[b.dataset.accent]);
     b.setAttribute("aria-checked", String(state.accent === b.dataset.accent));
   });
-  [["largeTextSwitch", state.textSize === "large"], ["adNumbersSwitch", state.adNumbers], ["coverArtSwitch", state.coverArt], ["hapticsSwitch", state.haptics]]
+  [["largeTextSwitch", state.textSize === "large"], ["adNumbersSwitch", state.adNumbers], ["coverArtSwitch", state.coverArt], ["hapticsSwitch", state.haptics], ["festivalsSwitch", state.festivals], ["tithiSwitch", state.showTithi]]
     .forEach(([id, on]) => $(id).setAttribute("aria-checked", String(on)));
   $("pinSettingBtn").textContent = pinEnabled() ? tr.removePin : tr.setPin;
   [...$("evRepeatInput").options].forEach((o) => { o.textContent = tr.repeat[o.value]; });
@@ -114,8 +121,10 @@ function renderLabels() {
   $("evMetaInput").placeholder = tr.metaPlaceholder;
   $("searchInput").placeholder = tr.searchPlaceholder;
   $("todoInput").placeholder = tr.todoPlaceholder;
+  $("parvaSearch").placeholder = tr.festSearchPlaceholder;
+  $("shortcutList").replaceChildren(...tr.shortcuts.map(([k, v]) => el("div", { className: "shortcut-row" }, el("kbd", { text: k }), el("span", { text: v }))));
   const aria = { jumpTodayBtn: tr.jumpTodayAria, searchBtn: tr.searchAria, settingsBtn: tr.settingsAria, plannerBtn: tr.plannerAria, upcomingBtn: tr.upcomingAria,
-    addEventBtn: tr.addAria, copyWordsNe: tr.copyNe, copyWordsEn: tr.copyEn, pinBackKey: tr.backspace };
+    addEventBtn: tr.addAria, parvaBtn: tr.festivalsAria, copyWordsNe: tr.copyNe, copyWordsEn: tr.copyEn, pinBackKey: tr.backspace };
   Object.entries(aria).forEach(([id, value]) => $(id).setAttribute("aria-label", value));
   document.querySelectorAll(".modal-close").forEach((b) => b.setAttribute("aria-label", tr.close));
   document.querySelectorAll("#pinPad [data-key]").forEach((b) => { if (/^\d$/.test(b.dataset.key)) b.textContent = digits(b.dataset.key); });
@@ -144,16 +153,29 @@ function renderHero() {
   const dow = ad.getUTCDay();
   $("heroDayNum").textContent = digits(sel.day);
   $("heroWeekdayText").textContent = weekdayName(dow);
-  $("heroWeekday").classList.toggle("weekend", dow === 6);
+  $("heroWeekday").classList.toggle("weekend", dow === 6 || isMajorDay(sel));
   $("heroWeekday").setAttribute("aria-label", `${weekdayName(dow)}, ${formatBs(sel)} — ${tr.dateDetails}`);
   $("heroMonthYear").textContent = state.view === "year" ? `${tr.bs} ${digits(state.cursor.year)}` : `${monthName(state.cursor.month)} ${digits(state.cursor.year)}`;
   $("heroMonthYear").setAttribute("aria-label", `${$("heroMonthYear").textContent} — ${tr.openYear}`);
   $("heroAdSub").textContent = formatAd(ad);
+  renderHeroPanchang();
   $("prevMonthBtn").disabled = !canNavigate(-1);
   $("nextMonthBtn").disabled = !canNavigate(1);
   $("prevMonthBtn").setAttribute("aria-label", tr.prev[state.view]);
   $("nextMonthBtn").setAttribute("aria-label", tr.nextNav[state.view]);
   renderCoverArt();
+}
+
+function renderHeroPanchang() {
+  const info = panchangOn(state.selected);
+  const node = $("heroPanchang");
+  node.hidden = !info;
+  if (!info) return;
+  const fests = festivalsOn(state.selected);
+  const text = el("span", { className: "hp-text" }, el("span", { className: "hp-tithi", text: tithiLine(info) }));
+  if (fests.length) text.append(el("span", { className: "hp-fest" + (fests[0].major ? " major" : ""), text: festName(fests[0]) + (fests.length > 1 ? ` +${digits(fests.length - 1)}` : "") }));
+  node.replaceChildren(el("span", { className: "hp-moon", html: moonSvg(info.elongation, 18) }), text);
+  node.setAttribute("aria-label", [tithiLine(info), ...fests.map(festName), t().dateDetails].join(", "));
 }
 
 let artMonth = 0;
@@ -177,6 +199,7 @@ function renderGrid() {
   daysStage.hidden = isYear;
   yearStage.hidden = !isYear;
   $("gridShell").classList.toggle("with-ad", state.adNumbers);
+  $("gridShell").classList.toggle("with-tithi", state.showTithi || state.festivals);
   if (isYear) { renderYear(); return; }
   daysStage.querySelectorAll(".day-cell").forEach((n) => n.remove());
   const tr = t();
@@ -186,6 +209,8 @@ function renderGrid() {
     const classes = ["day-cell"];
     if (cell.faded) classes.push("faded");
     if (idx % 7 === 6) classes.push("weekend");
+    const fests = cell.blank ? [] : festivalsOn(cell);
+    if (fests.some((f) => f.major)) classes.push("holiday");
     const isSel = !cell.blank && sameDay(cell, state.selected);
     const isToday = !cell.blank && sameDay(cell, state.today);
     if (isSel) classes.push("selected");
@@ -197,6 +222,9 @@ function renderGrid() {
     const todos = openTodosOn(cell);
     const label = [weekdayName(ad.getUTCDay()), formatBs(cell), formatAd(ad)];
     if (isToday) label.push(tr.todayWord);
+    const info = state.showTithi || fests.length ? panchangOn(cell) : null;
+    if (info) label.push(tithiLine(info));
+    fests.forEach((f) => label.push(festName(f)));
     if (evs.length) label.push(tr.eventsCount(digits(evs.length)));
     if (todos) label.push(tr.tasksCount(digits(todos)));
     btn.setAttribute("aria-label", label.join(", "));
@@ -205,6 +233,8 @@ function renderGrid() {
     btn.tabIndex = isSel ? 0 : -1;
     btn.appendChild(el("span", { className: "day-num", text: digits(cell.day) }));
     if (state.adNumbers) btn.appendChild(el("span", { className: "day-ad", text: ad.getUTCDate() === 1 ? `${AD_MONTHS[ad.getUTCMonth()]} 1` : String(ad.getUTCDate()) }));
+    if (fests.length) btn.appendChild(el("span", { className: "day-fest" + (fests[0].major ? " major" : ""), "aria-hidden": "true", text: festName(fests[0]) }));
+    else if (state.showTithi && info) btn.appendChild(el("span", { className: "day-tithi" + (info.tithi === 15 || info.tithi === 30 ? " special" : ""), "aria-hidden": "true", text: tithiName(info.tithi) }));
     const dots = el("span", { className: "event-dots", "aria-hidden": "true" });
     evs.slice(0, 3).forEach((ev) => dots.appendChild(el("span", { className: "event-dot", style: `background:${catColor(ev)}` })));
     if (todos) dots.appendChild(el("span", { className: "todo-dot" }));
@@ -228,7 +258,7 @@ function renderYear() {
     for (let d = 1; d <= len; d++) {
       const cell = { year: y, month: m, day: d };
       const cls = [];
-      if ((startDow + d - 1) % 7 === 6) cls.push("sat");
+      if ((startDow + d - 1) % 7 === 6 || isMajorDay(cell)) cls.push("sat");
       if (eventsOn(cell).length) cls.push("has-event");
       if (sameDay(cell, state.today)) cls.push("today");
       grid.appendChild(el("span", { className: cls.join(" "), text: digits(d) }));
@@ -271,6 +301,13 @@ function renderEventPill() {
   pill.replaceChildren();
   pill.setAttribute("aria-label", `${formatBs(state.selected)}: ${list.length ? tr.eventsCount(digits(list.length)) : tr.nothingPlanned}${todos ? ", " + tr.tasksCount(digits(todos)) : ""}`);
   if (!list.length) {
+    const fests = festivalsOn(state.selected);
+    if (fests.length) {
+      pill.append(el("span", { className: "event-accent-bar", style: `background:${festColor(fests[0])}` }),
+        el("div", { className: "event-preview-row" }, el("span", { className: "event-title", text: fests.map(festName).join(" · ") }),
+          el("span", { className: "event-meta", text: todos ? tr.tasksCount(digits(todos)) : fests[0].kind === "diwas" ? tr.nationalTag : tr.festivalTag })));
+      return;
+    }
     pill.appendChild(el("span", { className: "event-empty", text: todos ? tr.tasksCount(digits(todos)) : tr.nothingPlanned }));
     return;
   }
@@ -298,8 +335,9 @@ function renderDayEvents() {
   $("dayTodoBtn").textContent = todos ? `${tr.todo} (${digits(todos)})` : tr.todo;
   $("dayDiaryBtn").textContent = hasDiary(state.selected) && !(pinEnabled() && !state.diaryUnlocked) ? `${tr.diary} ✓` : tr.diary;
   const wrap = $("dayEventsList");
-  if (!list.length) { wrap.replaceChildren(el("p", { className: "muted-note", text: tr.noEventsYet })); return; }
-  wrap.replaceChildren(...list.map((ev) => {
+  const festRows = festivalsOn(state.selected).map((f) => listRow({ color: festColor(f), title: festName(f), sub: f.kind === "diwas" ? tr.nationalTag : tr.festivalTag }));
+  if (!list.length) { wrap.replaceChildren(...festRows, el("p", { className: "muted-note", text: tr.noEventsYet })); return; }
+  wrap.replaceChildren(...festRows, ...list.map((ev) => {
     const gcal = el("a", { className: "icon-btn", href: googleCalendarUrl(ev, state.selected), target: "_blank", rel: "noopener noreferrer", "aria-label": tr.gcal, title: tr.gcal, html: ICONS.gcal });
     return listRow({
       color: catColor(ev), title: ev.title, sub: eventSubline(ev),
@@ -361,7 +399,7 @@ function renderAge() {
   const { y, m, d } = ageBetween(birth, state.today);
   out.replaceChildren(tr.ageResult(digits(y), digits(m), digits(d)), el("span", { className: "sub", text: tr.ageTotal(digits(dayDiff(birth, state.today))) }));
 }
-const renderTools = () => { renderConverter(); renderDiff(); renderAge(); };
+const renderTools = () => { renderConverter(); renderDiff(); renderAge(); renderAdToBs(); };
 
 /* ---------------- event form ---------------- */
 let formCategory = "personal";
@@ -457,6 +495,11 @@ function renderUpcoming() {
   for (let i = 0; i < 30; i++) {
     const bs = addDays(start, i);
     if (!bs) break;
+    festivalsOn(bs).forEach((f) => rows.push(listRow({
+      tag: "button", color: festColor(f), title: festName(f), sub: [formatBs(bs), f.kind === "diwas" ? tr.nationalTag : tr.festivalTag].join(" • "),
+      trailing: [el("span", { className: "countdown-badge", text: tr.countdown(i).replace(/\d+/g, (n) => digits(n)) })],
+      onClick: () => { closeModal("upcomingModal"); goTo(bs); }
+    })));
     eventsOn(bs).forEach((ev) => rows.push(listRow({
       tag: "button", color: catColor(ev), title: ev.title, sub: [formatBs(bs), eventSubline(ev)].filter(Boolean).join(" • "),
       trailing: [el("span", { className: "countdown-badge", text: (categoryOf(ev) === "renewal" ? tr.expiresIn(i) : tr.countdown(i)).replace(/\d+/g, (n) => digits(n)) })],
@@ -472,8 +515,14 @@ function renderSearch() {
   const wrap = $("searchResults");
   if (!q) { wrap.replaceChildren(); return; }
   const hits = readEvents().filter((ev) => String(ev.title || "").toLocaleLowerCase().includes(q)).sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 50);
-  if (!hits.length) { wrap.replaceChildren(el("p", { className: "muted-note", text: tr.noResults })); return; }
-  wrap.replaceChildren(...hits.map((ev) => {
+  const festHits = state.festivals ? searchFestivals($("searchInput").value, 20) : [];
+  if (!hits.length && !festHits.length) { wrap.replaceChildren(el("p", { className: "muted-note", text: tr.noResults })); return; }
+  const festRows = festHits.map(({ bs, f }) => {
+    const row = listRow({ tag: "button", color: festColor(f), title: festName(f), sub: [formatBs(bs), formatAd(bsToAd(bs))].join(" • "), onClick: () => { closeModal("searchModal"); goTo(bs); } });
+    row.setAttribute("role", "listitem");
+    return row;
+  });
+  wrap.replaceChildren(...festRows, ...hits.map((ev) => {
     const bs = parseKey(ev.date);
     const row = listRow({ tag: "button", color: catColor(ev), title: ev.title, sub: [isValidBs(bs) ? formatBs(bs) : ev.date, eventSubline(ev)].filter(Boolean).join(" • "),
       onClick: () => { if (isValidBs(bs)) { closeModal("searchModal"); goTo(bs); } } });
@@ -517,12 +566,75 @@ function openDateInfo() {
   $("dateInfoAd").textContent = `${WEEKDAYS_FULL_EN[ad.getUTCDay()]}, ${formatAd(ad)} · ${t().bs} ${digits(keyOf(sel))}`;
   $("wordsNe").textContent = words.ne;
   $("wordsEn").textContent = words.en;
+  renderPanchangCard(sel);
   openModal("dateInfoModal");
+}
+
+function renderPanchangCard(sel) {
+  const tr = t();
+  const info = panchangOn(sel);
+  const fests = festivalsOn(sel, true);
+  $("dateInfoFests").replaceChildren(...fests.map((f) => el("span", { className: "fest-chip" + (f.major ? " major" : ""), text: festName(f) })));
+  $("dateInfoFests").hidden = !fests.length;
+  $("panchangCard").hidden = !info;
+  if (!info) return;
+  const nextDay = (ms) => new Date(ms + 345 * 60000).getUTCDate() !== bsToAd(sel).getUTCDate();
+  const until = nextDay(info.tithiEnd) ? tr.tithiNextDay(clock(info.tithiEnd)) : tr.tithiUntil(clock(info.tithiEnd));
+  const rows = [
+    [tr.tithiLbl, `${tithiName(info.tithi)} · ${until}`],
+    [tr.pakshaLbl, pakshaName(info.paksha)],
+    [tr.lunarMonthLbl, (info.adhik ? `${tr.adhik} ` : "") + lunarMonthName(info.month)],
+    [tr.nakshatraLbl, nakshatraName(info.nakshatra)],
+    [tr.sunriseLbl, clock(info.sunrise)],
+    [tr.sunsetLbl, clock(info.sunset)],
+    [tr.moonLbl, tr.illumination(digits(Math.round(info.illumination * 100)))]
+  ];
+  if (sel.day === 1) rows.push([tr.sankranti, monthName(sel.month)]);
+  $("panchangGrid").replaceChildren(...rows.flatMap(([k, v], i) => [el("dt", { text: k }), el("dd", null, i === 6 ? el("span", { className: "hp-moon", html: moonSvg(info.elongation, 16) }) : null, v)]));
+  if (info.kshayaNext) $("panchangGrid").append(el("dt", { text: "" }), el("dd", { className: "muted", text: tr.kshayaNote }));
+}
+
+/* ---------------- festivals (parva) ---------------- */
+let parvaFilter = "all";
+function renderParva() {
+  const tr = t();
+  const from = state.today || state.selected;
+  const next = upcomingFestivals(from, 400, true)[0];
+  const card = $("parvaCountdown");
+  card.hidden = !next;
+  if (next) {
+    card.replaceChildren(el("span", { className: "cd-days", text: digits(next.days) }), el("span", { className: "cd-text" },
+      el("b", { text: tr.nextBig(festName(next.f), digits(next.days)) }), el("span", { text: `${formatBs(next.bs)} · ${formatAd(bsToAd(next.bs))}` })));
+    card.onclick = () => { closeModal("parvaModal"); goTo(next.bs); };
+  }
+  document.querySelectorAll("#parvaFilter .chip").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.filter === parvaFilter)));
+  const q = $("parvaSearch").value.trim();
+  const items = q ? searchFestivals(q, 60).map((x) => ({ ...x, days: dayDiff(from, x.bs) })) : upcomingFestivals(from, 400, parvaFilter === "major");
+  const filtered = q && parvaFilter === "major" ? items.filter((x) => x.f.major) : items;
+  $("parvaList").replaceChildren(...(filtered.length ? filtered.slice(0, 120).map(({ bs, f, days }) => {
+    const row = listRow({ tag: "button", color: festColor(f), title: festName(f), sub: [formatBs(bs), formatAd(bsToAd(bs)), weekdayName(bsToAd(bs).getUTCDay())].join(" • "),
+      trailing: [el("span", { className: "countdown-badge", text: days >= 0 ? tr.countdown(days).replace(/\d+/g, (n) => digits(n)) : "" })],
+      onClick: () => { closeModal("parvaModal"); goTo(bs); } });
+    row.setAttribute("role", "listitem");
+    return row;
+  }) : [el("p", { className: "muted-note", text: tr.noFestivals })]));
+}
+
+function renderAdToBs() {
+  const tr = t();
+  const v = $("adDateInput").value;
+  const out = $("adToBsResult");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { out.textContent = ""; $("adJumpBtn").disabled = true; return; }
+  const bs = adToBs(new Date(v + "T00:00:00Z"));
+  $("adJumpBtn").disabled = !bs;
+  if (!bs) { out.textContent = tr.adOutOfRange; return; }
+  const info = panchangOn(bs);
+  out.textContent = `${weekdayName(bsToAd(bs).getUTCDay())}, ${formatBs(bs)}${info ? " · " + tithiLine(info) : ""}`;
 }
 
 /* ---------------- backup / restore / import ---------------- */
 function currentSettings() {
-  return { lang: state.lang, view: state.view, theme: state.theme, accent: state.accent, textSize: state.textSize, adNumbers: state.adNumbers, coverArt: state.coverArt, haptics: state.haptics };
+  return { lang: state.lang, view: state.view, theme: state.theme, accent: state.accent, textSize: state.textSize, adNumbers: state.adNumbers, coverArt: state.coverArt, haptics: state.haptics, festivals: state.festivals, showTithi: state.showTithi };
 }
 function exportBackup() {
   const data = { format: "krb-nepali-patro-backup", version: 2, exported_at: new Date().toISOString(), events: readEvents(), todos: readTodos(), diary: readDiary(), money: readMoney(), settings: currentSettings() };
@@ -537,7 +649,7 @@ function validateSettings(raw) {
   if (THEMES.includes(raw.theme)) out.theme = raw.theme;
   if (ACCENTS.includes(raw.accent)) out.accent = raw.accent;
   if (["normal", "large"].includes(raw.textSize)) out.textSize = raw.textSize;
-  ["adNumbers", "coverArt", "haptics"].forEach((k) => { if (typeof raw[k] === "boolean") out[k] = raw[k]; });
+  ["adNumbers", "coverArt", "haptics", "festivals", "showTithi"].forEach((k) => { if (typeof raw[k] === "boolean") out[k] = raw[k]; });
   return Object.keys(out).length ? out : null;
 }
 function parseBackup(text) {
@@ -562,7 +674,7 @@ function applySettings(s) {
   if (!s) return;
   const map = { lang: KEYS.lang, view: KEYS.view, theme: KEYS.theme, accent: KEYS.accent, textSize: KEYS.text };
   Object.entries(map).forEach(([k, key]) => { if (s[k]) { state[k] = s[k]; writePref(key, s[k]); } });
-  [["adNumbers", KEYS.adNumbers], ["coverArt", KEYS.coverArt], ["haptics", KEYS.haptics]].forEach(([k, key]) => {
+  [["adNumbers", KEYS.adNumbers], ["coverArt", KEYS.coverArt], ["haptics", KEYS.haptics], ["festivals", KEYS.festivals], ["showTithi", KEYS.tithi]].forEach(([k, key]) => {
     if (typeof s[k] === "boolean") { state[k] = s[k]; writePref(key, s[k] ? "1" : "0"); }
   });
   artMonth = 0;
@@ -756,8 +868,14 @@ function onKeydown(e) {
     announce(cell ? cell.getAttribute("aria-label") : formatBs(bs));
     return;
   }
-  if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); navigate(-1); }
-  else if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); navigate(1); }
+  if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); navigate(-1); return; }
+  if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); navigate(1); return; }
+  const shortcuts = {
+    t: goToday, n: () => openEventForm(null), "/": () => $("searchBtn").click(), f: () => $("parvaBtn").click(),
+    w: () => setView("week"), m: () => setView("month"), y: () => setView("year"), s: () => $("settingsBtn").click(), l: toggleLanguage
+  };
+  const fn = shortcuts[e.key.toLowerCase()];
+  if (fn && !e.shiftKey) { e.preventDefault(); fn(); }
 }
 
 /* ---------------- intro & splash ---------------- */
@@ -865,6 +983,19 @@ function wire() {
   toggleSwitch("adNumbersSwitch", KEYS.adNumbers, "adNumbers", renderGrid);
   toggleSwitch("coverArtSwitch", KEYS.coverArt, "coverArt", () => { artMonth = 0; renderCoverArt(); });
   toggleSwitch("hapticsSwitch", KEYS.haptics, "haptics", () => haptic(state.haptics));
+  toggleSwitch("festivalsSwitch", KEYS.festivals, "festivals", () => { renderHero(); refresh(); });
+  toggleSwitch("tithiSwitch", KEYS.tithi, "showTithi", renderGrid);
+  $("parvaBtn").addEventListener("click", () => { renderParva(); openModal("parvaModal", "parvaSearch"); });
+  $("parvaSearch").addEventListener("input", renderParva);
+  document.querySelectorAll("#parvaFilter .chip").forEach((b) => b.addEventListener("click", () => { parvaFilter = b.dataset.filter; renderParva(); }));
+  $("heroPanchang").addEventListener("click", openDateInfo);
+  $("adDateInput").addEventListener("input", renderAdToBs);
+  $("adJumpBtn").addEventListener("click", () => { const bs = adToBs(new Date($("adDateInput").value + "T00:00:00Z")); if (bs) { closeModal("settingsModal"); goTo(bs); } });
+  $("exportFestIcsBtn").addEventListener("click", () => {
+    const y = state.cursor.year;
+    download(`krb-nepali-patro-parva-${y}.ics`, festivalsIcs(y), "text/calendar;charset=utf-8");
+    toast(t().festIcsSaved);
+  });
   $("pinSettingBtn").addEventListener("click", () => openPin(pinEnabled() ? "remove" : "set"));
   if (darkQuery) {
     const onScheme = () => { if (state.theme === "auto") applyAppearance(); };
@@ -976,6 +1107,7 @@ async function init() {
   state.calendar = await res.json();
   state.years = state.calendar.years.map((r) => r.year).sort((a, b) => a - b);
   state.today = adToBs(nepalTodayAd());
+  initParva();
   const start = state.today || { year: state.years[0], month: 1, day: 1 };
   state.selected = { ...start };
   state.cursor = { year: start.year, month: start.month };
@@ -991,6 +1123,8 @@ async function init() {
   pickers.age.set({ year: state.years[0], month: 1, day: 1 });
   pickers.evDate.set(start);
   pickers.moneyDate.set(start);
+  const todayAd = bsToAd(start);
+  if (todayAd) $("adDateInput").value = todayAd.toISOString().slice(0, 10);
   renderAbout();
   wire();
   renderAll();

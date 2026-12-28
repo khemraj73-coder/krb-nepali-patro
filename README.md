@@ -6,7 +6,8 @@ A free, local-first Bikram Sambat calendar with a Python CLI/library, optional d
 
 ## What it does
 - Convert dates between Bikram Sambat and Gregorian calendars for the bundled supported years (BS 2080-2089).
-- Browse a Nepali month in Nepali or English.
+- Browse a Nepali month in Nepali or English, with the tithi of each day and computed festivals (parva) and national days.
+- Daily panchang for Kathmandu: tithi (with end time), paksha, lunar month (with adhik maas), nakshatra, sunrise/sunset and moon phase — all calculated on the device.
 - Create personal events and local reminders.
 - Export personal events as CSV and iCalendar.
 - Run as an offline-capable installable web app.
@@ -16,8 +17,9 @@ A free, local-first Bikram Sambat calendar with a Python CLI/library, optional d
 - Original project code: MIT, see LICENSE.
 - Bundled BS 2080-2089 calendar rows: MIT-licensed upstream NepDate data, with the original notice included at src/krb_nepali_patro/data/NOTICE.
 - Exact upstream revision and provenance: docs/DATA_SOURCES.md.
-- No government holiday transcriptions, tithi/festival tables, commercial calendar data, scraped website content, third-party fonts or third-party artwork are bundled.
-- The app does not display public holidays or religious festival dates. Personal events are entered by the user and stored locally.
+- No government holiday transcriptions, tithi/festival tables, commercial calendar data, scraped website content or third-party fonts are bundled.
+- Tithi and festival dates are **computed by the app itself** from Sun and Moon positions (Meeus algorithms; Moon term table from the MIT-licensed astronomia library) using documented rules — see docs/DECISIONS.md. They are shown as "पर्व तथा दिवस (गणना गरिएको)" and may differ by a day from the official panchang or government notice; this is not an official holiday list. 49 of 49 checked festival dates (2023-2025) match widely reported dates.
+- App logo: the owner's own artwork (Khemraj Bhattarai), supplied 2026-12-28.
 
 The calendar data is informational, not an official Government of Nepal calendar or endorsement. Only BS 2080-2089 are bundled; other years are deliberately unsupported rather than guessed. BS 2084-2089 are upstream projections for future years, so verify important dates against the relevant authority.
 

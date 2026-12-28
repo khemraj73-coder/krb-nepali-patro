@@ -78,14 +78,14 @@ jobs:
           cp -R ../src/krb_nepali_patro/web www
           npx cap init "Nepali Patro" com.khemraj.krbnepalipatro --web-dir www
           npx cap add android
-          # App icon and splash from the project logo (original artwork, assets/icon.png 1024x1024).
+          # App icon and splash from the owner's logo (assets/icon.png full-bleed 1024, adaptive foreground/background, splash 2732).
           mkdir -p assets
           cp ../assets/icon.png assets/icon-only.png
-          cp ../assets/icon.png assets/icon-foreground.png
+          cp ../assets/icon-foreground.png assets/icon-foreground.png
           cp ../assets/icon-background.png assets/icon-background.png
           cp ../assets/splash.png assets/splash.png
           cp ../assets/splash.png assets/splash-dark.png
-          npx capacitor-assets generate --iconBackgroundColor '#e8eef2' --splashBackgroundColor '#e8eef2' --android
+          npx capacitor-assets generate --iconBackgroundColor '#eef0f5' --splashBackgroundColor '#e8eef2' --android
           npx cap sync android
       - name: Build debug APK
         run: |
@@ -119,14 +119,14 @@ jobs:
           cp -R ../src/krb_nepali_patro/web www
           npx cap init "Nepali Patro" com.khemraj.krbnepalipatro --web-dir www
           npx cap add ios
-          # App icon and splash from the project logo (original artwork, assets/icon.png 1024x1024).
+          # App icon and splash from the owner's logo (assets/icon.png full-bleed 1024, adaptive foreground/background, splash 2732).
           mkdir -p assets
           cp ../assets/icon.png assets/icon-only.png
-          cp ../assets/icon.png assets/icon-foreground.png
+          cp ../assets/icon-foreground.png assets/icon-foreground.png
           cp ../assets/icon-background.png assets/icon-background.png
           cp ../assets/splash.png assets/splash.png
           cp ../assets/splash.png assets/splash-dark.png
-          npx capacitor-assets generate --iconBackgroundColor '#e8eef2' --splashBackgroundColor '#e8eef2' --ios
+          npx capacitor-assets generate --iconBackgroundColor '#eef0f5' --splashBackgroundColor '#e8eef2' --ios
           npx cap sync ios
           cd ios/App && (test -d App.xcworkspace || pod install)
       - name: Build unsigned IPA

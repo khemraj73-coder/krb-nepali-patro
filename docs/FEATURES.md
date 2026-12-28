@@ -2,6 +2,8 @@
 
 ## Calendar
 - BS 2080-2089 ↔ Gregorian conversion using the MIT-attributed upstream calendar rows.
+- Own panchang computation for Kathmandu (web app, `web/js/astro.js` and `web/js/panchang.js`): tithi at sunrise with end time, paksha, lunar month in purnimanta naming with adhik maas, nakshatra, sunrise/sunset, moon phase and illumination.
+- Computed festivals (parva) from tithi rules (Dashain, Tihar, Chhath, Teej, Janai Purnima, Janmashtami, Shivaratri, Holi hills/Terai, Buddha Jayanti, Ram Navami, Indra Jatra, Gai Jatra, Ghode Jatra, Shree Panchami, Sonam Lhosar and more), national days on fixed BS dates and a few fixed AD observances. Shown as "पर्व तथा दिवस (गणना गरिएको)", never as an official holiday list.
 - Nepali and English month names and date formatting.
 - Strict coverage errors for unsupported years; no extrapolation.
 
@@ -22,6 +24,7 @@
 - Share: date card image (Web Share or PNG download), event link (URL hash, offered for adding when opened), "Add to Google Calendar" link on tap (no account linking, no sync).
 - Data: CSV/.ics export, .ics import, JSON backup and validated restore (merge or replace), print/PDF of month or year.
 - First-run intro shown once. All UI text in Nepali and English, Nepali digits in Nepali mode.
+- 0.6.0: tithi under every day (toggle), festival names on the grid with Saturdays and major days in red (toggle), panchang line and moon icon in the header, full panchang in date details, festivals screen with countdown to the next major festival, All/Major filter and search, festivals in search results, the upcoming 30 days and an .ics export, AD → BS converter with quick jump, share card with tithi and festival, keyboard shortcuts (T, N, /, F, W/M/Y, S, L), new logo.
 
 - Recurrence: once, daily, weekly, monthly (same BS day, clamped), yearly (BS). Several reminders per event.
 - Planner: to-do list per date, daily diary with optional PIN privacy screen (not encryption), income/expense by BS month with chart and CSV, renewals (insurance, vehicle tax, visa, licence) with advance reminders.
@@ -38,9 +41,10 @@
 - दैनिक, साप्ताहिक, मासिक र वार्षिक दोहोरिने कार्यक्रम; एउटै कार्यक्रममा धेरै सम्झना।
 - गर्नुपर्ने काम, डायरी (PIN गोपनीयता पर्दा मात्र हो, इन्क्रिप्सन होइन), आम्दानी-खर्च र चार्ट, नवीकरण सम्झना।
 - नेपाल फोन गर्ने राम्रो समय, मासिक आवरण चित्र, डेस्कटपमा ट्रेमा आजको मिति।
+- ०.६.०: हरेक दिनको तिथि, गणना गरिएका पर्व तथा दिवस (शनिबार र प्रमुख दिन रातो), काठमाडौंको पञ्चाङ्ग (तिथि, पक्ष, चान्द्र मास, नक्षत्र, सूर्योदय/सूर्यास्त, चन्द्रमा), पर्व सूची र काउन्टडाउन, पर्व खोज र .ics, ई.सं. → वि.सं. कन्भर्टर, किबोर्ड सर्टकट, नयाँ लोगो।
 
 ## Deliberately excluded
-- No public holiday, tithi or festival dataset.
+- No public holiday, tithi or festival dataset: tithi and festivals are computed at run time from rules, never copied from another calendar.
 - No government document transcription or commercial calendar data.
 - No scraped content, third-party artwork or bundled third-party fonts.
 - No tray or Windows COM startup integration. Installable apps (Electron, Capacitor) are built only in CI from the web app (see DECISIONS 2026-12-28).

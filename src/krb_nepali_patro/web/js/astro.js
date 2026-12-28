@@ -1,0 +1,160 @@
+/* SPDX-License-Identifier: MIT */
+/* Own panchang computation for Kathmandu: Sun and Moon longitudes, sunrise/sunset, tithi, paksha,
+   lunar month (with adhik maas), nakshatra and sankranti. Everything runs offline on this device.
+   Methods: Jean Meeus, "Astronomical Algorithms" (2nd ed.) — chapter 25 (Sun, low accuracy),
+   chapter 47 (Moon), chapter 15 style rise/set with the equation of time.
+   The periodic-term table MOON_L for the Moon's longitude is taken from astronomia
+   (https://github.com/commenthol/astronomia, src/moonposition.js, v4.3.1),
+   MIT License, Copyright (c) 2013 Sonia Keys, Copyright (c) 2016 Commenthol. See THIRD_PARTY_NOTICES.md. */
+
+const D2R = Math.PI / 180;
+const norm = (x) => ((x % 360) + 360) % 360;
+const wrap180 = (x) => { const v = norm(x); return v > 180 ? v - 360 : v; };
+
+/* Kathmandu, Nepal Standard Time UTC+05:45 */
+export const KATHMANDU = { lat: 27.7172, lon: 85.3240, offsetMin: 345 };
+export const DAY_MS = 86400000;
+
+/* [D, M, M', F, Σl × 1e-6 degrees] — Meeus table 47.A (longitude column) via astronomia (MIT). */
+const MOON_L = [
+  [0, 0, 1, 0, 6288774], [2, 0, -1, 0, 1274027], [2, 0, 0, 0, 658314], [0, 0, 2, 0, 213618],
+  [0, 1, 0, 0, -185116], [0, 0, 0, 2, -114332], [2, 0, -2, 0, 58793], [2, -1, -1, 0, 57066],
+  [2, 0, 1, 0, 53322], [2, -1, 0, 0, 45758], [0, 1, -1, 0, -40923], [1, 0, 0, 0, -34720],
+  [0, 1, 1, 0, -30383], [2, 0, 0, -2, 15327], [0, 0, 1, 2, -12528], [0, 0, 1, -2, 10980],
+  [4, 0, -1, 0, 10675], [0, 0, 3, 0, 10034], [4, 0, -2, 0, 8548], [2, 1, -1, 0, -7888],
+  [2, 1, 0, 0, -6766], [1, 0, -1, 0, -5163], [1, 1, 0, 0, 4987], [2, -1, 1, 0, 4036],
+  [2, 0, 2, 0, 3994], [4, 0, 0, 0, 3861], [2, 0, -3, 0, 3665], [0, 1, -2, 0, -2689],
+  [2, 0, -1, 2, -2602], [2, -1, -2, 0, 2390], [1, 0, 1, 0, -2348], [2, -2, 0, 0, 2236],
+  [0, 1, 2, 0, -2120], [0, 2, 0, 0, -2069], [2, -2, -1, 0, 2048], [2, 0, 1, -2, -1773],
+  [2, 0, 0, 2, -1595], [4, -1, -1, 0, 1215], [0, 0, 2, 2, -1110], [3, 0, -1, 0, -892],
+  [2, 1, 1, 0, -810], [4, -1, -2, 0, 759], [0, 2, -1, 0, -713], [2, 2, -1, 0, -700],
+  [2, 1, -2, 0, 691], [2, -1, 0, -2, 596], [4, 0, 1, 0, 549], [0, 0, 4, 0, 537],
+  [4, -1, 0, 0, 520], [1, 0, -2, 0, -487], [2, 1, 0, -2, -399], [0, 0, 2, -2, -381],
+  [1, 1, 1, 0, 351], [3, 0, -2, 0, -340], [4, 0, -3, 0, 330], [2, -1, 2, 0, 327],
+  [0, 2, 1, 0, -323], [1, 1, -1, 0, 299], [2, 0, 3, 0, 294], [2, 0, -1, -2, 0]
+];
+
+export const jdFromMs = (ms) => ms / DAY_MS + 2440587.5;
+export const msFromJd = (jd) => (jd - 2440587.5) * DAY_MS;
+
+/* ΔT = TT − UT in seconds, Espenak & Meeus polynomial for 2005–2050. */
+function deltaT(jd) {
+  const t = (jd - 2451544.5) / 365.25;
+  return 62.92 + 0.32217 * t + 0.005589 * t * t;
+}
+const centuries = (jd) => (jd + deltaT(jd) / 86400 - 2451545.0) / 36525;
+
+/* Apparent geocentric longitude of the Sun, degrees (Meeus ch. 25, accuracy ≈ 0.01°). */
+export function sunLongitude(jd) {
+  const T = centuries(jd);
+  const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+  const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * D2R;
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M) + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
+  const omega = (125.04 - 1934.136 * T) * D2R;
+  return norm(L0 + C - 0.00569 - 0.00478 * Math.sin(omega));
+}
+
+/* Apparent geocentric longitude of the Moon, degrees (Meeus ch. 47, accuracy ≈ 10″). */
+export function moonLongitude(jd) {
+  const T = centuries(jd);
+  const Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T * T + T * T * T / 538841 - T ** 4 / 65194000;
+  const D = (297.8501921 + 445267.1114034 * T - 0.0018819 * T * T + T * T * T / 545868 - T ** 4 / 113065000) * D2R;
+  const M = (357.5291092 + 35999.0502909 * T - 0.0001536 * T * T + T * T * T / 24490000) * D2R;
+  const Mp = (134.9633964 + 477198.8675055 * T + 0.0087414 * T * T + T * T * T / 69699 - T ** 4 / 14712000) * D2R;
+  const F = (93.272095 + 483202.0175233 * T - 0.0036539 * T * T - T * T * T / 3526000 + T ** 4 / 863310000) * D2R;
+  const A1 = (119.75 + 131.849 * T) * D2R;
+  const A2 = (53.09 + 479264.29 * T) * D2R;
+  const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+  let sl = 3958 * Math.sin(A1) + 1962 * Math.sin(Lp * D2R - F) + 318 * Math.sin(A2);
+  for (const [d, m, mp, f, l] of MOON_L) {
+    const e = m === 0 ? 1 : Math.abs(m) === 1 ? E : E * E;
+    sl += l * e * Math.sin(d * D + m * M + mp * Mp + f * F);
+  }
+  const omega = (125.04452 - 1934.136261 * T) * D2R;
+  return norm(Lp + sl / 1e6 - 0.00478 * Math.sin(omega));
+}
+
+/* Moon − Sun elongation in degrees [0, 360). */
+export const elongation = (jd) => norm(moonLongitude(jd) - sunLongitude(jd));
+
+/* Lahiri (Chitrapaksha) ayanamsa, mean value: 23.857° at J2000.0 + 50.2878″ per year. */
+export function ayanamsa(jd) {
+  return 23.857 + ((jd - 2451545.0) / 365.25) * 50.2878 / 3600;
+}
+export const siderealSun = (jd) => norm(sunLongitude(jd) - ayanamsa(jd));
+export const siderealMoon = (jd) => norm(moonLongitude(jd) - ayanamsa(jd));
+
+/* Solve f(jd) = target (degrees, circular) near a guess; f advances at ~rate °/day. */
+function solve(f, target, guess, rate) {
+  let jd = guess;
+  for (let i = 0; i < 40; i++) {
+    const diff = wrap180(f(jd) - target);
+    if (Math.abs(diff) < 1e-6) break;
+    const h = 0.01;
+    const slope = wrap180(f(jd + h) - f(jd)) / h || rate;
+    jd -= diff / slope;
+  }
+  return jd;
+}
+
+/* New moons (elongation 0) between two instants, as Julian days (UT). */
+const SYNODIC = 29.530588853;
+export function newMoonsBetween(startMs, endMs) {
+  const startJd = jdFromMs(startMs), endJd = jdFromMs(endMs);
+  let k = Math.floor((startJd - 2451550.09766) / SYNODIC) - 1;
+  const out = [];
+  for (;;) {
+    const jd = solve(elongation, 0, 2451550.09766 + k * SYNODIC, 12.19);
+    if (jd > endJd) break;
+    if (jd >= startJd) out.push(jd);
+    k++;
+  }
+  return out;
+}
+
+/* Instant when the elongation reaches 12·k degrees within a lunation that starts at newMoonJd. */
+export const tithiStartJd = (newMoonJd, k) => k === 0 ? newMoonJd : solve(elongation, 12 * k, newMoonJd + k * SYNODIC / 30, 12.19);
+
+/* Sidereal solar ingress (sankranti) into rashi r (0 = Mesha) near a guess. */
+export const sankrantiJd = (rashi, guessJd) => solve(siderealSun, rashi * 30, guessJd, 0.9856);
+
+/* ---------- sunrise and sunset at Kathmandu ---------- */
+function sunEquatorial(jd) {
+  const T = centuries(jd);
+  const L0 = norm(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+  const lambda = sunLongitude(jd) * D2R;
+  const omega = (125.04 - 1934.136 * T) * D2R;
+  const eps = (23.439291 - 0.0130042 * T + 0.00256 * Math.cos(omega)) * D2R;
+  const dec = Math.asin(Math.sin(eps) * Math.sin(lambda));
+  const ra = norm(Math.atan2(Math.cos(eps) * Math.sin(lambda), Math.cos(lambda)) / D2R);
+  const eqTimeMin = 4 * wrap180(L0 - 0.0057183 - ra);
+  return { dec, eqTimeMin };
+}
+
+/* Sunrise or sunset (upper limb with refraction, h0 = −0.833°) on a Nepal civil date.
+   dayUtcMs is Date.UTC(year, month, day) of that civil date. Returns epoch ms. */
+export function sunEvent(dayUtcMs, rising, place = KATHMANDU) {
+  const phi = place.lat * D2R;
+  const h0 = -0.833 * D2R;
+  let minutes = 720 - 4 * place.lon + (rising ? -360 : 360);
+  for (let i = 0; i < 3; i++) {
+    const { dec, eqTimeMin } = sunEquatorial(jdFromMs(dayUtcMs + minutes * 60000));
+    const cosH = (Math.sin(h0) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec));
+    const H = Math.acos(Math.max(-1, Math.min(1, cosH))) / D2R;
+    const noon = 720 - 4 * place.lon - eqTimeMin;
+    minutes = rising ? noon - 4 * H : noon + 4 * H;
+  }
+  return Math.round(dayUtcMs + minutes * 60000);
+}
+
+/* ---------- names ---------- */
+export const TITHI_NE = ["प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पञ्चमी", "षष्ठी", "सप्तमी", "अष्टमी", "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी", "पूर्णिमा", "औंसी"];
+export const TITHI_EN = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi", "Purnima", "Aunsi"];
+/* Lunar months, index 0 = Chaitra. */
+export const LUNAR_MONTH_NE = ["चैत्र", "वैशाख", "ज्येष्ठ", "आषाढ", "श्रावण", "भाद्र", "आश्विन", "कार्तिक", "मार्गशीर्ष", "पौष", "माघ", "फाल्गुन"];
+export const LUNAR_MONTH_EN = ["Chaitra", "Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun"];
+export const NAKSHATRA_NE = ["अश्विनी", "भरणी", "कृत्तिका", "रोहिणी", "मृगशिरा", "आर्द्रा", "पुनर्वसु", "पुष्य", "आश्लेषा", "मघा", "पूर्वफाल्गुनी", "उत्तरफाल्गुनी", "हस्त", "चित्रा", "स्वाती", "विशाखा", "अनुराधा", "ज्येष्ठा", "मूल", "पूर्वाषाढा", "उत्तराषाढा", "श्रवण", "धनिष्ठा", "शतभिषा", "पूर्वभाद्रपद", "उत्तरभाद्रपद", "रेवती"];
+export const NAKSHATRA_EN = ["Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"];
+
+/* Tithi number 1–30 (1–15 shukla, 16–29 krishna, 30 aunsi) → index into TITHI_NE/EN. */
+export const tithiNameIndex = (n) => n === 30 ? 15 : (n - 1) % 15;

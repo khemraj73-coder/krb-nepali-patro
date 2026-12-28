@@ -36,4 +36,30 @@ Their licence texts ship inside the built apps by those tools.
 
 ## App logo
 
-The app logo (`src/krb_nepali_patro/web/icon.svg` and the PNG renderings in `web/`, `desktop/build/` and `assets/`) is original artwork created for this project and is covered by the project MIT licence. It contains no third-party artwork or fonts.
+The app logo (white soft-UI tile with Himalaya peaks, sun and "KRB"; PNG files in `src/krb_nepali_patro/web/` (`icon-*.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon*`), `desktop/build/icon.png` and `assets/`) is the project owner's own artwork, supplied by Khemraj Bhattarai on 2026-12-28. Copyright (c) 2026 Khemraj Bhattarai; distributed as part of this project under its MIT licence. The files are crops and resizes of the supplied image; no third-party artwork or fonts are added. It replaces the earlier code-drawn logo (`icon.svg`, removed in 0.6.0).
+
+## astronomia (Moon longitude terms)
+
+`src/krb_nepali_patro/web/js/astro.js` contains the periodic-term table for the Moon's longitude (Meeus, Astronomical Algorithms, table 47.A) as published in astronomia 4.3.1, `src/moonposition.js` (https://github.com/commenthol/astronomia). The remaining astronomy code is the project's own implementation of the published Meeus formulas.
+
+    The MIT License (MIT)
+
+    Copyright (c) 2013 Sonia Keys
+    Copyright (c) 2016 Commenthol
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy of
+    this software and associated documentation files (the "Software"), to deal in
+    the Software without restriction, including without limitation the rights to
+    use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+    the Software, and to permit persons to whom the Software is furnished to do so,
+    subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+    FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+    COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
