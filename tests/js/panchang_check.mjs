@@ -93,12 +93,40 @@ for (const s of P.sankrantis(start, end)) {
   sank++; if (ok) sankOk++;
 }
 
+// Full panchang self-consistency on every day of BS 2080–2089 (yoga, karana, nakshatra end, rashi, Rahu Kaal).
+// These are checks of the app's own computation (ends after sunrise and within the expected span, Rahu Kaal
+// inside daylight and on the weekday's eighth part, karana sequence follows the tithi), not copied data.
+const panchangErrors = [];
+let days = 0;
+const RAHU_PART = [7, 1, 6, 4, 5, 3, 2];
+for (let d = start; d <= end; d += DAY) {
+  const i = P.dayInfo(d);
+  if (!i) { panchangErrors.push([P.isoOf(d), "no info"]); continue; }
+  days++;
+  const iso = P.isoOf(d);
+  const span = (a, b, maxH) => a > i.sunrise && a - i.sunrise <= maxH * 3600000;
+  if (!span(i.nakshatraEnd, 0, 27)) panchangErrors.push([iso, "nakshatraEnd", i.nakshatraEnd - i.sunrise]);
+  if (!span(i.yogaEnd, 0, 26)) panchangErrors.push([iso, "yogaEnd", i.yogaEnd - i.sunrise]);
+  if (!span(i.karanaEnd, 0, 14)) panchangErrors.push([iso, "karanaEnd", i.karanaEnd - i.sunrise]);
+  if (i.karanaEnd > i.tithiEnd + 60000) panchangErrors.push([iso, "karana outlasts tithi"]);
+  if (Math.floor(i.karana / 2) + 1 !== i.tithi) panchangErrors.push([iso, "karana/tithi mismatch", i.karana, i.tithi]);
+  if (!(i.yoga >= 0 && i.yoga < 27 && i.moonRashi >= 0 && i.moonRashi < 12 && i.sunRashi >= 0 && i.sunRashi < 12)) panchangErrors.push([iso, "index range"]);
+  if (Math.floor(i.nakshatra * 4 / 9) !== i.moonRashi && Math.floor((i.nakshatra + 1) * 4 / 9 - 1e-9) !== i.moonRashi) panchangErrors.push([iso, "rashi/nakshatra mismatch"]);
+  const part = (i.sunset - i.sunrise) / 8, dow = new Date(d).getUTCDay();
+  if (Math.abs(i.rahuKaal.start - (i.sunrise + RAHU_PART[dow] * part)) > 1000 || i.rahuKaal.end > i.sunset + 1000 || i.rahuKaal.start < i.sunrise) panchangErrors.push([iso, "rahuKaal"]);
+}
+// Kathmandu day length should stay between about 10 h 10 min (winter) and 13 h 55 min (summer).
+const dayLen = [...Array(366).keys()].map((k) => { const i = P.dayInfo(start + k * DAY); return (i.sunset - i.sunrise) / 60000; });
+const dayLength = { min: Math.min(...dayLen), max: Math.max(...dayLen) };
+if (dayLength.min < 600 || dayLength.max > 840) panchangErrors.push(["year", "day length", dayLength]);
+
 const passed = results.filter((r) => r.pass).length;
-const out = { passed, total: results.length, results, adhik, adhikChecks, sankranti: { total: sank, withinOneDay: sankOk } };
+const out = { passed, total: results.length, results, adhik, adhikChecks, sankranti: { total: sank, withinOneDay: sankOk }, fullPanchang: { days, errors: panchangErrors.slice(0, 20), errorCount: panchangErrors.length, dayLength } };
 if (process.argv.includes("--json")) console.log(JSON.stringify(out, null, 1));
 else {
   for (const r of results) console.log(`${r.pass ? "PASS" : "FAIL"}  ${r.id.padEnd(18)} want ${r.want}  got ${r.got}`);
   console.log(`festival dates: ${passed}/${results.length}`);
   console.log("adhik:", JSON.stringify(adhik), JSON.stringify(adhikChecks));
   console.log(`sankranti within one day of BS month start: ${sankOk}/${sank}`);
+  console.log(`full panchang days checked: ${days}, errors: ${panchangErrors.length}`, JSON.stringify(panchangErrors.slice(0, 5)), JSON.stringify(dayLength));
 }

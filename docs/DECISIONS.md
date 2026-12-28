@@ -1,5 +1,8 @@
 # Decisions
 
+## 2026-12-29 — 0.7.0: yoga, karana, rashi and Rahu Kaal
+All values are computed at run time from the same astronomy as tithi (no table, no copied panchang). Yoga = floor((sidereal Sun + sidereal Moon) / 13°20′); karana = half-tithi number floor(elongation / 6°) with Kimstughna first, then Bava…Vishti repeating, then Shakuni, Chatushpada, Naga; moon and sun sign = sidereal longitude / 30° (Lahiri). Values are those prevailing at Kathmandu sunrise, with the instant each ends. Rahu Kaal uses the widely documented eighth-part rule of the daytime (sunrise to sunset) by weekday. No muhurta advice is given and nothing is claimed to be official.
+
 ## 2026-12-28 — 0.6.1: Saturday and Sunday are both weekend days
 The owner reported that Nepal now has Saturday and Sunday off and asked for both in red (शनिबार र आइतबार दुवै रातो), in the same red as Saturday. `isWeekendDow` (web/js/parva.js) and `DayCell.is_weekend` (Python UI) are the single source; the working-days tool leaves out both days. Shipped as 0.6.1 because 0.6.0 was already released.
 

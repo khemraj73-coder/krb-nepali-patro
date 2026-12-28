@@ -6,7 +6,7 @@ import { digits, t } from "./i18n.js";
 import { bsToAd, adToBs, addDays } from "./calendar.js";
 import { keyOf } from "./util.js";
 import * as P from "./panchang.js";
-import { TITHI_NE, TITHI_EN, LUNAR_MONTH_NE, LUNAR_MONTH_EN, NAKSHATRA_NE, NAKSHATRA_EN, tithiNameIndex, DAY_MS } from "./astro.js";
+import { TITHI_NE, TITHI_EN, LUNAR_MONTH_NE, LUNAR_MONTH_EN, NAKSHATRA_NE, NAKSHATRA_EN, YOGA_NE, YOGA_EN, KARANA_NE, KARANA_EN, RASHI_NE, RASHI_EN, tithiNameIndex, karanaNameIndex, DAY_MS } from "./astro.js";
 
 let festMap = null;
 let range = null;
@@ -49,6 +49,9 @@ export const festName = (f) => state.lang === "ne" ? f.ne : f.en;
 export function tithiName(n) { return (state.lang === "ne" ? TITHI_NE : TITHI_EN)[tithiNameIndex(n)]; }
 export function lunarMonthName(m) { return (state.lang === "ne" ? LUNAR_MONTH_NE : LUNAR_MONTH_EN)[m]; }
 export function nakshatraName(i) { return (state.lang === "ne" ? NAKSHATRA_NE : NAKSHATRA_EN)[i]; }
+export function yogaName(i) { return (state.lang === "ne" ? YOGA_NE : YOGA_EN)[i]; }
+export function karanaName(k) { return (state.lang === "ne" ? KARANA_NE : KARANA_EN)[karanaNameIndex(k)]; }
+export function rashiName(i) { return (state.lang === "ne" ? RASHI_NE : RASHI_EN)[i]; }
 export const pakshaName = (p) => t().paksha[p];
 export const clock = (ms) => digits(P.nptClock(ms));
 

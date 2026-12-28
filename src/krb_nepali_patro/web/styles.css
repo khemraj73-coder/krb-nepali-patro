@@ -710,3 +710,9 @@ html[data-theme="dark"] .moon-dark { fill: #2a3038; }
   .print-month .p-fest { color: #b52a2a; font-weight: 600; }
 }
 .day-cell { min-width: 0; }
+
+/* ---------- 0.7.0: full panchang, Rahu Kaal ---------- */
+.panchang-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.panchang-head .icon-btn { width: 34px; height: 34px; }
+.panchang-grid .pg-sub { color: var(--text-faint); font-weight: 400; font-size: 0.76rem; margin-left: 6px; }
+.panchang-grid .rahu-now { margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; color: #fff; background: var(--holiday); }

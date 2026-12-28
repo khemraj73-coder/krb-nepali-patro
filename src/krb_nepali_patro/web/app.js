@@ -11,7 +11,7 @@ import { openModal, closeModal, onModalOpen, onModalClose, anyModalOpen, modalKe
 import { initPlanner, openTodosOn, hasDiary, readTodos, saveTodos, normalizeTodo, readDiary, saveDiary, readMoney, saveMoney, normalizeMoney, pinEnabled, openPin, openDiary, renderTodo } from "./js/planner.js";
 import { coverArtSvg } from "./js/art.js";
 import { shareDateImage, printCurrentView } from "./js/share.js";
-import { initParva, panchangOn, festivalsOn, isMajorDay, isWeekendDow, festName, tithiName, tithiLine, lunarMonthName, nakshatraName, pakshaName, clock, moonSvg, upcomingFestivals, searchFestivals, festivalsIcs } from "./js/parva.js";
+import { initParva, panchangOn, festivalsOn, isMajorDay, isWeekendDow, festName, tithiName, tithiLine, lunarMonthName, nakshatraName, yogaName, karanaName, rashiName, pakshaName, clock, moonSvg, upcomingFestivals, searchFestivals, festivalsIcs } from "./js/parva.js";
 
 const root = document.documentElement;
 const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
@@ -124,7 +124,7 @@ function renderLabels() {
   $("parvaSearch").placeholder = tr.festSearchPlaceholder;
   $("shortcutList").replaceChildren(...tr.shortcuts.map(([k, v]) => el("div", { className: "shortcut-row" }, el("kbd", { text: k }), el("span", { text: v }))));
   const aria = { jumpTodayBtn: tr.jumpTodayAria, searchBtn: tr.searchAria, settingsBtn: tr.settingsAria, plannerBtn: tr.plannerAria, upcomingBtn: tr.upcomingAria,
-    addEventBtn: tr.addAria, parvaBtn: tr.festivalsAria, copyWordsNe: tr.copyNe, copyWordsEn: tr.copyEn, pinBackKey: tr.backspace };
+    addEventBtn: tr.addAria, parvaBtn: tr.festivalsAria, copyWordsNe: tr.copyNe, copyWordsEn: tr.copyEn, copyPanchang: tr.copyPanchang, pinBackKey: tr.backspace };
   Object.entries(aria).forEach(([id, value]) => $(id).setAttribute("aria-label", value));
   document.querySelectorAll(".modal-close").forEach((b) => b.setAttribute("aria-label", tr.close));
   document.querySelectorAll("#pinPad [data-key]").forEach((b) => { if (/^\d$/.test(b.dataset.key)) b.textContent = digits(b.dataset.key); });
@@ -578,20 +578,46 @@ function renderPanchangCard(sel) {
   $("dateInfoFests").hidden = !fests.length;
   $("panchangCard").hidden = !info;
   if (!info) return;
-  const nextDay = (ms) => new Date(ms + 345 * 60000).getUTCDate() !== bsToAd(sel).getUTCDate();
-  const until = nextDay(info.tithiEnd) ? tr.tithiNextDay(clock(info.tithiEnd)) : tr.tithiUntil(clock(info.tithiEnd));
+  const rows = panchangRows(sel, info);
+  $("panchangGrid").replaceChildren(...rows.flatMap(([k, v, before, after]) => [el("dt", { text: k }), el("dd", null, ...(before || []), v, ...(after || []))]));
+  if (info.kshayaNext) $("panchangGrid").append(el("dt", { text: "" }), el("dd", { className: "muted", text: tr.kshayaNote }));
+}
+
+/* Rows of the panchang card: [label, text, nodes before, nodes after]. Also used for "copy panchang". */
+function panchangRows(sel, info) {
+  const tr = t();
+  const dayAd = bsToAd(sel).getUTCDate();
+  const until = (ms) => new Date(ms + 345 * 60000).getUTCDate() !== dayAd ? tr.tithiNextDay(clock(ms)) : tr.tithiUntil(clock(ms));
+  const dayMin = Math.round((info.sunset - info.sunrise) / 60000);
+  const now = Date.now();
+  const rahuNow = now >= info.rahuKaal.start && now < info.rahuKaal.end;
   const rows = [
-    [tr.tithiLbl, `${tithiName(info.tithi)} · ${until}`],
+    [tr.tithiLbl, `${tithiName(info.tithi)} · ${until(info.tithiEnd)}`],
     [tr.pakshaLbl, pakshaName(info.paksha)],
     [tr.lunarMonthLbl, (info.adhik ? `${tr.adhik} ` : "") + lunarMonthName(info.month)],
-    [tr.nakshatraLbl, nakshatraName(info.nakshatra)],
+    [tr.nakshatraLbl, `${nakshatraName(info.nakshatra)} · ${until(info.nakshatraEnd)}`],
+    [tr.yogaLbl, `${yogaName(info.yoga)} · ${until(info.yogaEnd)}`],
+    [tr.karanaLbl, `${karanaName(info.karana)} · ${until(info.karanaEnd)}`],
+    [tr.moonRashiLbl, rashiName(info.moonRashi)],
+    [tr.sunRashiLbl, rashiName(info.sunRashi)],
     [tr.sunriseLbl, clock(info.sunrise)],
     [tr.sunsetLbl, clock(info.sunset)],
-    [tr.moonLbl, tr.illumination(digits(Math.round(info.illumination * 100)))]
+    [tr.dayLengthLbl, tr.hoursMinutes(digits(Math.floor(dayMin / 60)), digits(dayMin % 60))],
+    [tr.rahuLbl, `${clock(info.rahuKaal.start)} – ${clock(info.rahuKaal.end)}`, null, rahuNow ? [el("span", { className: "rahu-now", text: tr.rahuNow })] : null],
+    [tr.moonLbl, tr.illumination(digits(Math.round(info.illumination * 100))), [el("span", { className: "hp-moon", html: moonSvg(info.elongation, 16) })]]
   ];
   if (sel.day === 1) rows.push([tr.sankranti, monthName(sel.month)]);
-  $("panchangGrid").replaceChildren(...rows.flatMap(([k, v], i) => [el("dt", { text: k }), el("dd", null, i === 6 ? el("span", { className: "hp-moon", html: moonSvg(info.elongation, 16) }) : null, v)]));
-  if (info.kshayaNext) $("panchangGrid").append(el("dt", { text: "" }), el("dd", { className: "muted", text: tr.kshayaNote }));
+  return rows;
+}
+
+function panchangText(sel) {
+  const info = panchangOn(sel);
+  if (!info) return "";
+  const ad = bsToAd(sel);
+  const head = `${weekdayName(ad.getUTCDay())}, ${formatBs(sel)} (${formatAd(ad)})`;
+  const fests = festivalsOn(sel, true).map(festName);
+  const lines = panchangRows(sel, info).map(([k, v]) => `${k}: ${v}`);
+  return [head, `${t().panchangHeading}`, ...lines, ...(fests.length ? [fests.join(", ")] : []), `— ${t().festivalNote}`].join("\n");
 }
 
 /* ---------------- festivals (parva) ---------------- */
@@ -1025,6 +1051,7 @@ function wire() {
 
   $("copyWordsNe").addEventListener("click", async () => { if (await copyText($("wordsNe").textContent)) toast(t().copied); });
   $("copyWordsEn").addEventListener("click", async () => { if (await copyText($("wordsEn").textContent)) toast(t().copied); });
+  $("copyPanchang").addEventListener("click", async () => { if (await copyText(panchangText(state.selected))) toast(t().panchangCopied); });
   $("shareDateBtn").addEventListener("click", () => { shareDateImage().catch(() => {}); });
   $("dateInfoPrintBtn").addEventListener("click", () => { closeModal("dateInfoModal"); printCurrentView(); });
   $("printBtn").addEventListener("click", () => { closeModal("settingsModal"); printCurrentView(); });
