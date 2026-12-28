@@ -42,6 +42,8 @@ export function festivalsOn(bs, force = false) {
   return ad ? festivals().get(ad.toISOString().slice(0, 10)) || [] : [];
 }
 export const isMajorDay = (bs) => festivalsOn(bs).some((f) => f.major);
+/* Nepal's weekly holidays: Saturday and Sunday (0 = Sunday, 6 = Saturday). Shown in red. */
+export const isWeekendDow = (dow) => dow === 0 || dow === 6;
 export const festName = (f) => state.lang === "ne" ? f.ne : f.en;
 
 export function tithiName(n) { return (state.lang === "ne" ? TITHI_NE : TITHI_EN)[tithiNameIndex(n)]; }

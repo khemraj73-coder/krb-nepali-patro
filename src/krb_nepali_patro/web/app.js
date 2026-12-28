@@ -11,7 +11,7 @@ import { openModal, closeModal, onModalOpen, onModalClose, anyModalOpen, modalKe
 import { initPlanner, openTodosOn, hasDiary, readTodos, saveTodos, normalizeTodo, readDiary, saveDiary, readMoney, saveMoney, normalizeMoney, pinEnabled, openPin, openDiary, renderTodo } from "./js/planner.js";
 import { coverArtSvg } from "./js/art.js";
 import { shareDateImage, printCurrentView } from "./js/share.js";
-import { initParva, panchangOn, festivalsOn, isMajorDay, festName, tithiName, tithiLine, lunarMonthName, nakshatraName, pakshaName, clock, moonSvg, upcomingFestivals, searchFestivals, festivalsIcs } from "./js/parva.js";
+import { initParva, panchangOn, festivalsOn, isMajorDay, isWeekendDow, festName, tithiName, tithiLine, lunarMonthName, nakshatraName, pakshaName, clock, moonSvg, upcomingFestivals, searchFestivals, festivalsIcs } from "./js/parva.js";
 
 const root = document.documentElement;
 const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
@@ -153,7 +153,7 @@ function renderHero() {
   const dow = ad.getUTCDay();
   $("heroDayNum").textContent = digits(sel.day);
   $("heroWeekdayText").textContent = weekdayName(dow);
-  $("heroWeekday").classList.toggle("weekend", dow === 6 || isMajorDay(sel));
+  $("heroWeekday").classList.toggle("weekend", isWeekendDow(dow) || isMajorDay(sel));
   $("heroWeekday").setAttribute("aria-label", `${weekdayName(dow)}, ${formatBs(sel)} — ${tr.dateDetails}`);
   $("heroMonthYear").textContent = state.view === "year" ? `${tr.bs} ${digits(state.cursor.year)}` : `${monthName(state.cursor.month)} ${digits(state.cursor.year)}`;
   $("heroMonthYear").setAttribute("aria-label", `${$("heroMonthYear").textContent} — ${tr.openYear}`);
@@ -190,7 +190,7 @@ function renderCoverArt() {
 }
 
 function renderWeekdays() {
-  $("weekdaysRow").replaceChildren(...shortWeekdays().map((label, i) => el("span", { className: "weekday-label" + (i === 6 ? " weekend" : ""), text: label })));
+  $("weekdaysRow").replaceChildren(...shortWeekdays().map((label, i) => el("span", { className: "weekday-label" + (isWeekendDow(i) ? " weekend" : ""), text: label })));
 }
 
 function renderGrid() {
@@ -208,7 +208,7 @@ function renderGrid() {
     const btn = el("button", { type: "button" });
     const classes = ["day-cell"];
     if (cell.faded) classes.push("faded");
-    if (idx % 7 === 6) classes.push("weekend");
+    if (isWeekendDow(idx % 7)) classes.push("weekend");
     const fests = cell.blank ? [] : festivalsOn(cell);
     if (fests.some((f) => f.major)) classes.push("holiday");
     const isSel = !cell.blank && sameDay(cell, state.selected);
@@ -258,7 +258,7 @@ function renderYear() {
     for (let d = 1; d <= len; d++) {
       const cell = { year: y, month: m, day: d };
       const cls = [];
-      if ((startDow + d - 1) % 7 === 6 || isMajorDay(cell)) cls.push("sat");
+      if (isWeekendDow((startDow + d - 1) % 7) || isMajorDay(cell)) cls.push("sat");
       if (eventsOn(cell).length) cls.push("has-event");
       if (sameDay(cell, state.today)) cls.push("today");
       grid.appendChild(el("span", { className: cls.join(" "), text: digits(d) }));
@@ -376,7 +376,7 @@ function workingDays(a, b) {
   const total = dayDiff(start, end) + 1;
   const startDow = bsToAd(start).getUTCDay();
   let count = 0;
-  for (let i = 0; i < total; i++) if ((startDow + i) % 7 !== 6) count++;
+  for (let i = 0; i < total; i++) if (!isWeekendDow((startDow + i) % 7)) count++;
   return count;
 }
 function renderDiff() {

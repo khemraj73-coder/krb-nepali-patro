@@ -41,6 +41,7 @@ def test_calendar_grid_is_monday_first_and_six_weeks():
     assert first.ad_date.weekday() == 1
     assert first.is_today and first.is_selected
     assert not first.is_saturday
+    assert not first.is_weekend
     assert not hasattr(first, "holidays")
 
 
@@ -49,3 +50,14 @@ def test_keyboard_navigation_moves_by_day_and_month():
     value = NepaliDate(2083, 1, 1)
     assert move_day(value, 1, data) == NepaliDate(2083, 1, 2)
     assert move_month(value, 1, data) == NepaliDate(2083, 2, 1)
+
+
+def test_saturday_and_sunday_are_weekend_days():
+    data = CalendarData.bundled()
+    grid = build_month_grid(2083, 1, data=data)
+    cells = [cell for week in grid for cell in week if cell is not None]
+    for cell in cells:
+        expected = cell.ad_date.weekday() in (5, 6)
+        assert cell.is_weekend is expected
+        assert cell.is_sunday is (cell.ad_date.weekday() == 6)
+    assert any(cell.is_sunday for cell in cells) and any(cell.is_saturday for cell in cells)

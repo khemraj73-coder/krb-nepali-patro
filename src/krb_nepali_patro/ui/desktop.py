@@ -174,7 +174,7 @@ def launch() -> None:
             for index, (label, weekday) in enumerate(zip(self.weekday_labels, weekdays)):
                 label.configure(
                     text=weekday,
-                    text_color=self.theme.saturday if index == 5 else self.theme.foreground,
+                    text_color=self.theme.saturday if index in (5, 6) else self.theme.foreground,
                 )
             grid = build_month_grid(
                 self.selected.year, self.selected.month, data=self.data,
@@ -199,7 +199,7 @@ def launch() -> None:
                     border_color=self.theme.accent if cell.is_selected or cell.is_today else self.theme.border,
                     text_color=(
                         self.theme.accent_text if cell.is_selected
-                        else self.theme.saturday if cell.is_saturday
+                        else self.theme.saturday if cell.is_weekend
                         else self.theme.foreground
                     ),
                     border_width=2 if cell.is_selected or cell.is_today else 1,

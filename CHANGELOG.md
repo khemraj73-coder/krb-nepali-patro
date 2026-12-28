@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.1] - 2026-12-28
+Version 0.6.1 in `_meta.py`, `pyproject.toml` and `desktop/package.json`. Download from https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.6.1.
+
+### Weekend: Saturday and Sunday (शनिबार र आइतबार दुवै रातो)
+- Nepal now has two weekly holidays, so Sunday is drawn in the same red as Saturday everywhere: weekday header, date cells in the week and month views, the year view, the header weekday, the month/year print (header row and columns) and the share card.
+- One helper, `isWeekendDow` in `web/js/parva.js`, decides weekend days for the whole web app; the working-days tool now leaves out both Saturdays and Sundays.
+- Python desktop UI: `DayCell.is_sunday` and `is_weekend`; Saturday and Sunday header labels and cells use the weekend colour.
+- Tests: `tests/test_weekend.py` and a new desktop grid test; checked in headless Chromium (light and dark: header, month, week, year, hero, print). Service worker cache v7.
+
 ## [0.6.0] - 2026-12-28
 Version 0.6.0 in `_meta.py`, `pyproject.toml` and `desktop/package.json`. Download from https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.6.0.
 

@@ -535,7 +535,7 @@ html[data-theme="dark"] .hero-art { opacity: 0.22; }
   .print-month td { border: 1px solid #ccc; vertical-align: top; height: 22mm; padding: 1.5mm; font-size: 8pt; }
   .print-month .p-day { font-size: 14pt; font-weight: 600; }
   .print-month .p-ad { float: right; color: #666; font-size: 8pt; }
-  .print-month .sat .p-day { color: #b2401b; }
+  .print-month .sat .p-day, .print-month th.sat { color: #b2401b; }
   .print-month .p-ev { display: block; margin-top: 1mm; font-size: 7.5pt; line-height: 1.25; overflow-wrap: anywhere; }
   .print-year { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
   .print-year .print-month td { height: auto; border: none; text-align: center; padding: 0.6mm; font-size: 8pt; }

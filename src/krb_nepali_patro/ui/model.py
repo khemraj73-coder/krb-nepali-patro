@@ -17,6 +17,12 @@ class DayCell:
     is_today: bool
     is_selected: bool
     is_saturday: bool
+    is_sunday: bool = False
+
+    @property
+    def is_weekend(self) -> bool:
+        """Nepal's weekly holidays: Saturday and Sunday (shown in red)."""
+        return self.is_saturday or self.is_sunday
 
 
 def build_month_grid(
@@ -39,6 +45,7 @@ def build_month_grid(
                 is_today=bs_date == today,
                 is_selected=bs_date == selected,
                 is_saturday=ad_date.weekday() == 5,
+                is_sunday=ad_date.weekday() == 6,
             )
         )
     cells.extend([None] * (42 - len(cells)))
