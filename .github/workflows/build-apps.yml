@@ -1,4 +1,4 @@
-name: Build apps (Windows, macOS, Android, iOS)
+name: Build apps (Windows, macOS, Linux, Android, iOS)
 # Builds installable apps from the existing desktop UI and offline PWA.
 # Runs on version tags (v*) and on demand. Tagged runs attach the files to the GitHub Release.
 on:
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -44,8 +44,9 @@ jobs:
         run: |
           mkdir -p out
           cp desktop/release/*.exe desktop/release/*.zip desktop/release/*.dmg out/ 2>/dev/null || true
+          cp desktop/release/*.AppImage desktop/release/*.deb out/ 2>/dev/null || true
           # Auto-update metadata for electron-updater (attached to the release on tags).
-          cp desktop/release/latest.yml desktop/release/latest-mac.yml desktop/release/*.blockmap out/ 2>/dev/null || true
+          cp desktop/release/latest.yml desktop/release/latest-mac.yml desktop/release/latest-linux*.yml desktop/release/*.blockmap out/ 2>/dev/null || true
           ls -la out
           test -n "$(ls out)"
       - uses: actions/upload-artifact@v4

@@ -3,6 +3,10 @@
 ## [0.6.1] - 2026-12-28
 Version 0.6.1 in `_meta.py`, `pyproject.toml` and `desktop/package.json`. Download from https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.6.1.
 
+### Linux desktop app
+- Electron builds for Linux: `KRB-Nepali-Patro-0.6.1-x86_64.AppImage`, `KRB-Nepali-Patro-0.6.1-arm64.AppImage`, `krb-nepali-patro_0.6.1_amd64.deb`, `krb-nepali-patro_0.6.1_arm64.deb` and `latest-linux.yml` (AppImage auto-update). Category Office;Calendar, maintainer Khemraj Bhattarai <Khemraj73@gmail.com>.
+- "Build apps" workflow gains an `ubuntu-latest` desktop job that attaches the Linux files to the GitHub Release.
+
 ### Weekend: Saturday and Sunday (शनिबार र आइतबार दुवै रातो)
 - Nepal now has two weekly holidays, so Sunday is drawn in the same red as Saturday everywhere: weekday header, date cells in the week and month views, the year view, the header weekday, the month/year print (header row and columns) and the share card.
 - One helper, `isWeekendDow` in `web/js/parva.js`, decides weekend days for the whole web app; the working-days tool now leaves out both Saturdays and Sundays.
