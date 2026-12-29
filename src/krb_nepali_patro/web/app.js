@@ -9,6 +9,7 @@ import { readEvents, saveEvents, onEventsChanged, categoryOf, eventsOn, normaliz
 import { scheduleNativeSoon, checkWebReminders, notifyStatus, requestNotify } from "./js/reminders.js";
 import { openModal, closeModal, onModalOpen, onModalClose, anyModalOpen, modalKeydown, iconButton, ICONS, makePicker, pickers, listRow } from "./js/ui.js";
 import { initPlanner, openTodosOn, hasDiary, readTodos, saveTodos, normalizeTodo, readDiary, saveDiary, readMoney, saveMoney, normalizeMoney, pinEnabled, openPin, openDiary, renderTodo } from "./js/planner.js";
+import { initUpdates } from "./js/update.js";
 import { coverArtSvg } from "./js/art.js";
 import { shareDateImage, printCurrentView } from "./js/share.js";
 import { initParva, panchangOn, festivalsOn, isMajorDay, isWeekendDow, festName, tithiName, tithiLine, lunarMonthName, nakshatraName, yogaName, karanaName, rashiName, pakshaName, clock, moonSvg, upcomingFestivals, searchFestivals, festivalsIcs } from "./js/parva.js";
@@ -928,8 +929,8 @@ function showSplash() {
     if (reducedMotion()) { splash.remove(); resolve(); return; }
     setTimeout(() => {
       splash.classList.add("leaving");
-      setTimeout(() => { splash.remove(); resolve(); }, 520);
-    }, 900);
+      setTimeout(() => { splash.remove(); resolve(); }, 220);
+    }, 300);
   });
 }
 
@@ -1155,7 +1156,11 @@ async function init() {
   renderAbout();
   wire();
   renderAll();
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    const regSw = () => navigator.serviceWorker.register("sw.js").catch(() => {});
+    if (document.readyState === "complete") regSw(); else window.addEventListener("load", regSw, { once: true });
+  }
+  initUpdates();
   await splashDone;
   if (readPref(KEYS.intro, "") !== "1" && !/^#add=/.test(location.hash)) openIntro();
   checkSharedHash();

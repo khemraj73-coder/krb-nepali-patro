@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.0] - 2026-12-30
+Version 0.8.0. Download from https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.8.0.
+
+### Faster start (Android WebView, emulated 4x CPU + slow network)
+- Calendar grid ready: 3.4 s -> 2.3 s; splash gone: 4.3 s -> 2.7 s. Splash shortened, module graph and calendar data preloaded, splash logo uses the 192 px icon, service worker registers after load, and service worker now serves cache first and refreshes in the background.
+
+### Phone layout (from the owner's Android screenshots)
+- Edge-to-edge screen on phones (no floating card), settings and tool sheets use the full height, calendar cell labels wrap to two lines instead of being cut, grid cells grow with screen height, lighter shadows and no backdrop blur on phones, higher contrast for faded days. "National day" tag renamed "Observance" (no official claim).
+
+### Updates
+- New update popup (Nepali/English): checks the public GitHub Releases API quietly (6 s timeout, every 6 h, retry with backoff, online/offline aware), shows version and what is new with "Update now", "Later" and "Skip this version". Web reloads with fresh cache; apps open the right installer (.apk/.exe/.dmg/.AppImage) or the Release page. "New version ready - Reload" bar when the service worker updates. Offline shows a quiet notice.
+- Release assets: Windows/macOS zip files no longer attached; direct installers only.
+
 ## [0.7.0] - 2026-12-29
 Version 0.7.0 in `_meta.py`, `pyproject.toml`, `desktop/package.json` and `CITATION.cff`. Download from https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.7.0.
 
