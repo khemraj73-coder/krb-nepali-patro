@@ -18,7 +18,7 @@
   --inset-light: #ffffff;
   --text-primary: #1f2730;
   --text-secondary: #7c8997;
-  --text-faint: #b3bec9;
+  --text-faint: #5f6b77;
   --hover-bg: rgba(255, 255, 255, 0.55);
   --backdrop: rgba(215, 224, 232, 0.62);
   --toast-bg: #1f2730;
@@ -244,7 +244,7 @@ html[data-theme="dark"] .hero-art { opacity: 0.22; }
 .day-cell.selected { color: var(--accent); font-weight: 600; }
 .day-num { font-size: 0.875rem; line-height: 1; font-weight: 500; }
 .day-ad { font-size: 0.5625rem; line-height: 1; color: var(--text-secondary); font-weight: 500; opacity: 0.85; }
-.day-cell.faded .day-ad { opacity: 0.45; }
+.day-cell.faded .day-ad { opacity: 0.75; }
 .day-cell.selected .day-num { font-weight: 700; }
 .day-cell.is-today:not(.selected) .day-num {
   text-decoration: underline; text-decoration-color: var(--accent);
@@ -550,18 +550,18 @@ html[data-theme="dark"] .hero-art { opacity: 0.22; }
 .splash {
   position: fixed; inset: 0; z-index: 100; background: var(--bg-gradient); background-color: var(--bg);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  transition: opacity 0.5s var(--transition-smooth), transform 0.5s var(--transition-smooth);
+  transition: opacity 0.22s ease-out, transform 0.22s ease-out;
 }
 .splash.leaving { opacity: 0; transform: scale(1.02); pointer-events: none; }
 .splash-center { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .splash-logo {
   width: 150px; height: 150px; border-radius: 40px; overflow: hidden;
   box-shadow: 14px 14px 30px var(--shadow-dark), -14px -14px 30px var(--shadow-light);
-  animation: splash-in 0.7s var(--transition-smooth) both;
+  animation: splash-in 0.3s ease-out both;
 }
 .splash-logo img { width: 100%; height: 100%; display: block; }
-.splash-name { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.06em; margin-top: 8px; animation: splash-in 0.7s 0.08s var(--transition-smooth) both; }
-.splash-tagline { font-size: 0.875rem; color: var(--text-secondary); animation: splash-in 0.7s 0.16s var(--transition-smooth) both; }
+.splash-name { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.06em; margin-top: 8px; animation: splash-in 0.3s 0.04s ease-out both; }
+.splash-tagline { font-size: 0.875rem; color: var(--text-secondary); animation: splash-in 0.3s 0.08s ease-out both; }
 .splash-credit { position: absolute; bottom: max(36px, env(safe-area-inset-bottom)); font-size: 0.75rem; color: var(--text-secondary); }
 @keyframes splash-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 
@@ -658,7 +658,7 @@ html[data-theme][data-accent] { --weekend-text: var(--holiday); }
 .day-tithi.special { color: var(--text-secondary); font-weight: 700; }
 .day-fest { color: var(--fest-minor); font-weight: 600; }
 .day-fest.major { color: var(--holiday); }
-.day-cell.faded .day-tithi, .day-cell.faded .day-fest { opacity: 0.45; }
+.day-cell.faded .day-tithi, .day-cell.faded .day-fest { opacity: 0.75; }
 .hero-panchang {
   display: inline-flex; align-items: center; gap: 6px; border: none; background: none; font-family: inherit; cursor: pointer;
   padding: 2px 6px; margin-right: -6px; border-radius: 10px; color: var(--text-secondary); text-align: right; max-width: 100%;
@@ -716,3 +716,57 @@ html[data-theme="dark"] .moon-dark { fill: #2a3038; }
 .panchang-head .icon-btn { width: 34px; height: 34px; }
 .panchang-grid .pg-sub { color: var(--text-faint); font-weight: 400; font-size: 0.76rem; margin-left: 6px; }
 .panchang-grid .rahu-now { margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; color: #fff; background: var(--holiday); }
+
+
+/* Phones: fill the screen, lighter shadows (cheaper to paint on low-end Android) */
+html, body { max-width: 100%; overflow-x: hidden; }
+.app-shell > *, .patro-card > * { min-width: 0; }
+@media (max-width: 520px) {
+  body { padding: max(10px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); align-items: flex-start; }
+  .app-shell { max-width: none; }
+  .patro-card { padding: 18px 12px 16px; gap: 16px; box-shadow: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light), inset 1px 1px 1px var(--card-highlight); }
+}
+@media (min-width: 521px) and (max-width: 1024px) { .app-shell { max-width: min(560px, 100%); } }
+@media (orientation: landscape) and (max-height: 520px) { body { align-items: flex-start; } }
+
+/* Update popup */
+.update-dialog {
+  position: fixed; left: 0; right: 0; margin: 0 auto; bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 200; width: min(92vw, 420px); box-sizing: border-box; padding: 16px;
+  background: var(--card-a, #fff); color: var(--text-primary, #222); border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25), 0 2px 6px rgba(0,0,0,0.12);
+  display: flex; flex-direction: column; gap: 8px; animation: splash-in 0.3s ease-out both;
+}
+.update-dialog p { margin: 0; font-size: 0.85rem; color: var(--text-secondary, #666); overflow-wrap: anywhere; }
+.update-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.update-actions button { font: inherit; font-size: 0.85rem; border: 0; border-radius: 999px; padding: 9px 14px; cursor: pointer; background: transparent; color: var(--text-secondary, #666); transition: transform 0.15s ease; }
+.update-actions button:active { transform: scale(0.96); }
+.update-actions .update-primary { background: var(--accent, #ff6a3d); color: #fff; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .update-dialog, .splash-logo, .splash-name, .splash-tagline { animation: none; } .update-actions button { transition: none; } }
+
+/* 0.8.0 phones: edge-to-edge screen, labels wrap instead of being cut, full-height sheets */
+@media (max-width: 520px) {
+  body { padding: 0; align-items: stretch; }
+  .app-shell { min-height: 100dvh; gap: 0; }
+  .patro-card {
+    flex: 1 1 auto; border-radius: 0; box-shadow: none; gap: 12px;
+    padding: max(12px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 12px max(10px, env(safe-area-inset-left));
+    justify-content: space-between;
+  }
+  .hero-date { padding: 0 2px; }
+  .hero-day-num { font-size: clamp(3rem, 15vw, 3.9rem); }
+  .grid-shell.with-tithi .day-cell { height: clamp(56px, 9.2dvh, 82px); }
+  .grid-shell.with-tithi.with-ad .day-cell { height: clamp(62px, 10dvh, 88px); }
+  .grid-shell .day-cell { height: clamp(44px, 7.4dvh, 64px); }
+  .day-tithi, .day-fest {
+    white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    font-size: clamp(0.56rem, 2.5vw, 0.68rem); line-height: 1.15; text-overflow: clip; overflow-wrap: anywhere; text-align: center;
+  }
+  .modal-backdrop { padding: 0; align-items: stretch; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .modal-card {
+    max-width: none; width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; box-shadow: none; transform: translateY(16px);
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    overscroll-behavior: contain;
+  }
+  .selection-slider, .modal-close { box-shadow: 2px 2px 6px var(--shadow-dark), -2px -2px 6px var(--shadow-light); }
+}

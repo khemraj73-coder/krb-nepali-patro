@@ -43,7 +43,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p out
-          cp desktop/release/*.exe desktop/release/*.zip desktop/release/*.dmg out/ 2>/dev/null || true
+          cp desktop/release/*.exe desktop/release/*.dmg out/ 2>/dev/null || true
           cp desktop/release/*.AppImage desktop/release/*.deb out/ 2>/dev/null || true
           # Auto-update metadata for electron-updater (attached to the release on tags).
           cp desktop/release/latest.yml desktop/release/latest-mac.yml desktop/release/latest-linux*.yml desktop/release/*.blockmap out/ 2>/dev/null || true

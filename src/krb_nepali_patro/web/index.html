@@ -15,12 +15,28 @@
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <link rel="stylesheet" href="styles.css">
+<link rel="preload" href="data/bs_calendar.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/state.js">
+<link rel="modulepreload" href="js/meta.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/i18n.js">
+<link rel="modulepreload" href="js/calendar.js">
+<link rel="modulepreload" href="js/events.js">
+<link rel="modulepreload" href="js/reminders.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/planner.js">
+<link rel="modulepreload" href="js/art.js">
+<link rel="modulepreload" href="js/share.js">
+<link rel="modulepreload" href="js/astro.js">
+<link rel="modulepreload" href="js/panchang.js">
+<link rel="modulepreload" href="js/parva.js">
+<link rel="modulepreload" href="js/update.js">
 <title>KRB NEPALI-PATRO</title>
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
   <div class="splash-center">
-    <div class="splash-logo"><img src="icon-512.png" alt="" width="150" height="150"></div>
+    <div class="splash-logo"><img src="icon-192.png" alt="" width="150" height="150" decoding="async" fetchpriority="high"></div>
     <div class="splash-name" id="splashName">KRB NEPALI-PATRO</div>
     <div class="splash-tagline" id="splashTagline"></div>
   </div>

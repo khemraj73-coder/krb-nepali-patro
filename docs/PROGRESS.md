@@ -75,3 +75,7 @@ CI validates:
 - Optional PDF/PNG exports and source licence-notice packaging in the extras-enabled job.
 
 The PWA exposes selected-day state with `aria-pressed`, and day labels are built with DOM text nodes rather than HTML interpolation. Retired holiday metadata was removed from the accessibility helper and its tests. The project no longer builds or distributes frozen platform installers from CI.
+
+## 2026-12-30 (v0.8.0)
+Done: startup speed-up, phone edge-to-edge layout, update popup, offline retry, no zip assets.
+Remaining (owner mandate): electron-updater with latest*.yml for desktop auto-install; Android in-app APK download/install prompt (Kotlin/Capacitor); 3D icon set; further Android-device profiling (blur/shadow reduction elsewhere); smoke test in CI.

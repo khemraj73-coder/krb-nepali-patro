@@ -112,7 +112,7 @@ const I18N = {
     nextBig: (name, n) => n === 0 ? `${name} is today` : n === 1 ? `${name} is tomorrow` : `${name} in ${n} days`,
     festFilterAll: "All", festFilterMajor: "Major",
     exportFestIcs: "Export festivals .ics", festIcsSaved: "Festival calendar exported",
-    sankranti: "Sankranti", festivalTag: "Festival", nationalTag: "National day",
+    sankranti: "Sankranti", festivalTag: "Festival", nationalTag: "Observance",
     adToBsHeading: "AD → BS", adInputLbl: "AD date", adOutOfRange: "This date is outside BS 2080–2089.",
     shortcutsHeading: "Keyboard shortcuts",
     shortcuts: [["T", "Today"], ["N", "New event"], ["/", "Search"], ["F", "Festivals"], ["W / M / Y", "Week, month, year view"], ["← →", "Previous / next"], ["S", "Settings"], ["L", "Language"]],
