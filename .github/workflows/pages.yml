@@ -2,7 +2,9 @@ name: Deploy PWA to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["src/krb_nepali_patro/web/**", ".github/workflows/pages.yml"]
+    paths: ["src/krb_nepali_patro/web/**", "src/krb_nepali_patro/_meta.py", "scripts/sync_web_meta.py", ".github/workflows/pages.yml"]
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +24,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/validate_web.py
+      - name: Sync web version metadata
+        run: python scripts/sync_web_meta.py
+      - name: Validate web app
+        run: python scripts/validate_web.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
