@@ -2,8 +2,10 @@
 # Copyright (c) 2026 Khemraj Bhattarai
 """Data-driven Bikram Sambat / Gregorian conversion engine."""
 import json
+from bisect import bisect_right
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from importlib.resources import files
 from itertools import pairwise
 
@@ -77,6 +79,7 @@ class CalendarData:
             ((r.ad_start, r) for r in self.records.values()),
             key=lambda item: item[0],
         )
+        self._start_dates = tuple(start for start, _ in self._starts)
         for (_, previous), (current_start, current) in pairwise(self._starts):
             if current_start <= previous.ad_end:
                 raise ValueError("Verified calendar year ranges overlap.")
@@ -84,6 +87,7 @@ class CalendarData:
                 raise ValueError("Adjacent BS years must be continuous in Gregorian dates.")
 
     @classmethod
+    @lru_cache(maxsize=1)
     def bundled(cls):
         raw = json.loads(files("krb_nepali_patro").joinpath("data/bs_calendar.json").read_text(encoding="utf-8"))
         rows = [
@@ -136,8 +140,10 @@ class CalendarData:
             raise TypeError("ad_to_bs expects datetime.date, not datetime.datetime.")
         if not isinstance(ad, date):
             raise TypeError("ad_to_bs expects a datetime.date value.")
-        for start, rec in self._starts:
-            if start <= ad <= rec.ad_end:
+        index = bisect_right(self._start_dates, ad) - 1
+        if index >= 0:
+            start, rec = self._starts[index]
+            if ad <= rec.ad_end:
                 offset = (ad - start).days
                 for month, length in enumerate(rec.month_lengths, 1):
                     if offset < length:

@@ -172,3 +172,20 @@ def test_coverage_errors_report_supported_range():
         data.ad_to_bs(date(2023, 4, 13))
     with pytest.raises(CalendarRangeError, match=r"2023-04-14 to 2033-04-14"):
         data.ad_to_bs(date(2033, 4, 15))
+
+
+def test_bundled_calendar_data_is_cached():
+    first = CalendarData.bundled()
+    second = CalendarData.bundled()
+    assert first is second
+    assert first.year(2083) == second.year(2083)
+
+
+def test_ad_lookup_uses_sorted_year_ranges_across_multiple_years():
+    first = record(2000, date(2000, 1, 1))
+    second = record(2001, first.ad_end + timedelta(days=1))
+    data = CalendarData([first, second])
+    assert data.ad_to_bs(first.ad_start) == NepaliDate(2000, 1, 1)
+    assert data.ad_to_bs(second.ad_start) == NepaliDate(2001, 1, 1)
+    assert data.ad_to_bs(second.ad_end) == NepaliDate(2001, 12, 31)
+

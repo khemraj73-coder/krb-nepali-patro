@@ -1,7 +1,7 @@
 {
   "name": "krb-nepali-patro-desktop",
   "productName": "KRB Nepali Patro",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "KRB NEPALI-PATRO desktop app (Soft UI), wrapping the offline web app",
   "main": "main.js",
   "author": "Khemraj Bhattarai",

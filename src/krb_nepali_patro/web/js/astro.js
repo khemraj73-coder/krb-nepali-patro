@@ -12,7 +12,24 @@ const norm = (x) => ((x % 360) + 360) % 360;
 const wrap180 = (x) => { const v = norm(x); return v > 180 ? v - 360 : v; };
 
 /* Kathmandu, Nepal Standard Time UTC+05:45 */
-export const KATHMANDU = { lat: 27.7172, lon: 85.3240, offsetMin: 345 };
+export const KATHMANDU = { id: "kathmandu", nameNe: "काठमाडौं", nameEn: "Kathmandu", lat: 27.7172, lon: 85.3240, offsetMin: 345 };
+export const NEPAL_LOCATIONS = [
+  KATHMANDU,
+  { id: "pokhara", nameNe: "पोखरा", nameEn: "Pokhara", lat: 28.2096, lon: 83.9856, offsetMin: 345 },
+  { id: "dang", nameNe: "दाङ (घोराही)", nameEn: "Dang (Ghorahi)", lat: 28.0402, lon: 82.4876, offsetMin: 345 },
+  { id: "butwal", nameNe: "बुटवल", nameEn: "Butwal", lat: 27.7006, lon: 83.4484, offsetMin: 345 },
+  { id: "biratnagar", nameNe: "विराटनगर", nameEn: "Biratnagar", lat: 26.4525, lon: 87.2718, offsetMin: 345 },
+  { id: "nepalgunj", nameNe: "नेपालगञ्ज", nameEn: "Nepalgunj", lat: 28.0500, lon: 81.6167, offsetMin: 345 },
+  { id: "lalitpur", nameNe: "ललितपुर", nameEn: "Lalitpur", lat: 27.6644, lon: 85.3188, offsetMin: 345 },
+  { id: "bhaktapur", nameNe: "भक्तपुर", nameEn: "Bhaktapur", lat: 27.6710, lon: 85.4298, offsetMin: 345 },
+  { id: "dharan", nameNe: "धरान", nameEn: "Dharan", lat: 26.8065, lon: 87.2846, offsetMin: 345 },
+  { id: "janakpur", nameNe: "जनकपुर", nameEn: "Janakpur", lat: 26.7288, lon: 85.9263, offsetMin: 345 },
+  { id: "bharatpur", nameNe: "भरतपुर", nameEn: "Bharatpur", lat: 27.6833, lon: 84.4333, offsetMin: 345 },
+  { id: "birgunj", nameNe: "वीरगञ्ज", nameEn: "Birgunj", lat: 27.0104, lon: 84.8774, offsetMin: 345 },
+  { id: "hetauda", nameNe: "हेटौंडा", nameEn: "Hetauda", lat: 27.4284, lon: 85.0322, offsetMin: 345 },
+  { id: "dhangadhi", nameNe: "धनगढी", nameEn: "Dhangadhi", lat: 28.6852, lon: 80.5898, offsetMin: 345 }
+];
+export const locationById = (id) => NEPAL_LOCATIONS.find((p) => p.id === id) || KATHMANDU;
 export const DAY_MS = 86400000;
 
 /* [D, M, M', F, Σl × 1e-6 degrees] — Meeus table 47.A (longitude column) via astronomia (MIT). */
@@ -172,3 +189,78 @@ export const RASHI_EN = ["Mesha (Aries)", "Vrisha (Taurus)", "Mithuna (Gemini)",
 
 /* Tithi number 1–30 (1–15 shukla, 16–29 krishna, 30 aunsi) → index into TITHI_NE/EN. */
 export const tithiNameIndex = (n) => n === 30 ? 15 : (n - 1) % 15;
+
+/* ---------- moonrise and moonset (Meeus ch. 15 horizon crossing) ---------- */
+function moonEquatorial(jd) {
+  const T = centuries(jd);
+  const lambda = moonLongitude(jd) * D2R;
+  const F = (93.272095 + 483202.0175233 * T) * D2R;
+  const D = (297.8501921 + 445267.1114034 * T) * D2R;
+  const Mp = (134.9633964 + 477198.8675055 * T) * D2R;
+  /* Leading Meeus table 47.B latitude terms (accurate to ~0.05° for rise/set) */
+  const beta = (5.128122 * Math.sin(F) + 0.280602 * Math.sin(Mp + F) + 0.277693 * Math.sin(Mp - F) + 0.173237 * Math.sin(2 * D - F)) * D2R;
+  const omega = (125.04452 - 1934.136261 * T) * D2R;
+  const eps = (23.439291 - 0.0130042 * T + 0.00256 * Math.cos(omega)) * D2R;
+  const sinDec = Math.sin(beta) * Math.cos(eps) + Math.cos(beta) * Math.sin(eps) * Math.sin(lambda);
+  const dec = Math.asin(Math.max(-1, Math.min(1, sinDec)));
+  const ra = norm(Math.atan2(Math.sin(lambda) * Math.cos(eps) - Math.tan(beta) * Math.sin(eps), Math.cos(lambda)) / D2R);
+  return { ra, dec };
+}
+
+function gmstDeg(jd) {
+  const T = (jd - 2451545.0) / 36525;
+  return norm(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - T * T * T / 38710000);
+}
+
+function moonAltitude(ms, place) {
+  const jd = jdFromMs(ms);
+  const { ra, dec } = moonEquatorial(jd);
+  const lst = norm(gmstDeg(jd) + place.lon);
+  const H = (lst - ra) * D2R;
+  const phi = place.lat * D2R;
+  const sinAlt = Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H);
+  return Math.asin(Math.max(-1, Math.min(1, sinAlt))) / D2R;
+}
+
+/* Compute moonrise and moonset epoch ms within a local civil day (returns null if no crossing). */
+export function moonRiseSet(dayUtcMs, place = KATHMANDU) {
+  const offsetMs = (place.offsetMin || 345) * 60000;
+  const localMidnightUtc = dayUtcMs - offsetMs;
+  const h0 = 0.125; /* standard apparent altitude accounting for parallax and refraction */
+  let rise = null, set = null;
+  const stepMs = 30 * 60000;
+  let prevMs = localMidnightUtc;
+  let prevAlt = moonAltitude(prevMs, place) - h0;
+  for (let m = stepMs; m <= DAY_MS; m += stepMs) {
+    const curMs = localMidnightUtc + m;
+    const curAlt = moonAltitude(curMs, place) - h0;
+    if ((prevAlt < 0 && curAlt >= 0) || (prevAlt >= 0 && curAlt < 0)) {
+      let lo = prevMs, hi = curMs, aLo = prevAlt;
+      for (let i = 0; i < 8; i++) {
+        const mid = (lo + hi) / 2;
+        const aMid = moonAltitude(mid, place) - h0;
+        if ((aLo < 0 && aMid < 0) || (aLo >= 0 && aMid >= 0)) { lo = mid; aLo = aMid; } else { hi = mid; }
+      }
+      const crossing = Math.round((lo + hi) / 2);
+      if (prevAlt < 0 && rise === null) rise = crossing;
+      if (prevAlt >= 0 && set === null) set = crossing;
+    }
+    prevMs = curMs;
+    prevAlt = curAlt;
+  }
+  return { rise, set };
+}
+
+/* Human-readable lunar phase name and illumination percentage from elongation [0, 360). */
+export function lunarPhaseInfo(elong) {
+  const e = norm(elong);
+  const illumination = Math.round(((1 - Math.cos(e * D2R)) / 2) * 100);
+  if (e < 11.25 || e >= 348.75) return { id: "new", ne: "औंसी (अमावस्या)", en: "New Moon", illumination };
+  if (e < 78.75) return { id: "waxing_crescent", ne: "बढ्दो अर्धचन्द्र", en: "Waxing Crescent", illumination };
+  if (e < 101.25) return { id: "first_quarter", ne: "प्रथम चतुर्थांश", en: "First Quarter", illumination };
+  if (e < 168.75) return { id: "waxing_gibbous", ne: "बढ्दो चन्द्र", en: "Waxing Gibbous", illumination };
+  if (e < 191.25) return { id: "full", ne: "पूर्णिमा", en: "Full Moon", illumination };
+  if (e < 258.75) return { id: "waning_gibbous", ne: "घट्दो चन्द्र", en: "Waning Gibbous", illumination };
+  if (e < 281.25) return { id: "last_quarter", ne: "अन्तिम चतुर्थांश", en: "Last Quarter", illumination };
+  return { id: "waning_crescent", ne: "घट्दो अर्धचन्द्र", en: "Waning Crescent", illumination };
+}

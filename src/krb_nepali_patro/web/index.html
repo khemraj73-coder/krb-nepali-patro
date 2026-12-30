@@ -31,6 +31,9 @@
 <link rel="modulepreload" href="js/panchang.js">
 <link rel="modulepreload" href="js/parva.js">
 <link rel="modulepreload" href="js/update.js">
+<link rel="modulepreload" href="js/crypto.js">
+<link rel="modulepreload" href="js/widgets.js">
+<link rel="modulepreload" href="js/info_center.js">
 <title>KRB NEPALI-PATRO</title>
 </head>
 <body>
@@ -156,7 +159,17 @@
           <button type="button" class="chip" role="radio" data-theme-choice="auto">Auto</button>
           <button type="button" class="chip" role="radio" data-theme-choice="light">Light</button>
           <button type="button" class="chip" role="radio" data-theme-choice="dark">Dark</button>
+          <button type="button" class="chip" role="radio" data-theme-choice="minimal">Minimal</button>
+          <button type="button" class="chip" role="radio" data-theme-choice="glass">Glass</button>
         </div>
+      </div>
+      <div class="setting-row">
+        <label for="locationSelect" id="locationSettingLabel">Panchang location</label>
+        <select class="neu-select compact-select" id="locationSelect" aria-labelledby="locationSettingLabel"></select>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="neu-btn" id="openWidgetsBtn">Widget Dashboard</button>
+        <button type="button" class="neu-btn" id="openInfoCenterBtn">Daily Info</button>
       </div>
       <div class="setting-row">
         <span id="accentSettingLabel">Accent colour</span>
@@ -599,6 +612,49 @@
       <button type="button" class="neu-btn" id="introSkipBtn">Skip</button>
       <button type="button" class="neu-btn primary" id="introNextBtn">Next</button>
     </div>
+  </div>
+</div>
+
+<!-- In-App Widget Dashboard (krb.widget.v1) -->
+<div class="modal-backdrop" id="widgetsModal" aria-hidden="true">
+  <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="widgetsModalTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="widgetsModalTitle">In-App Widget Dashboard</h2>
+      <button type="button" class="modal-close" data-close="widgetsModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="widget-controls">
+      <div class="chip-group" id="widgetSizeChips" role="radiogroup" aria-label="Widget size">
+        <button type="button" class="chip" role="radio" data-wsize="small">S</button>
+        <button type="button" class="chip" role="radio" data-wsize="medium">M</button>
+        <button type="button" class="chip" role="radio" data-wsize="large">L</button>
+      </div>
+      <div class="chip-group" id="widgetThemeChips" role="radiogroup" aria-label="Widget style">
+        <button type="button" class="chip" role="radio" data-wtheme="solid">Solid</button>
+        <button type="button" class="chip" role="radio" data-wtheme="glass">Glass</button>
+        <button type="button" class="chip" role="radio" data-wtheme="minimal">Minimal</button>
+      </div>
+    </div>
+    <div class="widgets-grid" id="widgetsGrid"></div>
+    <div class="btn-row">
+      <button type="button" class="neu-btn" id="exportWidgetJsonBtn">Export krb.widget.v1 JSON</button>
+    </div>
+    <p class="muted-note" id="widgetsNote"></p>
+  </div>
+</div>
+
+<!-- Optional Nepal Daily Information Center (zero fake data) -->
+<div class="modal-backdrop" id="infoCenterModal" aria-hidden="true">
+  <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="infoCenterTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="infoCenterTitle">Nepal Daily Information Center</h2>
+      <button type="button" class="modal-close" data-close="infoCenterModal" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <p class="muted-note" id="infoCenterStatus" role="status"></p>
+    <div class="info-center-grid" id="infoCenterGrid"></div>
   </div>
 </div>
 

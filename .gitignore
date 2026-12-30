@@ -11,3 +11,6 @@ dist/
 .coverage
 htmlcov/
 *.log
+
+# Rust build artifacts
+crates/*/target/

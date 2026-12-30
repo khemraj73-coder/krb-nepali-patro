@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.9.0 — 2026-12-30
+
+### Added
+- **Universal KRB Widget Framework (`krb.widget.v1`)**: shared zero-dependency SDK (`packages/krb-widgets/widget-sdk.js`), schema specification (`packages/krb-widgets/SCHEMA.md`), live **In-App Widget Dashboard** (`web/js/widgets.js`) with Small/Medium/Large sizes and Solid/Glass/Minimal styles, JSON snapshot exporter, and native widget templates for Android (`native/widgets/android/KrbPatroTodayWidgetProvider.java`) and iOS WidgetKit (`native/widgets/ios/KRBPatroWidget.swift`).
+- **Location-based Panchang**: 14 major Nepal cities (Kathmandu, Pokhara, Dang/Ghorahi, Butwal, Biratnagar, Nepalgunj, Lalitpur, Bhaktapur, Dharan, Janakpur, Bharatpur, Birgunj, Hetauda, Dhangadhi) selectable in Settings.
+- **Extended Astronomical Panchang**: offline **Moonrise / Moonset** (Meeus ch. 15 horizon crossing), **Yamaganda**, **Gulika Kaal**, **Abhijit Muhurat**, day & night **Choghadiya**, and named **Lunar Phase** with illumination %.
+- **Nepal Sambat (NS)** display anchored dynamically to computed Kartik Shukla Pratipada (Mha Puja / NS New Year).
+- **Genuine AES-256-GCM Diary Encryption** (`web/js/crypto.js`): PBKDF2-HMAC-SHA256 (150,000 iterations, random salt) + random 12-byte IV per entry via Web Crypto API, with seamless migration of existing plaintext entries.
+- **Optional Nepal Daily Information Center** (`web/js/info_center.js`): privacy-first source cards (Weather, NRB Forex, Gold/Silver, Fuel, NEPSE, Official Notices) showing online/offline status and official portals with zero fake data.
+- **Minimal & Glass themes** alongside Auto, Light, and Dark.
+- **Zero-dependency Rust core crate** (`crates/krb-patro-core/`) verified with `cargo test` across all 3,654 days of BS 2080–2089.
+- **Ecosystem & Performance docs**: `docs/PERFORMANCE_PWA_PLAN.md` (from PR #1) and `docs/KRB_ECOSYSTEM_ROADMAP.md`.
+
+### Performance
+- Python `CalendarData.bundled()` cached with `functools.lru_cache(maxsize=1)` (from PR #2): 20× calls dropped from 4.40 ms to 0.006 ms (733× faster).
+- Python `CalendarData.ad_to_bs()` uses `bisect.bisect_right` (from PR #3): 1,000 lookups dropped from 8.63 ms to 2.50 ms (3.45× faster).
+- Web `calendar.js` uses a lazy `Map` by year and binary search for `adToBs()`.
+- Service worker precache updated to `krb-nepali-patro-v10` including all new modules.
+
+
 ## [0.8.0] - 2026-12-30
 Version 0.8.0. Download from https://github.com/khemraj73-coder/krb-nepali-patro/releases/tag/v0.8.0.
 

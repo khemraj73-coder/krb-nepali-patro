@@ -3,7 +3,23 @@
 import { state } from "./state.js";
 import { MONTHS_EN, MONTHS_NE, WEEKDAYS_FULL_EN, WEEKDAYS_FULL_NE, NE_DIGITS } from "./i18n.js";
 
-export const rowOf = (year) => state.calendar.years.find((r) => r.year === year);
+let _cachedSource = null;
+let _yearMap = new Map();
+let _indexedRows = [];
+
+function ensureIndex() {
+  if (!state.calendar || state.calendar === _cachedSource) return;
+  _cachedSource = state.calendar;
+  _yearMap = new Map();
+  _indexedRows = state.calendar.years
+    .map((row) => {
+      _yearMap.set(row.year, row);
+      return { row, startMs: Date.parse(row.ad_start + "T00:00:00Z") };
+    })
+    .sort((a, b) => a.startMs - b.startMs);
+}
+
+export const rowOf = (year) => { if (!state.calendar) return undefined; ensureIndex(); return _yearMap.get(year); };
 export const monthLength = (year, month) => { const r = rowOf(year); return r ? r.month_lengths[month - 1] : 0; };
 export const inRange = (year) => Boolean(state.calendar && rowOf(year));
 
@@ -18,8 +34,17 @@ export function bsToAd(bs) {
 }
 
 export function adToBs(ad) {
-  for (const row of state.calendar.years) {
-    const offset = Math.round((ad - new Date(row.ad_start + "T00:00:00Z")) / 86400000);
+  if (!state.calendar || !ad) return null;
+  ensureIndex();
+  const target = ad.getTime();
+  let lo = 0, hi = _indexedRows.length - 1, found = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (_indexedRows[mid].startMs <= target) { found = mid; lo = mid + 1; } else { hi = mid - 1; }
+  }
+  if (found >= 0) {
+    const { row, startMs } = _indexedRows[found];
+    const offset = Math.round((target - startMs) / 86400000);
     if (offset >= 0 && offset < row.days_in_year) {
       let rest = offset;
       for (let m = 0; m < 12; m++) {

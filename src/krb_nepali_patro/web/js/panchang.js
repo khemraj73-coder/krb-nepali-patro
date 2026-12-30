@@ -14,6 +14,18 @@
 import * as A from "./astro.js";
 
 const NPT = A.KATHMANDU.offsetMin * 60000;
+let activePlace = A.KATHMANDU;
+export const getPlace = () => activePlace;
+export function setPlace(placeOrId) {
+  const next = typeof placeOrId === "string" ? A.locationById(placeOrId) : (placeOrId || A.KATHMANDU);
+  if (next.id !== activePlace.id) {
+    activePlace = next;
+    sunCache.clear();
+    dayCache.clear();
+    moonCache.clear();
+  }
+  return activePlace;
+}
 const pad = (n) => String(n).padStart(2, "0");
 export const isoOf = (dayUtcMs) => new Date(dayUtcMs).toISOString().slice(0, 10);
 export const dayOfIso = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
@@ -35,7 +47,7 @@ export function prepare(startMs, endMs) {
     LUN.push({ nm: nms[i], next: nms[i + 1], month: (r0 + 1) % 12, adhik: r0 === r1, kshayaAfter: (r1 - r0 + 12) % 12 === 2, starts: null });
   }
   LUN_RANGE = [A.msFromJd(LUN[0].nm), A.msFromJd(LUN[LUN.length - 1].next)];
-  sunCache.clear(); dayCache.clear(); festCache = null;
+  sunCache.clear(); dayCache.clear(); moonCache.clear(); festCache = null;
 }
 export const lunations = () => LUN;
 
@@ -72,9 +84,15 @@ export function tithiAt(ms) {
 
 /* ---------- day info ---------- */
 const sunCache = new Map();
+const moonCache = new Map();
 export function sunTimes(dayUtcMs) {
   let v = sunCache.get(dayUtcMs);
-  if (!v) { v = { rise: A.sunEvent(dayUtcMs, true), set: A.sunEvent(dayUtcMs, false) }; sunCache.set(dayUtcMs, v); }
+  if (!v) { v = { rise: A.sunEvent(dayUtcMs, true, activePlace), set: A.sunEvent(dayUtcMs, false, activePlace) }; sunCache.set(dayUtcMs, v); }
+  return v;
+}
+export function moonTimes(dayUtcMs) {
+  let v = moonCache.get(dayUtcMs);
+  if (!v) { v = A.moonRiseSet(dayUtcMs, activePlace); moonCache.set(dayUtcMs, v); }
   return v;
 }
 const AT = {
@@ -88,13 +106,49 @@ const AT = {
 
 export const purnimantaMonth = (amanta, n) => n > 15 ? (amanta + 1) % 12 : amanta;
 
-/* Rahu Kaal: the daytime (sunrise to sunset) split into eight equal parts; the part depends on the weekday
-   (Sunday 8th, Monday 2nd, Tuesday 7th, Wednesday 5th, Thursday 6th, Friday 4th, Saturday 3rd). */
+/* Rahu Kaal, Yamaganda, Gulika Kaal: daytime split into eight equal parts; index depends on weekday (0=Sun..6=Sat). */
 const RAHU_PART = [7, 1, 6, 4, 5, 3, 2];
-export function rahuKaal(rise, set, dow) {
+const YAMA_PART = [4, 3, 2, 1, 0, 6, 5];
+const GULIKA_PART = [6, 5, 4, 3, 2, 1, 0];
+function dayPart(rise, set, idx) {
   const part = (set - rise) / 8;
-  const start = Math.round(rise + RAHU_PART[dow] * part);
+  const start = Math.round(rise + idx * part);
   return { start, end: Math.round(start + part) };
+}
+export const rahuKaal = (rise, set, dow) => dayPart(rise, set, RAHU_PART[dow]);
+export const yamaganda = (rise, set, dow) => dayPart(rise, set, YAMA_PART[dow]);
+export const gulikaKaal = (rise, set, dow) => dayPart(rise, set, GULIKA_PART[dow]);
+/* Abhijit Muhurat: middle 48-minute window (8th of 15 daytime muhurtas). */
+export function abhijitMuhurat(rise, set) {
+  const muhurta = (set - rise) / 15;
+  const start = Math.round(rise + 7 * muhurta);
+  return { start, end: Math.round(start + muhurta) };
+}
+
+/* Choghadiya: 8 daytime and 8 nighttime slots based on weekday ruler. */
+const CHOG_NAMES = [
+  { id: "udveg", ne: "उद्वेग", en: "Udveg", quality: "bad" },
+  { id: "chal", ne: "चर", en: "Chal", quality: "neutral" },
+  { id: "labh", ne: "लाभ", en: "Labh", quality: "good" },
+  { id: "amrit", ne: "अमृत", en: "Amrit", quality: "best" },
+  { id: "kaal", ne: "काल", en: "Kaal", quality: "bad" },
+  { id: "shubh", ne: "शुभ", en: "Shubh", quality: "good" },
+  { id: "rog", ne: "रोग", en: "Rog", quality: "bad" }
+];
+const DAY_CHOG_START = [0, 3, 6, 2, 5, 1, 4]; /* Sun..Sat */
+const NIGHT_CHOG_START = [5, 1, 4, 0, 3, 6, 2];
+export function choghadiya(rise, set, nextRise, dow) {
+  const dayLen = (set - rise) / 8;
+  const nightLen = (nextRise - set) / 8;
+  const day = [];
+  const night = [];
+  for (let i = 0; i < 8; i++) {
+    const dc = CHOG_NAMES[(DAY_CHOG_START[dow] + i) % 7];
+    day.push({ ...dc, start: Math.round(rise + i * dayLen), end: Math.round(rise + (i + 1) * dayLen) });
+    const nc = CHOG_NAMES[(NIGHT_CHOG_START[dow] + i) % 7];
+    night.push({ ...nc, start: Math.round(set + i * nightLen), end: Math.round(set + (i + 1) * nightLen) });
+  }
+  return { day, night };
 }
 
 const dayCache = new Map();
@@ -117,7 +171,10 @@ export function dayInfo(dayUtcMs) {
   const karanaEnd = A.msFromJd(A.solve(A.elongation, ((half + 1) * 6) % 360, jd + (((half + 1) * 6 - elong + 360) % 360) / 12.19, 12.19));
   const nextRise = sunTimes(dayUtcMs + A.DAY_MS).rise;
   const next = tithiAt(nextRise);
+  const dow = new Date(dayUtcMs).getUTCDay();
+  const phase = A.lunarPhaseInfo(elong);
   v = {
+    place: activePlace.id,
     sunrise: rise, sunset: set,
     tithi: t.n, paksha: t.n <= 15 ? "shukla" : "krishna", tithiEnd: t.end,
     /* a tithi that begins and ends between two sunrises is kshaya (skipped) */
@@ -126,8 +183,14 @@ export function dayInfo(dayUtcMs) {
     amanta: L.month, adhik: L.adhik, month: purnimantaMonth(L.month, t.n),
     nakshatra: nak, nakshatraEnd: nakEnd, yoga, yogaEnd, karana: half, karanaEnd,
     moonRashi: Math.floor(A.siderealMoon(jd) / 30) % 12, sunRashi: Math.floor(A.siderealSun(jd) / 30) % 12,
-    rahuKaal: rahuKaal(rise, set, new Date(dayUtcMs).getUTCDay()),
-    illumination: (1 - Math.cos(elong * Math.PI / 180)) / 2, elongation: elong
+    rahuKaal: rahuKaal(rise, set, dow),
+    yamaganda: yamaganda(rise, set, dow),
+    gulikaKaal: gulikaKaal(rise, set, dow),
+    abhijit: abhijitMuhurat(rise, set),
+    choghadiya: choghadiya(rise, set, nextRise, dow),
+    illumination: (1 - Math.cos(elong * Math.PI / 180)) / 2,
+    lunarPhase: phase,
+    elongation: elong
   };
   dayCache.set(dayUtcMs, v);
   return v;
