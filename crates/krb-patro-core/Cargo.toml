@@ -1,0 +1,12 @@
+[package]
+name = "krb-patro-core"
+version = "0.9.0"
+edition = "2021"
+license = "MIT"
+authors = ["Khemraj Bhattarai <Khemraj73@gmail.com>"]
+description = "Zero-dependency Rust core for KRB Nepali Patro BS-AD date conversion and arithmetic"
+repository = "https://github.com/khemraj73-coder/krb-nepali-patro"
+
+[lib]
+name = "krb_patro_core"
+crate-type = ["rlib"]

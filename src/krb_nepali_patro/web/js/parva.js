@@ -35,6 +35,35 @@ export function panchangOn(bs) {
   return ms === null ? null : P.dayInfo(ms);
 }
 
+/* Moonrise/moonset for a BS date (lazy, cached per location). */
+export function moonTimesOn(bs) {
+  const ms = adMs(bs);
+  return ms === null ? null : P.moonTimes(ms);
+}
+
+export const getPanchangPlace = () => P.getPlace();
+export function setPanchangPlace(placeId) {
+  return P.setPlace(placeId);
+}
+
+/* Nepal Sambat year for a BS date, anchored to computed Kartik Shukla Pratipada (Mha Puja / NS New Year). */
+export function nepalSambatOn(bs) {
+  const ad = bsToAd(bs);
+  if (!ad) return null;
+  const adYear = ad.getUTCFullYear();
+  const iso = ad.toISOString().slice(0, 10);
+  /* Find Mha Puja / Govardhan Puja (Kartik Shukla Pratipada) in this Gregorian year */
+  let newYearIso = null;
+  for (const [dIso, list] of festivals()) {
+    if (dIso.startsWith(`${adYear}-`) && list.some((f) => f.id === "govardhan_puja")) {
+      newYearIso = dIso;
+      break;
+    }
+  }
+  const nsYear = newYearIso ? (iso >= newYearIso ? adYear - 880 : adYear - 881) : (ad.getUTCMonth() >= 10 ? adYear - 880 : adYear - 881);
+  return { year: nsYear, isNewYear: newYearIso === iso };
+}
+
 /* Festivals and national days on a BS date (empty when the festival setting is off). */
 export function festivalsOn(bs, force = false) {
   if (!state.festivals && !force) return [];

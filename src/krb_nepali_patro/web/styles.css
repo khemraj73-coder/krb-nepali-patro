@@ -770,3 +770,82 @@ html, body { max-width: 100%; overflow-x: hidden; }
   }
   .selection-slider, .modal-close { box-shadow: 2px 2px 6px var(--shadow-dark), -2px -2px 6px var(--shadow-light); }
 }
+
+/* ===== v0.9.0: Minimal & Glass themes, Widget Dashboard & Daily Info Center ===== */
+html[data-theme="minimal"] {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-inset: #f2f3f5;
+  --shadow-dark: rgba(0, 0, 0, 0.06);
+  --shadow-light: rgba(255, 255, 255, 0.9);
+  --text-primary: #181a1f;
+  --text-secondary: #5c6370;
+}
+html[data-theme="minimal"] .patro-card,
+html[data-theme="minimal"] .modal-card {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+html[data-theme="glass"] {
+  --bg: linear-gradient(135deg, #dce9f7 0%, #f1e6f7 50%, #e4f2ee 100%);
+  --surface: rgba(255, 255, 255, 0.68);
+  --surface-inset: rgba(255, 255, 255, 0.42);
+  --shadow-dark: rgba(31, 41, 55, 0.14);
+  --shadow-light: rgba(255, 255, 255, 0.85);
+}
+html[data-theme="glass"] .patro-card,
+html[data-theme="glass"] .modal-card {
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.compact-select { max-width: 190px; }
+.modal-card.modal-wide { max-width: 680px; }
+
+.widget-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.widgets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.krb-widget-card {
+  text-align: left; border: 1px solid transparent; border-radius: 18px; padding: 14px;
+  background: var(--surface); color: var(--text-primary); cursor: pointer;
+  display: flex; flex-direction: column; gap: 8px;
+  box-shadow: 4px 4px 10px var(--shadow-dark), -4px -4px 10px var(--shadow-light);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.krb-widget-card:hover { transform: translateY(-2px); }
+.krb-widget-card.accent { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.krb-widget-card.style-glass {
+  background: rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.krb-widget-card.style-minimal { box-shadow: none; border-color: rgba(128, 128, 128, 0.22); }
+.krb-widget-card.size-small { padding: 10px; }
+.krb-widget-card.size-large { grid-column: span 2; }
+@media (max-width: 520px) { .krb-widget-card.size-large { grid-column: span 1; } }
+
+.krb-widget-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.krb-widget-title { font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); }
+.krb-widget-badge { font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: var(--surface-inset); color: var(--accent); }
+.krb-widget-body { display: flex; flex-direction: column; gap: 4px; }
+.kw-big { font-size: 2rem; font-weight: 800; line-height: 1; color: var(--accent); }
+.kw-main { font-size: 0.92rem; font-weight: 700; }
+.kw-sub { font-size: 0.76rem; color: var(--text-secondary); }
+.kw-pill { display: inline-block; align-self: flex-start; margin-top: 2px; font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.kw-kv { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; }
+.kw-kv.good strong { color: #16a34a; }
+.kw-kv.bad strong { color: #dc2626; }
+
+.info-center-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.info-module-card {
+  border-radius: 16px; padding: 14px; background: var(--surface-inset);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.info-module-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.info-module-title { font-size: 0.88rem; font-weight: 700; }
+.info-module-meta { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.35; }
+.info-badge { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.info-badge.online { background: rgba(22, 163, 74, 0.14); color: #15803d; }
+.info-badge.offline { background: rgba(100, 116, 139, 0.18); color: var(--text-secondary); }

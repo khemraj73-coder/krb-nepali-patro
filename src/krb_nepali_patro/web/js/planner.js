@@ -7,6 +7,7 @@ import { t, digits, formatBs, monthName, formatAmount } from "./i18n.js";
 import { bsToAd, addDays, isValidBs, shiftMonth, inRange } from "./calendar.js";
 import { categoryOf, eventsOn } from "./events.js";
 import { openModal, closeModal, iconButton, ICONS, listRow, makePicker, pickers, onModalClose, onModalOpen } from "./ui.js";
+import { deriveKeyFromPassphrase, encryptText, decryptText, isEncryptedEntry } from "./crypto.js";
 
 let hooks = { goTo: () => {}, refresh: () => {}, openEventForm: () => {} };
 export function initPlanner(h) { hooks = { ...hooks, ...h }; wirePlanner(); }
@@ -85,6 +86,7 @@ function randomSalt() {
   return [...a].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+let diaryKey = null;
 const pin = { mode: "unlock", entry: "", first: "" };
 function pinPrompt() {
   const tr = t();
@@ -120,7 +122,16 @@ async function pinComplete() {
     if (!pin.first) { pin.first = pin.entry; pin.entry = ""; renderPinDots(); return; }
     if (pin.first !== pin.entry) { pin.first = ""; shakePin(tr.pinMismatch); return; }
     const salt = randomSalt();
-    writeJSON(KEYS.pin, { salt, hash: await hashPin(pin.entry, salt) });
+    const newKey = await deriveKeyFromPassphrase(pin.entry, salt);
+    /* Encrypt any existing plaintext entries under the newly derived AES-256-GCM key */
+    const current = readDiary();
+    const upgraded = {};
+    for (const [k, v] of Object.entries(current)) {
+      upgraded[k] = typeof v === "string" && newKey ? await encryptText(v, newKey) : v;
+    }
+    saveDiary(upgraded);
+    writeJSON(KEYS.pin, { salt, hash: await hashPin(pin.entry, salt), alg: newKey ? "AES-256-GCM" : "SHA-256" });
+    diaryKey = newKey;
     state.diaryUnlocked = true;
     closeModal("pinModal");
     toast(tr.pinSaved);
@@ -128,13 +139,23 @@ async function pinComplete() {
     return;
   }
   if (!rec || (await hashPin(pin.entry, rec.salt)) !== rec.hash) { shakePin(tr.pinWrong); return; }
+  const derived = await deriveKeyFromPassphrase(pin.entry, rec.salt);
   if (pin.mode === "remove") {
+    /* Decrypt entries back to plaintext before removing lock so no user data is lost */
+    const current = readDiary();
+    const plain = {};
+    for (const [k, v] of Object.entries(current)) {
+      plain[k] = isEncryptedEntry(v) ? await decryptText(v, derived) : v;
+    }
+    saveDiary(plain);
     try { localStorage.removeItem(KEYS.pin); } catch { /* storage unavailable */ }
+    diaryKey = null;
     closeModal("pinModal");
     toast(tr.pinRemoved);
     hooks.refreshSettings && hooks.refreshSettings();
     return;
   }
+  diaryKey = derived;
   state.diaryUnlocked = true;
   closeModal("pinModal");
   openDiary();
@@ -152,8 +173,14 @@ export function openDiary() {
   if (pinEnabled() && !state.diaryUnlocked) { openPin("unlock"); return; }
   const tr = t();
   const key = keyOf(state.selected);
+  const entry = readDiary()[key];
   $("diaryTitle").textContent = `${tr.diary} · ${formatBs(state.selected)}`;
-  $("diaryText").value = readDiary()[key] || "";
+  $("diaryText").value = typeof entry === "string" ? entry : "";
+  if (isEncryptedEntry(entry) && diaryKey) {
+    decryptText(entry, diaryKey).then((plain) => {
+      if ($("diaryText").dataset.key === key) $("diaryText").value = plain;
+    }).catch(() => {});
+  }
   $("diaryText").placeholder = tr.diaryPlaceholder;
   $("diaryStatus").textContent = tr.diaryNote;
   $("diaryLockBtn").hidden = !pinEnabled();
@@ -165,12 +192,19 @@ function saveDiaryNow() {
   const area = $("diaryText");
   const key = area.dataset.key;
   if (!key) return;
-  const map = readDiary();
   const text = area.value.slice(0, 5000);
-  if (text.trim()) map[key] = text; else delete map[key];
-  saveDiary(map);
-  $("diaryStatus").textContent = t().diarySaved;
-  hooks.refresh();
+  const finish = (storedVal) => {
+    const map = readDiary();
+    if (text.trim()) map[key] = storedVal; else delete map[key];
+    saveDiary(map);
+    $("diaryStatus").textContent = t().diarySaved;
+    hooks.refresh();
+  };
+  if (text.trim() && pinEnabled() && diaryKey) {
+    encryptText(text, diaryKey).then(finish).catch(() => finish(text));
+  } else {
+    finish(text);
+  }
 }
 
 /* ---------------- money ---------------- */

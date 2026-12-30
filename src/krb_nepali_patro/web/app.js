@@ -12,7 +12,10 @@ import { initPlanner, openTodosOn, hasDiary, readTodos, saveTodos, normalizeTodo
 import { initUpdates } from "./js/update.js";
 import { coverArtSvg } from "./js/art.js";
 import { shareDateImage, printCurrentView } from "./js/share.js";
-import { initParva, panchangOn, festivalsOn, isMajorDay, isWeekendDow, festName, tithiName, tithiLine, lunarMonthName, nakshatraName, yogaName, karanaName, rashiName, pakshaName, clock, moonSvg, upcomingFestivals, searchFestivals, festivalsIcs } from "./js/parva.js";
+import { initParva, panchangOn, moonTimesOn, nepalSambatOn, setPanchangPlace, festivalsOn, isMajorDay, isWeekendDow, festName, tithiName, tithiLine, lunarMonthName, nakshatraName, yogaName, karanaName, rashiName, pakshaName, clock, moonSvg, upcomingFestivals, searchFestivals, festivalsIcs } from "./js/parva.js";
+import { NEPAL_LOCATIONS } from "./js/astro.js";
+import { openWidgetDashboard, wireWidgets } from "./js/widgets.js";
+import { openInfoCenter } from "./js/info_center.js";
 
 const root = document.documentElement;
 const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
@@ -106,9 +109,15 @@ function renderLabels() {
   tr.intro.forEach(([title, body], i) => { $(`intro${i + 1}Title`).textContent = title; $(`intro${i + 1}Text`).textContent = body; });
   document.querySelectorAll("[data-theme-choice]").forEach((b) => {
     const v = b.dataset.themeChoice;
-    b.textContent = v === "auto" ? tr.themeAuto : v === "light" ? tr.themeLight : tr.themeDark;
+    b.textContent = v === "auto" ? tr.themeAuto : v === "light" ? tr.themeLight : v === "dark" ? tr.themeDark : v === "minimal" ? (state.lang === "ne" ? "मिनिमल" : "Minimal") : (state.lang === "ne" ? "ग्लास" : "Glass");
     b.setAttribute("aria-checked", String(state.theme === v));
   });
+  const locLbl = $("locationSettingLabel");
+  if (locLbl) locLbl.textContent = state.lang === "ne" ? "पञ्चाङ्ग स्थान" : "Panchang location";
+  const wBtn = $("openWidgetsBtn");
+  if (wBtn) wBtn.textContent = state.lang === "ne" ? "विजेट ड्यासबोर्ड" : "Widget Dashboard";
+  const iBtn = $("openInfoCenterBtn");
+  if (iBtn) iBtn.textContent = state.lang === "ne" ? "दैनिक सूचना" : "Daily Info";
   document.querySelectorAll("#accentSwatches .swatch").forEach((b) => {
     b.setAttribute("aria-label", tr.accentNames[b.dataset.accent]);
     b.setAttribute("aria-checked", String(state.accent === b.dataset.accent));
@@ -592,7 +601,11 @@ function panchangRows(sel, info) {
   const dayMin = Math.round((info.sunset - info.sunrise) / 60000);
   const now = Date.now();
   const rahuNow = now >= info.rahuKaal.start && now < info.rahuKaal.end;
+  const moon = moonTimesOn(sel);
+  const ns = nepalSambatOn(sel);
+  const ne = state.lang === "ne";
   const rows = [
+    ...(ns ? [[ne ? "नेपाल संवत्" : "Nepal Sambat", digits(ns.year) + (ns.isNewYear ? (ne ? " (न्हू दँ)" : " (New Year)") : "")]] : []),
     [tr.tithiLbl, `${tithiName(info.tithi)} · ${until(info.tithiEnd)}`],
     [tr.pakshaLbl, pakshaName(info.paksha)],
     [tr.lunarMonthLbl, (info.adhik ? `${tr.adhik} ` : "") + lunarMonthName(info.month)],
@@ -603,9 +616,13 @@ function panchangRows(sel, info) {
     [tr.sunRashiLbl, rashiName(info.sunRashi)],
     [tr.sunriseLbl, clock(info.sunrise)],
     [tr.sunsetLbl, clock(info.sunset)],
+    [ne ? "चन्द्रोदय / चन्द्रास्त" : "Moonrise / Moonset", `${moon && moon.rise ? clock(moon.rise) : "—"} / ${moon && moon.set ? clock(moon.set) : "—"}`],
     [tr.dayLengthLbl, tr.hoursMinutes(digits(Math.floor(dayMin / 60)), digits(dayMin % 60))],
+    [ne ? "अभिजित मुहूर्त" : "Abhijit Muhurat", `${clock(info.abhijit.start)} – ${clock(info.abhijit.end)}`],
     [tr.rahuLbl, `${clock(info.rahuKaal.start)} – ${clock(info.rahuKaal.end)}`, null, rahuNow ? [el("span", { className: "rahu-now", text: tr.rahuNow })] : null],
-    [tr.moonLbl, tr.illumination(digits(Math.round(info.illumination * 100))), [el("span", { className: "hp-moon", html: moonSvg(info.elongation, 16) })]]
+    [ne ? "यमगण्ड" : "Yamaganda", `${clock(info.yamaganda.start)} – ${clock(info.yamaganda.end)}`],
+    [ne ? "गुलिक काल" : "Gulika Kaal", `${clock(info.gulikaKaal.start)} – ${clock(info.gulikaKaal.end)}`],
+    [tr.moonLbl, `${info.lunarPhase ? (ne ? info.lunarPhase.ne : info.lunarPhase.en) + " · " : ""}${tr.illumination(digits(Math.round(info.illumination * 100)))}`, [el("span", { className: "hp-moon", html: moonSvg(info.elongation, 16) })]]
   ];
   if (sel.day === 1) rows.push([tr.sankranti, monthName(sel.month)]);
   return rows;
@@ -772,7 +789,7 @@ function stopClock() { clearInterval(clockTimer); clockTimer = null; }
 /* ---------------- appearance ---------------- */
 function applyAppearance() {
   const dark = state.theme === "dark" || (state.theme === "auto" && darkQuery && darkQuery.matches);
-  root.dataset.theme = dark ? "dark" : "light";
+  root.dataset.theme = (state.theme === "minimal" || state.theme === "glass") ? state.theme : (dark ? "dark" : "light");
   root.dataset.accent = state.accent;
   root.dataset.text = state.textSize;
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -1135,7 +1152,25 @@ async function init() {
   state.calendar = await res.json();
   state.years = state.calendar.years.map((r) => r.year).sort((a, b) => a - b);
   state.today = adToBs(nepalTodayAd());
+  setPanchangPlace(state.location);
   initParva();
+  const locSelect = $("locationSelect");
+  if (locSelect) {
+    locSelect.replaceChildren(...NEPAL_LOCATIONS.map((loc) => el("option", { value: loc.id, text: `${loc.nameNe} (${loc.nameEn})` })));
+    locSelect.value = state.location;
+    locSelect.addEventListener("change", () => {
+      state.location = locSelect.value;
+      writePref(KEYS.location, state.location);
+      setPanchangPlace(state.location);
+      renderAll();
+    });
+  }
+  const widgetHooks = { goTo, openDateInfo, openFestivals: () => { renderParva(); openModal("parvaModal"); }, openDayEvents: () => { renderDayEvents(); openModal("dayEventsModal"); } };
+  wireWidgets(widgetHooks);
+  const openW = $("openWidgetsBtn");
+  if (openW) openW.addEventListener("click", () => { closeModal("settingsModal"); openWidgetDashboard(widgetHooks); });
+  const openI = $("openInfoCenterBtn");
+  if (openI) openI.addEventListener("click", () => { closeModal("settingsModal"); openInfoCenter(); });
   const start = state.today || { year: state.years[0], month: 1, day: 1 };
   state.selected = { ...start };
   state.cursor = { year: start.year, month: start.month };

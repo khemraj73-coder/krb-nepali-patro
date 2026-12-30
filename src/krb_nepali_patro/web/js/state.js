@@ -22,7 +22,10 @@ export const KEYS = {
   pin: "krb-patro-diary-pin",
   money: "krb-patro-money",
   festivals: "krb-patro-festivals",
-  tithi: "krb-patro-tithi"
+  tithi: "krb-patro-tithi",
+  location: "krb-patro-location",
+  widgetSize: "krb-patro-widget-size",
+  widgetTheme: "krb-patro-widget-theme"
 };
 
 export const CATEGORIES = ["personal", "birthday", "work", "renewal", "other"];
@@ -31,7 +34,7 @@ export const RECURRENCES = ["none", "daily", "weekly", "monthly_bs", "yearly_bs"
 export const REMINDER_PRESETS = [0, 10, 60, 1440, 10080, 43200];
 export const MAX_REMINDER = 86400; /* 60 days, in minutes */
 export const ACCENTS = ["orange", "blue", "green"];
-export const THEMES = ["auto", "light", "dark"];
+export const THEMES = ["auto", "light", "dark", "minimal", "glass"];
 export const EXPENSE_CATS = ["food", "transport", "housing", "bills", "health", "education", "shopping", "other"];
 export const INCOME_CATS = ["salary", "business", "gift", "other"];
 
@@ -56,6 +59,9 @@ export const state = {
   haptics: readPref(KEYS.haptics, "1") === "1",
   festivals: readPref(KEYS.festivals, "1") === "1",
   showTithi: readPref(KEYS.tithi, "1") === "1",
+  location: readPref(KEYS.location, "kathmandu"),
+  widgetSize: pick(readPref(KEYS.widgetSize, "medium"), ["small", "medium", "large"], "medium"),
+  widgetTheme: pick(readPref(KEYS.widgetTheme, "solid"), ["solid", "glass", "minimal"], "solid"),
   cursor: { year: 2083, month: 1 }, selected: null, today: null, installPrompt: null,
   events: null, editingId: null, settingsTab: "general", pendingImport: null, pendingShared: null, animating: false,
   moneyMonth: null, diaryUnlocked: false
